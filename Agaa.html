@@ -100,7 +100,7 @@ function hush(){turn++;if(source){source.onended=null;source.stop();source=null}
 const flap=()=>{clearInterval(talkTimer);talkTimer=setInterval(()=>mouth(6+Math.random()*24),110)};
 function deviceSpeak(text){
   if(!window.speechSynthesis)return;
-  const u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';u.pitch=.6;
+  const u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';u.pitch=1;u.rate=.92;
   u.onstart=flap;u.onend=u.onerror=stopTalk;
   speechSynthesis.speak(u);
 }
