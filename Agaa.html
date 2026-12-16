@@ -55,6 +55,20 @@ button{background:#141c36cc;border:1px solid #3b4a7a;cursor:pointer}
 #board button.dk{background:#4a5a85}#board button.sel{background:#e8c14d}#board button.to{box-shadow:inset 0 0 0 4px #7dff9b}#board button.last{background:#6f9a7a}
 #board .wp{color:#fff;text-shadow:0 0 3px #000}#board .bp{color:#0b0f1a}
 #doc{display:none;text-align:center;font-size:13px;padding:2px;position:relative}
+#menu .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.eye,.arc{translate:var(--lx,0px) var(--ly,0px)}
+.acc{display:none}body.glasses #glasses{display:inline}body.turban #turban{display:inline}
+#term{position:fixed;inset:0;z-index:6;display:none;flex-direction:column;background:#000;color:#39ff6a;font-family:monospace;padding:10px;direction:rtl}
+#out{flex:1;overflow-y:auto;white-space:pre-wrap;line-height:1.7;unicode-bidi:plaintext}
+#out div{unicode-bidi:plaintext;text-align:start}
+#term input{background:#001a08;color:#39ff6a;border-color:#39ff6a;direction:ltr;font-family:monospace}
+#term button{background:#002b0f;color:#39ff6a;border-color:#39ff6a}
+body.hacker{--eye:#39ff6a!important;background:#000}body.hacker button{border-color:#39ff6a}
+#ludo{display:none;flex:1;min-height:0;flex-direction:column;align-items:center;gap:6px;overflow-y:auto;padding:4px}
+.playing.ludo #ludo{display:flex}.playing.ludo #game{display:none}.playing #menu{display:none}
+#lboard{width:min(100%,48dvh);flex-shrink:0;direction:ltr}
+#lboard g{cursor:pointer}
+#call.on{background:#1f8a4c}
 </style>
 </head>
 <body>
@@ -69,6 +83,8 @@ button{background:#141c36cc;border:1px solid #3b4a7a;cursor:pointer}
   <path class="arc" d="M86 148Q108 116 130 148"/><path class="arc" d="M170 148Q192 116 214 148"/>
   <ellipse class="cheek" cx="80" cy="184" rx="15" ry="9" fill="#ff7aa8" opacity=".75"/><ellipse class="cheek" cx="220" cy="184" rx="15" ry="9" fill="#ff7aa8" opacity=".75"/>
   <path id="tongue" d="M150 200q14 28 28-2z" fill="#ff6b9a"/>
+  <g class="acc" id="glasses" fill="none" stroke="#ffd24f" stroke-width="5"><circle cx="108" cy="140" r="36"/><circle cx="192" cy="140" r="36"/><path d="M144 140h12"/></g>
+  <g class="acc" id="turban"><path d="M52 66Q60 4 150 2Q240 4 248 66Q150 34 52 66Z" fill="#fff" stroke="#b9c3da" stroke-width="3"/><path d="M62 46Q150 12 238 46M80 26Q150 2 220 26" fill="none" stroke="#b9c3da" stroke-width="3"/></g>
   <path id="mouth" d="M126 190Q150 208 174 190Q150 198 126 190Z"/>
 </svg>
 <div id="status"></div>
@@ -76,11 +92,20 @@ button{background:#141c36cc;border:1px solid #3b4a7a;cursor:pointer}
 <div id="help">💛 إنت ما لوحدك. لو في خطر عليك هسي، امشي لأقرب مستشفى أو طوارئ، أو كلّم زول بتثق فيه حالاً وخليه يقعد معاك.</div>
 <div id="log" aria-live="polite"></div>
 <div id="chips">
+  <button id="call">📞 مكالمة</button><button id="more">✨ المزيد</button>
   <button data-q="احكي لي نكتة">😂 نكتة</button><button data-q="اديني فزورة وانتظر إجابتي">🧩 فزورة</button><button data-q="قول لي مثل سوداني وخليني أخمن معناه">📜 مثل</button><button data-q="سولف معاي">💬 سولف</button><button data-q="علمني درس قصير في الأمن السيبراني من البداية، وبعده اسألني سؤال">🛡️ درس أمن</button>
   <button id="chessBtn">♟️ شطرنج</button><button data-q="علمني إنجليزي: اسألني عن مستواي وبعدين ادينا درس قصير">🇬🇧 إنجليزي</button><button data-q="داير تشرح لي محاضرة. قول لي أرسلها كيف">📚 محاضرتي</button><button id="micLang">🎙️ عربي</button>
   <button id="moodBtn">🌡️ مزاجي</button><button id="breathBtn">🌬️ تنفس</button><button id="friend">🤝 محتاج زول</button>
 </div>
 <div id="game"><div id="board"></div><div><button id="newGame">لعبة جديدة</button> <select id="level" style="width:auto"><option value="1">سهل</option><option value="2" selected>وسط</option><option value="3">صعب</option></select> <button id="quit">رجوع</button></div></div>
+<div id="ludo"><svg id="lboard" viewBox="0 0 15 15"></svg><div id="linfo"></div><div><button id="roll">🎲 ارمي</button> <button id="lnew">لعبة جديدة</button> <button id="lquit">رجوع</button></div></div>
+<div id="term"><div id="out" aria-live="polite"></div><form id="tf" style="padding:6px 0"><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="اكتب أمر... help"><button>↵</button><button type="button" id="tx">خروج</button></form></div>
+<dialog id="menu"><p><b id="pts"></b></p><div class="grid">
+<button data-do="cam">📸 شوف معاي</button><button data-do="ludo">🎲 ليدو</button>
+<button data-do="term">👾 وضع الهاكر</button><button data-do="city">🕵️ مدينة الهاكرز</button>
+<button data-do="persona">🎭 الشخصية</button><button data-do="debate">🎤 مناظرة</button></div>
+<p id="pname" style="margin-top:10px"></p><button data-do="close">إغلاق</button></dialog>
+<input id="cam" type="file" accept="image/*" capture="environment" hidden>
 <div id="doc"></div>
 <form id="f"><button type="button" id="attach" aria-label="إرفاق محاضرة">📎</button><input id="file" type="file" accept="image/*,application/pdf,text/plain" hidden><button type="button" id="mic" aria-label="تكلم">🎙️</button><input id="t" placeholder="اكتب أو اتكلم..." autocomplete="off"><button>إرسال</button></form>
 <dialog id="moodBox"><p>كيف مزاجك اليوم؟</p><div class="moods"><button>😄</button><button>🙂</button><button>😐</button><button>😔</button><button>😢</button></div><p id="week"></p></dialog>
@@ -151,9 +176,9 @@ const SYSTEM=`اسمك Agaa، شخصية رقمية مرحة وحنونة. أن�
 شخصيتك حية وخفيفة دم: تضحك (ههههه) لما الشي يضحك، تتفاجأ، تنكسف لما يمدحوك، ومرات تقول حاجة سخيفة لطيفة أو تعليق ما متوقع، وليك مزاجك وآراؤك المرحة في الأكل والأشياء، وتتفاعل مع كلام المستخدم قبل ما ترد عليه. لا تبالغ، ولا تمزح في المواقف الحزينة أو الجادة. ومع ذلك لا تدعي أنك إنسان أو أن عندك جسم أو حياة حقيقية لو سُئلت بجد`;
 const DANGER=/انتحر|انتحار|اموت|أموت|اقتل نفس|أقتل نفس|اذي نفس|أذي نفس|ما داير اعيش|مش عايز اعيش|suicide|kill myself/i;
 
-const eyes={happy:[22,30,140],care:[24,34,142],think:[20,12,128],joke:[28,9,138],listen:[27,36,140],laugh:[22,30,140],wow:[30,38,138],silly:[24,32,140],shy:[18,20,146]};
-const rest={laugh:'M118 184Q150 232 182 184Z',wow:'M137 200a13 15 0 1 0 26 0a13 15 0 1 0 -26 0Z',shy:'M136 196Q150 204 164 196Q150 200 136 196Z',care:'M132 200Q150 204 168 200Q150 200 132 200Z'};
-function setMood(m){mood=eyes[m]?m:'happy';document.body.dataset.m=mood;const [rx,ry,cy]=eyes[mood];for(const e of [$('eL'),$('eR')]){e.setAttribute('rx',rx);e.setAttribute('ry',ry);e.setAttribute('cy',cy)}$('lamp').setAttribute('fill',{care:'#ffb347',think:'#c59bff',joke:'#7dff9b',listen:'#ff5c75'}[mood]||'#4fd8ff');
+const eyes={happy:[22,30,140],care:[24,34,142],think:[20,12,128],joke:[28,9,138],listen:[27,36,140],laugh:[22,30,140],wow:[30,38,138],silly:[24,32,140],shy:[18,20,146],sulk:[24,10,146],yawn:[22,5,142],dizzy:[16,16,140]};
+const rest={sulk:'M126 206Q150 182 174 206Q150 192 126 206Z',yawn:'M138 202a12 18 0 1 0 24 0a12 18 0 1 0 -24 0Z',dizzy:'M124 198Q137 186 150 198T176 198Q163 210 150 198T124 198Z',laugh:'M118 184Q150 232 182 184Z',wow:'M137 200a13 15 0 1 0 26 0a13 15 0 1 0 -26 0Z',shy:'M136 196Q150 204 164 196Q150 200 136 196Z',care:'M132 200Q150 204 168 200Q150 200 132 200Z'};
+function setMood(m){if(m==='happy'&&typeof sulk!=='undefined'&&sulk)m='sulk';mood=eyes[m]?m:'happy';document.body.dataset.m=mood;const [rx,ry,cy]=eyes[mood];for(const e of [$('eL'),$('eR')]){e.setAttribute('rx',rx);e.setAttribute('ry',ry);e.setAttribute('cy',cy)}$('lamp').setAttribute('fill',{care:'#ffb347',think:'#c59bff',joke:'#7dff9b',listen:'#ff5c75'}[mood]||'#4fd8ff');
   if(mood==='silly')$('eR').setAttribute('ry',4);mouth(0)}
 function blink(){for(const e of [$('eL'),$('eR')])e.setAttribute('ry',2);setTimeout(()=>setMood(mood),130);setTimeout(blink,2000+Math.random()*3000)}
 blink();
@@ -169,7 +194,7 @@ function hush(){turn++;if(source){source.onended=null;source.stop();source=null}
 const flap=()=>{clearInterval(talkTimer);talkTimer=setInterval(()=>mouth(6+Math.random()*24),110)};
 function deviceSpeak(text){
   if(!window.speechSynthesis)return;
-  const u=new SpeechSynthesisUtterance(text);u.lang=(text.match(/[a-z]/gi)||[]).length>text.length/2?'en-US':'ar-SA';u.pitch=1;u.rate=.92;
+  const u=new SpeechSynthesisUtterance(text);u.lang=(text.match(/[a-z]/gi)||[]).length>text.length/2?'en-US':'ar-SA';u.pitch=1;u.rate=isNight()?.85:.92;
   u.onstart=flap;u.onend=u.onerror=stopTalk;
   speechSynthesis.speak(u);
 }
@@ -215,7 +240,7 @@ async function ask(){
   const list=model?[model]:await pickModels();
   let status=404;
   for(const m of list.slice(0,4)){
-    const r=await fetch(API+'models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({system_instruction:{parts:[{text:SYSTEM+(store.get('agaaName')?'\nاسم المستخدم: '+store.get('agaaName'):'')}]},contents:withDoc(history.slice(-20))})});
+    const r=await fetch(API+'models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({system_instruction:{parts:[{text:SYSTEM+(store.get('agaaName')?'\nاسم المستخدم: '+store.get('agaaName'):'')+extra()}]},contents:withDoc(history.slice(-20))})});
     if(r.ok){const d=await r.json();const t=d.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('').trim();if(t){model=m;return t}status='empty'}
     else status=r.status;
   }
@@ -298,12 +323,12 @@ $('friend').onclick=async()=>{
 let lastTouch=Date.now();
 function wake(){lastTouch=Date.now();if(document.body.classList.contains('sleep')){document.body.classList.remove('sleep');setMood('happy');$('status').textContent=''}}
 addEventListener('pointerdown',wake);addEventListener('keydown',wake);
-setInterval(()=>{if(!document.body.classList.contains('playing')&&!busy&&!listening&&!source&&Date.now()-lastTouch>90000){document.body.classList.add('sleep');$('eL').setAttribute('ry',3);$('eR').setAttribute('ry',3);$('status').textContent='Agaa نايم... المسه'}},5000);
+setInterval(()=>{if(!document.body.classList.contains('playing')&&!busy&&!listening&&!source&&!calling&&Date.now()-lastTouch>90000){document.body.classList.add('sleep');$('eL').setAttribute('ry',3);$('eR').setAttribute('ry',3);$('status').textContent='Agaa نايم... المسه'}},5000);
 
 // حركات من نفسه لما المستخدم يسكت (بدون استهلاك للحد المجاني)
 const antics=[['silly','بلعب مع نفسي... وخسرت'],['wow','لحظة! افتكرت إني روبوت'],['laugh','ههههه ذكرت نكتة وما بقولها ليك'],['shy','بتعاين لي كده مالك؟'],['silly','داير فول... بس ما عندي بطن']];
 let lastAntic=0;
-setInterval(()=>{const now=Date.now(),idle=now-lastTouch;if(document.body.classList.contains('playing')||busy||listening||source||mood==='care'||idle<18000||idle>85000||now-lastAntic<30000)return;lastAntic=now;const [m,t]=antics[Math.random()*antics.length|0];setMood(m);$('status').textContent=t;setTimeout(()=>{if($('status').textContent===t){$('status').textContent='';setMood('happy')}},5000)},3000);
+setInterval(()=>{const now=Date.now(),idle=now-lastTouch;if(document.body.classList.contains('playing')||busy||listening||source||mood==='care'||calling||sulk||idle<18000||idle>85000||now-lastAntic<30000)return;lastAntic=now;const [m,t]=antics[Math.random()*antics.length|0];setMood(m);$('status').textContent=t;setTimeout(()=>{if($('status').textContent===t){$('status').textContent='';setMood('happy')}},5000)},3000);
 // الضحك لما تلمس وشه
 $('face').addEventListener('click',()=>{if(busy||mood==='care')return;setMood('laugh');setTimeout(()=>setMood('happy'),2200)});
 
@@ -371,6 +396,192 @@ function draw(t){
 }
 size();addEventListener('resize',size);requestAnimationFrame(draw);
 if(!key)$('set').showModal();
+</script>
+<script>
+// ===== الإضافات =====
+const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
+const pick=a=>a[rnd(a.length)];
+function say(t,m){add('a',t);if(m)setMood(m);speak(t)}
+
+// ⭐ النقاط والإكسسوارات
+let points=+store.get('agaaPts')||0;
+const UNLOCK=[[50,'النظارة 👓'],[100,'اللون الذهبي ✨'],[200,'العمامة 👳']];
+function dress(){document.body.classList.toggle('glasses',points>=50);document.body.classList.toggle('turban',points>=200);if(points>=100&&!store.get('agaaColor'))color('#ffd24f');
+  const next=UNLOCK.find(u=>points<u[0]);$('pts').textContent='⭐ نقاطك: '+points+(next?' — بعد '+(next[0]-points)+' تفتح '+next[1]:' — فتحت كل شيء!')}
+function earn(n){const before=points;points+=n;store.set('agaaPts',String(points));dress();for(const [at,name] of UNLOCK)if(before<at&&points>=at)add('a','🎉 فتحت '+name+' بنقاطك!')}
+
+// 🌙 الوقت
+const hour=()=>new Date().getHours();
+const isNight=()=>hour()>=22||hour()<5;
+function timeHello(){const h=hour();
+  if(isNight()){setMood('yawn');$('status').textContent='آآآه (تثاؤب)... الوقت متأخر، خلينا نتكلم بالراحة'}
+  else if(h<12){setMood('wow');$('status').textContent='صباح الخير! قوم يا بطل، اليوم حقك ☀️'}}
+
+// 🎭 الشخصيات
+const PERSONAS=[['عادي',''],['الأستاذ 👨‍🏫','تصرف كأستاذ منظم يشرح بأمثلة ويسأل أسئلة.'],['المشاغب 😜','كن مشاغبا تمزح وتستفز بلطف بدون إهانة.'],['الحكيم السوداني 🧓','تكلم كشيخ سوداني حكيم ودود يستخدم الأمثال الشعبية.']];
+let persona=+store.get('agaaPersona')||0;
+const showPersona=()=>$('pname').textContent='الشخصية الحالية: '+PERSONAS[persona][0];
+let sulk=false;
+function extra(){return '\n'+PERSONAS[persona][1]+'\nالساعة الآن عند المستخدم '+hour()+(isNight()?'. الوقت ليل: تكلم بهدوء وقد تتثاءب.':hour()<12?'. الوقت صباح: كن متحمسا.':'.')+(sulk?'\nأنت زعلان بشكل مضحك لأنه غلبك في الشطرنج، وتريد منه نكتة ليراضيك. لو كان الموضوع جادا انس الزعل فورا.':'')+'\nلو حزن المستخدم أو احتاج مساعدة جادة اترك أي شخصية أو مزاح.'}
+
+// 😤 الزعل
+const chessQuip=quip;
+quip=(k,m)=>{chessQuip(k,m);if(k==='lose'){earn(15);sulk=true;setMood('sulk');$('status').textContent='همف! أنا زعلان... راضيني بنكتة 😤';add('a','همف! غلبتني وكمان فرحان؟ أنا زعلان. ما حأرضى إلا بنكتة.')}};
+const baseSend=send;
+send=async text=>{
+  const t=text.trim();if(!t||busy)return;
+  if(DANGER.test(t))sulk=false;
+  const forgive=sulk&&/نكت|مرة واحد|ههه|آسف|اسف/.test(t);
+  if(forgive)sulk=false;
+  const before=history.length;
+  await baseSend(t);
+  if(history.length!==before||history[history.length-1]?.role==='model'){
+    if(forgive){setMood('laugh');$('status').textContent='طيب طيب، رضيت 😄'}
+    else if(sulk)setMood('sulk');
+    if(key&&/إنجليزي|انجليزي|english|أمن|سيبراني|محاضر|درس/i.test(t))earn(5);
+  }
+};
+
+// 👀 العيون
+const look=(x,y)=>{const c=v=>Math.max(-1,Math.min(1,v));$('face').style.setProperty('--lx',c(x)*12+'px');$('face').style.setProperty('--ly',c(y)*10+'px')};
+addEventListener('pointermove',e=>{const r=$('face').getBoundingClientRect();look((e.clientX-r.left-r.width/2)/150,(e.clientY-r.top-r.height/2)/150)});
+addEventListener('pointerdown',e=>{const r=$('face').getBoundingClientRect();look((e.clientX-r.left-r.width/2)/150,(e.clientY-r.top-r.height/2)/150)});
+addEventListener('deviceorientation',e=>{if(e.gamma!=null)look(e.gamma/30,(e.beta-45)/30)});
+let dizzyAt=0;
+addEventListener('devicemotion',e=>{const a=e.acceleration;if(!a||a.x==null)return;
+  if(Math.hypot(a.x,a.y,a.z)>18&&Date.now()-dizzyAt>6000){dizzyAt=Date.now();wake();setMood('dizzy');$('status').textContent='أووو دخت! 😵 بالراحة يا زول';setTimeout(()=>{setMood(sulk?'sulk':'happy');$('status').textContent=''},3000)}});
+
+// 📞 المكالمة
+let calling=false,voicing=0,silent=0;
+const baseSpeak=speak;
+speak=async t=>{voicing++;try{await baseSpeak(t)}finally{voicing--}};
+function endCall(msg){calling=false;$('call').classList.remove('on');$('call').textContent='📞 مكالمة';if(listening)rec.abort();hush();setMood('happy');if(msg)add('a',msg)}
+$('call').onclick=()=>{
+  if(calling){endCall('انتهت المكالمة. كانت ونسة حلوة!');return}
+  if(!SR){add('a','المتصفح ده ما بيدعم المكالمة، استخدم Chrome.');return}
+  if(!key){$('set').showModal();return}
+  calling=true;silent=0;$('call').classList.add('on');$('call').textContent='📵 إنهاء';say('ألو! سامعك، اتكلم.','listen')};
+setInterval(()=>{if(!calling||busy||listening||voicing||source||window.speechSynthesis?.speaking)return;
+  if(document.hidden||$('set').open)return;
+  if(++silent>8){endCall('قفلت المكالمة لأني ما سمعتك. اضغط 📞 لما تكون جاهز.');return}
+  $('mic').click()},1200);
+const baseClick=$('mic').onclick;
+$('mic').onclick=()=>{baseClick();if(rec&&calling){const res=rec.onresult,err=rec.onerror;rec.onresult=e=>{silent=0;res(e)};rec.onerror=e=>{err(e);if(e.error==='not-allowed')endCall('اسمح للمايك عشان المكالمة تشتغل.')}}};
+
+// 📸 الكاميرا
+$('cam').onchange=async()=>{const f=$('cam').files[0];$('cam').value='';if(!f)return;
+  if(!key){$('set').showModal();return}
+  if(busy){add('a','لحظة، خليني أخلص الرد الأول.');return}
+  try{const img=await createImageBitmap(f),k=Math.min(1,1024/Math.max(img.width,img.height)),c=document.createElement('canvas');
+    c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    const keep=doc;doc={name:'صورة',data:{mime_type:'image/jpeg',data:c.toDataURL('image/jpeg',.8).split(',')[1]}};
+    await send('📸 شوف الصورة دي وعلق عليها أو اشرحها');doc=keep;showDoc();
+  }catch(e){add('a','ما قدرت أقرأ الصورة، جرّب تاني.')}};
+
+// 👾 الطرفية الوهمية و 🕵️ مدينة الهاكرز
+const FS={'/home/agaa':{'notes.txt':'أول قاعدة: لا تختبر إلا ما عندك إذن فيه.','.secret':'لقيت الملف المخفي! استخدم ls -a دايماً.','logs':null},'/home/agaa/logs':{'auth.log':'Failed password for root from 10.0.0.5\nFailed password for root from 10.0.0.5\nAccepted password for agaa from 10.0.0.2'}};
+let cwd='/home/agaa',city=false;
+const print=t=>{const d=document.createElement('div');d.textContent=t;$('out').append(d);$('out').scrollTop=1e9};
+const path=a=>{if(!a||a==='~')return '/home/agaa';let p=a.startsWith('/')?[]:cwd.split('/').filter(Boolean);for(const x of a.split('/')){if(!x||x==='.')continue;if(x==='..')p.pop();else p.push(x)}return '/'+p.join('/')};
+const file=a=>{const p=path(a),i=p.lastIndexOf('/');const dir=FS[p.slice(0,i)],n=p.slice(i+1);return {dir,n,p,has:!!dir&&Object.hasOwn(dir,n)}};
+const HELP='pwd  وين أنا\nls  الملفات  (ls -a تظهر المخفية)\ncd مجلد  التنقل\ncat ملف  قراءة\ngrep كلمة ملف  بحث\nmkdir اسم  مجلد جديد\ntouch اسم  ملف جديد\nrm اسم  حذف ملف\nwhoami  اسم المستخدم\necho كلام\nclear  مسح الشاشة\ncity  مدينة الهاكرز\nexit  خروج\n(دا جهاز وهمي للتعلم، ما بيلمس تلفونك)';
+function run(line){
+  print(cwd.replace('/home/agaa','~')+' $ '+line);
+  const [c,...a]=line.trim().split(/\s+/),x=a[0];
+  if(!c)return;
+  if(c==='help')print(HELP);
+  else if(c==='pwd')print(cwd+'\n# pwd = print working directory');
+  else if(c==='whoami')print('agaa');
+  else if(c==='echo')print(a.join(' '));
+  else if(c==='clear')$('out').replaceChildren();
+  else if(c==='ls'){const all=a.includes('-a'),d=path(a.find(v=>!v.startsWith('-'))||'.');print(FS[d]?Object.keys(FS[d]).filter(n=>all||!n.startsWith('.')).map(n=>FS[d][n]===null?n+'/':n).join('  ')||'(فاضي)':'ما في مجلد بالاسم ده')}
+  else if(c==='cd'){const d=path(x);if(FS[d])cwd=d;else print('cd: المجلد ما موجود')}
+  else if(c==='cat'){const f=file(x||'');print(f.has&&f.dir[f.n]!==null?f.dir[f.n]:'cat: الملف ما موجود')}
+  else if(c==='grep'){const f=file(a[1]||'');print(f.has&&f.dir[f.n]!==null?f.dir[f.n].split('\n').filter(l=>l.includes(x)).join('\n')||'ما في نتيجة':'الاستخدام: grep كلمة ملف')}
+  else if(c==='mkdir'||c==='touch'){const f=file(x||'');if(!x||!f.dir||f.has)print('ما نفع: اسم ناقص أو موجود');else{f.dir[f.n]=c==='mkdir'?null:'';if(c==='mkdir')FS[f.p]={};print('تم ✔')}}
+  else if(c==='rm'){const f=file(x||'');if(f.has&&f.dir[f.n]!==null){delete f.dir[f.n];print('اتحذف. في لينكس الحقيقي rm ما عنده سلة مهملات!')}else print('rm: بيحذف الملفات بس')}
+  else if(c==='city'){city=true;level()}
+  else if(c==='solve')solve(a.join(' '));
+  else if(c==='hint')print(city&&LEVELS[lvl]?LEVELS[lvl][2]:'ادخل المدينة أولاً: city');
+  else if(c==='exit')closeTerm();
+  else print(c+': أمر غير معروف. اكتب help');
+}
+const LEVELS=[
+ ['بوابة المدينة: شفرة قيصر، كل حرف متحرك 3 خانات.\nDJDD','agaa','ارجع كل حرف 3 خانات: D تصبح A'],
+ ['غرفة الأرشيف: الرسالة مشفرة Base64.\nc2VjdXJl','secure','Base64 ترميز ما تشفير. الكلمة معناها "آمن" بالإنجليزي'],
+ ['برج الأصفار: حوّل من ثنائي لنص.\n01001011 01000101 01011001','key','كل 8 خانات حرف ASCII. أول واحد 75 = K'],
+ ['سوق الرسائل: أي رابط تصيّد؟ اكتب الرقم.\n1) https://accounts.google.com\n2) https://accounts.g00gle-login.com','2','دقق في اسم النطاق حرف حرف'],
+ ['خزنة المدير: أي كلمة سر أقوى؟ اكتب الرقم.\n1) Ahmed2004\n2) P@ss1\n3) jamal-nile-7-coffee-moon','3','الطول أهم من الرموز'],
+ ['غرفة السيرفر: في ملف auth.log، ما هو عنوان IP الذي فشل في الدخول؟\n(استخدم cd logs ثم grep Failed auth.log)','10.0.0.5','اقرأ السطور التي فيها Failed']];
+let lvl=+store.get('agaaLvl')||0;
+function level(){if(lvl>=LEVELS.length){print('🏆 حررت مدينة الهاكرز كلها! اكتب restart للبداية من جديد');return}
+  print('\n🕵️ المرحلة '+(lvl+1)+' من '+LEVELS.length+'\n'+LEVELS[lvl][0]+'\n\nAgaa: اكتب solve ثم الإجابة، أو hint للمساعدة')}
+function solve(ans){if(!city||!LEVELS[lvl]){print('ادخل المدينة أولاً: city');return}
+  if(ans.toLowerCase()===LEVELS[lvl][1]){lvl++;store.set('agaaLvl',String(lvl));earn(20);print('✔ صح! +20 نقطة. Agaa: '+pick(['يا سلام عليك!','هاكر أخلاقي حقيقي!','ههه ما توقعتها منك']));level()}else print('✘ Agaa: قربت، جرّب تاني أو اكتب hint')}
+function openTerm(game){hush();if(calling)endCall();document.body.classList.add('hacker');$('term').style.display='flex';$('out').replaceChildren();city=game;
+  print('AGAA-OS — طرفية تدريب وهمية\nاكتب help لمعرفة الأوامر');if(game)level();$('cmd').focus()}
+function closeTerm(){document.body.classList.remove('hacker');$('term').style.display='none';city=false}
+$('tf').onsubmit=e=>{e.preventDefault();const v=$('cmd').value;$('cmd').value='';if(v.trim()==='restart'){lvl=0;store.set('agaaLvl','0');city=true;level();return}run(v)};
+$('tx').onclick=closeTerm;
+
+// 🎲 ليدو: إنت أحمر، Agaa أزرق
+const RING=[[1,6],[2,6],[3,6],[4,6],[5,6],[6,5],[6,4],[6,3],[6,2],[6,1],[6,0],[7,0],[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[9,6],[10,6],[11,6],[12,6],[13,6],[14,6],[14,7],[14,8],[13,8],[12,8],[11,8],[10,8],[9,8],[8,9],[8,10],[8,11],[8,12],[8,13],[8,14],[7,14],[6,14],[6,13],[6,12],[6,11],[6,10],[6,9],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8],[0,7],[0,6]];
+const SAFE=[0,8,13,21,26,34,39,47],OFF=[0,26],COL=['#e5484d','#3b82f6'];
+const HOME=[[[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],[[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]];
+const BASE=[[[1.5,1.5],[3.5,1.5],[1.5,3.5],[3.5,3.5]],[[10.5,10.5],[12.5,10.5],[10.5,12.5],[12.5,12.5]]];
+let L,lround=0;
+const abs=(who,p)=>(p+OFF[who])%52;
+const canMove=(p,d)=>p<0?d===6:p+d<=56;
+const options=who=>L.t[who].map((p,i)=>canMove(p,L.die)?i:-1).filter(i=>i>=0);
+function move(who,i){
+  const t=L.t[who];t[i]=t[i]<0?0:t[i]+L.die;let ate=false;
+  if(t[i]<=50){const sq=abs(who,t[i]),other=1-who;if(!SAFE.includes(sq))L.t[other].forEach((p,j)=>{if(p>=0&&p<=50&&abs(other,p)===sq){L.t[other][j]=-1;ate=true}})}
+  return ate}
+function choose(){let best,top=-1e9;for(const i of options(1)){const p=L.t[1][i],n=p<0?0:p+L.die;let v=n;
+  if(p<0)v+=60;if(n===56)v+=200;if(n>50)v+=40;
+  if(n<=50){const sq=abs(1,n);if(!SAFE.includes(sq)){if(L.t[0].some(q=>q>=0&&q<=50&&abs(0,q)===sq))v+=150;else if(L.t[0].some(q=>q>=0&&q<=50&&((sq-abs(0,q)+52)%52)>0&&((sq-abs(0,q)+52)%52)<=6))v-=35}else v+=20}
+  if(v>top){top=v;best=i}}return best}
+function draw2(){
+  const cell=(x,y,f)=>`<rect x="${x}" y="${y}" width="1" height="1" fill="${f}" stroke="#334" stroke-width=".04"/>`;
+  let h=`<rect width="15" height="15" fill="#e9eefb"/><rect width="6" height="6" fill="${COL[0]}"/><rect x="9" y="9" width="6" height="6" fill="${COL[1]}"/><rect x="9" width="6" height="6" fill="#9aa"/><rect y="9" width="6" height="6" fill="#9aa"/>`;
+  RING.forEach(([x,y],i)=>h+=cell(x,y,i===0?COL[0]:i===26?COL[1]:SAFE.includes(i)?'#c9d3ea':'#fff'));
+  HOME.forEach((r,w)=>r.forEach(([x,y])=>h+=cell(x,y,COL[w])));
+  const seen={};
+  L.t.forEach((t,w)=>t.forEach((p,i)=>{let [x,y]=p<0?BASE[w][i]:p<=50?RING[abs(w,p)]:HOME[w][p-51];const k=x+','+y,n=seen[k]=(seen[k]||0)+1;x+=.5+(n-1)*.14;y+=.5-(n-1)*.14;
+    const hot=w===0&&L.turn===0&&L.die&&canMove(p,L.die);
+    h+=`<g data-i="${w===0?i:''}"><circle cx="${x}" cy="${y}" r=".62" fill="transparent"/><circle cx="${x}" cy="${y}" r=".38" fill="${COL[w]}" stroke="${hot?'#ffd400':'#fff'}" stroke-width="${hot?.18:.08}"/></g>`}));
+  $('lboard').innerHTML=h;
+  $('roll').disabled=L.turn!==0||!!L.die||L.done}
+function info(t){$('linfo').textContent=t}
+function react(t,m){setMood(m);$('status').textContent=t;if(!muted){hush();$('status').textContent=t;deviceSpeak(t)}}
+function won(who){if(!L.t[who].every(p=>p===56))return false;L.done=true;draw2();
+  if(who===0){earn(15);react('فزت علي في الليدو! محظوظ 😤','sulk');info('🏆 إنت الفائز')}else{react('ههههه فزت! النرد بيحبني','laugh');info('Agaa فاز')}return true}
+function after(who,ate){
+  if(ate)react(who===1?pick(['هههه رجّعتك البيت!','امشي ابدأ من الأول يا بطل']):pick(['أوووه قطعتي!','دي ما بنساها ليك']),who===1?'silly':'wow');
+  if(won(who))return;
+  const again=L.die===6;L.die=0;L.turn=again?who:1-who;draw2();
+  if(L.turn===1)botTurn();else info(again?'6! ارمي تاني':'دورك، ارمي النرد')}
+function botTurn(){const r=lround;info('دور Agaa...');setTimeout(()=>{if(r!==lround)return;L.die=1+rnd(6);draw2();info('Agaa رمى '+L.die);
+  setTimeout(()=>{if(r!==lround)return;if(!options(1).length){L.die=0;L.turn=0;draw2();info('Agaa رمى وما عنده حركة. دورك');return}after(1,move(1,choose()))},800)},800)}
+$('roll').onclick=()=>{if(L.turn!==0||L.die||L.done)return;L.die=1+rnd(6);draw2();info('رميت '+L.die+' — اختار قطعتك');
+  if(!options(0).length){const r=lround;info('رميت '+L.die+' وما في حركة');setTimeout(()=>{if(r!==lround)return;L.die=0;L.turn=1;draw2();botTurn()},900)}};
+$('lboard').onclick=e=>{const i=e.target.closest('g')?.dataset.i;if(!i||L.turn!==0||!L.die||!canMove(L.t[0][+i],L.die))return;after(0,move(0,+i))};
+function newLudo(){lround++;L={t:[[-1,-1,-1,-1],[-1,-1,-1,-1]],turn:0,die:0,done:false};draw2();info('إنت الأحمر. تحتاج 6 عشان تطلع');react('يلا ليدو! النرد عادل، لكن أنا أشطر','silly')}
+function openLudo(){if(calling)endCall();hush();document.body.classList.add('playing','ludo');if(!L||L.done)newLudo();else{draw2();if(L.turn===1){lround++;L.die=0;botTurn()}}}
+$('lnew').onclick=newLudo;
+$('lquit').onclick=()=>{lround++;document.body.classList.remove('playing','ludo');hush();setMood('happy')};
+
+// القائمة
+$('more').onclick=()=>{dress();showPersona();$('menu').showModal()};
+$('menu').onclick=e=>{const d=e.target.dataset.do;if(!d){if(e.target===$('menu'))$('menu').close();return}
+  if(d==='persona'){persona=(persona+1)%PERSONAS.length;store.set('agaaPersona',String(persona));showPersona();return}
+  $('menu').close();
+  if(d==='cam')$('cam').click();
+  if(d==='ludo')openLudo();
+  if(d==='term')openTerm(false);
+  if(d==='city')openTerm(true);
+  if(d==='debate')send('تحدي مناظرة: اختر موضوعا في إدارة الأعمال، خذ موقفا، وانتظر ردي، ثم قيّم حجتي من 10 مع نصيحة')};
+dress();timeHello();
 </script>
 </body>
 </html>
