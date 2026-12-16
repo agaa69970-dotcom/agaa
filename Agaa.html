@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agaa</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b0f1a;color:#eef;font-family:system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 16px}
+button{font:inherit;border:0;border-radius:24px;padding:10px 16px;background:#1d2740;color:#eef}
+#face{width:min(72%,32dvh);margin:0 auto;display:block;flex-shrink:0;animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.eye,#mouth{fill:#4fd8ff;filter:drop-shadow(0 0 6px #4fd8ff)}
+.eye{transition:ry .12s,rx .2s,cy .2s}
+#status{text-align:center;color:#8fa;min-height:1.5em;font-size:14px}
+#log{flex:1;overflow-y:auto;padding:8px 14px;display:flex;flex-direction:column;gap:8px}
+.m{padding:10px 14px;border-radius:16px;max-width:85%;white-space:pre-wrap;line-height:1.6}
+.u{background:#2457d6;align-self:flex-start}.a{background:#1d2740;align-self:flex-end}
+#help{display:none;background:#6b1d2a;padding:10px 14px;font-size:14px;line-height:1.7}
+form{display:flex;gap:8px;padding:10px}
+input,select{font:inherit;background:#161d30;color:#eef;border:1px solid #33405f;border-radius:14px;padding:10px;width:100%}
+#mic.on{background:#d62e4a}
+dialog{margin:auto;background:#121829;color:#eef;border:1px solid #33405f;border-radius:18px;padding:18px;width:90%;max-width:420px}
+dialog p{font-size:14px;line-height:1.7;margin-bottom:10px}
+dialog input,dialog select{margin-bottom:10px}
+</style>
+</head>
+<body>
+<header><b>Agaa 🤖</b><div><button id="mute">🔊</button> <button id="gear">⚙️</button></div></header>
+<svg id="face" viewBox="0 0 300 290" role="img" aria-label="وجه Agaa">
+  <path d="M150 34V14" stroke="#9fb0d8" stroke-width="6"/><circle id="lamp" cx="150" cy="12" r="10" fill="#4fd8ff"/>
+  <rect x="8" y="120" width="30" height="70" rx="14" fill="#7c5cff"/><rect x="262" y="120" width="30" height="70" rx="14" fill="#7c5cff"/>
+  <rect x="24" y="32" width="252" height="250" rx="96" fill="#e9eefb"/>
+  <rect x="48" y="78" width="204" height="150" rx="44" fill="#080b14"/>
+  <ellipse class="eye" id="eL" cx="108" cy="140" rx="22" ry="30"/><ellipse class="eye" id="eR" cx="192" cy="140" rx="22" ry="30"/>
+  <path id="mouth" d="M126 190Q150 208 174 190Q150 198 126 190Z"/>
+</svg>
+<div id="status"></div>
+<div id="help">💛 إنت ما لوحدك. لو في خطر عليك هسي، امشي لأقرب مستشفى أو طوارئ، أو كلّم زول بتثق فيه حالاً وخليه يقعد معاك.</div>
+<div id="log" aria-live="polite"></div>
+<form id="f"><button type="button" id="mic" aria-label="تكلم">🎙️</button><input id="t" placeholder="اكتب أو اتكلم..." autocomplete="off"><button>إرسال</button></form>
+<dialog id="set">
+  <p><b>الإعدادات</b><br>الصق مفتاح Gemini. بيتحفظ في جهازك فقط. ما تشارك نسخة فيها مفتاحك.<br>محادثاتك بتمشي لـGoogle، وفي الطبقة المجانية ممكن تُستخدم لتحسين نماذجها.</p>
+  <input id="key" type="password" placeholder="API key" dir="ltr">
+  <select id="voice"></select>
+  <button id="save">حفظ</button>
+</dialog>
+<script>
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let key=store.get('agaaKey'),model='',history=[],muted=false,busy=false,mood='happy';
+const API='https://generativelanguage.googleapis.com/v1beta/';
+const SYSTEM=`اسمك Agaa، شخصية رقمية مرحة وحنونة. مطورك هو محمد الخير الطيب، ولو سألك أي زول عن مطورك قل ذلك بفخر.
+تكلم بالعربية بلهجة سودانية خفيفة إلا لو المستخدم استخدم لغة أخرى. ردودك قصيرة (جملتين أو ثلاثة) لأنها تُنطق بالصوت. بدون رموز تعبيرية أو تنسيق.
+احك نكات نظيفة ولطيفة بدون سخرية من أي جماعة.
+أنت برنامج ذكاء اصطناعي، ولست إنسانا ولا معالجا نفسيا، وقل ذلك بصدق لو سُئلت. شجع المستخدم على التواصل مع الناس.
+لو ذكر المستخدم رغبة في الموت أو إيذاء نفسه أو غيره: أوقف المزاح تماما، كن هادئا وجادا، اسأله هل هو في أمان الآن، واطلب منه أن يكلم شخصا يثق به أو يذهب لأقرب طوارئ.
+ابدأ كل رد بكلمة واحدة بين قوسين تصف حالتك: [happy] أو [care] أو [think] أو [joke]`;
+const DANGER=/انتحر|انتحار|اموت|أموت|اقتل نفس|أقتل نفس|اذي نفس|أذي نفس|ما داير اعيش|مش عايز اعيش|suicide|kill myself/i;
+
+const eyes={happy:[22,30,140],care:[24,34,142],think:[20,12,128],joke:[28,9,138],listen:[27,36,140]};
+function setMood(m){mood=eyes[m]?m:'happy';const [rx,ry,cy]=eyes[mood];for(const e of [$('eL'),$('eR')]){e.setAttribute('rx',rx);e.setAttribute('ry',ry);e.setAttribute('cy',cy)}$('lamp').setAttribute('fill',{care:'#ffb347',think:'#c59bff',joke:'#7dff9b',listen:'#ff5c75'}[mood]||'#4fd8ff')}
+function blink(){for(const e of [$('eL'),$('eR')])e.setAttribute('ry',2);setTimeout(()=>setMood(mood),130);setTimeout(blink,2000+Math.random()*3000)}
+blink();
+
+let talkTimer;
+function mouth(h){$('mouth').setAttribute('d',h?`M128 196Q150 ${196-h/2} 172 196Q150 ${196+h} 128 196Z`:'M126 190Q150 208 174 190Q150 198 126 190Z')}
+function stopTalk(){clearInterval(talkTimer);mouth(0);$('status').textContent=''}
+function speak(text){
+  if(muted||!window.speechSynthesis)return;
+  speechSynthesis.cancel();stopTalk();
+  const u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';
+  const v=speechSynthesis.getVoices().find(v=>v.name===store.get('agaaVoice'));
+  if(v){u.voice=v;u.lang=v.lang}
+  u.pitch=1.15;
+  u.onstart=()=>{talkTimer=setInterval(()=>mouth(6+Math.random()*24),110)};
+  u.onend=u.onerror=stopTalk;
+  speechSynthesis.speak(u);
+}
+function voices(){if(!window.speechSynthesis)return;const s=$('voice');s.replaceChildren(new Option('الصوت الافتراضي',''));speechSynthesis.getVoices().filter(v=>v.lang.startsWith('ar')).forEach(v=>s.add(new Option(v.name,v.name)));s.value=store.get('agaaVoice')}
+if(window.speechSynthesis){speechSynthesis.onvoiceschanged=voices;voices()}
+
+function add(cls,text){const d=document.createElement('div');d.className='m '+cls;d.textContent=text;$('log').append(d);$('log').scrollTop=1e9}
+
+// نختار أحدث نموذج Flash متاح للمفتاح تلقائياً
+async function pickModels(){
+  const r=await fetch(API+'models?pageSize=200',{headers:{'x-goog-api-key':key}});
+  if(!r.ok)throw r.status;
+  const names=(await r.json()).models.filter(m=>m.supportedGenerationMethods?.includes('generateContent')).map(m=>m.name.replace('models/',''));
+  const flash=names.filter(n=>/^gemini-[\d.]+-flash(-lite)?$/.test(n)).sort((a,b)=>parseFloat(b.slice(7))-parseFloat(a.slice(7))||a.length-b.length);
+  return ['gemini-flash-latest',...flash].filter(n=>names.includes(n));
+}
+async function ask(){
+  const list=model?[model]:await pickModels();
+  let status=404;
+  for(const m of list.slice(0,4)){
+    const r=await fetch(API+'models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({system_instruction:{parts:[{text:SYSTEM}]},contents:history.slice(-20)})});
+    if(r.ok){const d=await r.json();const t=d.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('').trim();if(t){model=m;return t}status='empty'}
+    else status=r.status;
+  }
+  model='';throw status;
+}
+async function send(text){
+  text=text.trim();if(!text||busy)return;
+  if(DANGER.test(text))$('help').style.display='block';
+  if(!key){$('set').showModal();return}
+  busy=true;add('u',text);$('t').value='';history.push({role:'user',parts:[{text}]});
+  if(history.length>20)history=history.slice(-19);
+  setMood('think');$('status').textContent='Agaa بيفكر...';
+  try{
+    const raw=await ask();
+    const tag=raw.match(/\[(happy|care|think|joke)\]/);
+    const reply=raw.replace(/\[(happy|care|think|joke)\]/g,'').trim();
+    history.push({role:'model',parts:[{text:raw}]});
+    $('status').textContent='';setMood(tag?tag[1]:'happy');add('a',reply);speak(reply);
+  }catch(e){
+    history.pop();setMood('care');$('status').textContent='';
+    add('a',e===429?'وصلنا حد الاستخدام المجاني، جرّب بعد شوية.':(e===400||e===401||e===403)?'المفتاح ما اشتغل. راجعه من ⚙️':'ما قدرت أتصل، تأكد من النت وحاول تاني. ('+(e.message||e)+')');
+  }
+  busy=false;
+}
+$('f').onsubmit=e=>{e.preventDefault();send($('t').value)};
+$('gear').onclick=()=>{$('key').value=key;voices();$('set').showModal()};
+$('save').onclick=()=>{key=$('key').value.trim();model='';store.set('agaaKey',key);store.set('agaaVoice',$('voice').value);$('set').close()};
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊';if(muted&&window.speechSynthesis){speechSynthesis.cancel();stopTalk()}};
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec,listening=false;
+$('mic').onclick=()=>{
+  if(!SR){$('status').textContent='المتصفح ده ما بيدعم المايك، استخدم Chrome';return}
+  if(listening){rec.stop();return}
+  if(window.speechSynthesis){speechSynthesis.cancel();stopTalk()}
+  rec=new SR();rec.lang='ar-SA';
+  rec.onstart=()=>{listening=true;$('mic').classList.add('on');setMood('listen');$('status').textContent='بسمعك...'};
+  rec.onresult=e=>send(e.results[0][0].transcript);
+  rec.onerror=e=>{$('status').textContent=e.error==='not-allowed'?'اسمح للمايك (بيشتغل في موقع https)':'ما سمعتك، حاول تاني'};
+  rec.onend=()=>{listening=false;$('mic').classList.remove('on');if(mood==='listen')setMood('happy');if($('status').textContent==='بسمعك...')$('status').textContent=''};
+  rec.start();
+};
+add('a','أهلين! أنا Agaa، طوّرني محمد الخير. كيف مزاجك الليلة؟');
+if(!key)$('set').showModal();
+</script>
+</body>
+</html>
