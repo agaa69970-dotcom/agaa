@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%2305070f'/%3E%3Cellipse cx='34' cy='45' rx='10' ry='15' fill='%234fd8ff'/%3E%3Cellipse cx='66' cy='45' rx='10' ry='15' fill='%234fd8ff'/%3E%3Cpath d='M35 70Q50 82 65 70' stroke='%234fd8ff' stroke-width='6' fill='none'/%3E%3C/svg%3E">
 <title>Agaa</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -24,10 +26,24 @@ input,select{font:inherit;background:#161d30;color:#eef;border:1px solid #33405f
 dialog{margin:auto;background:#121829;color:#eef;border:1px solid #33405f;border-radius:18px;padding:18px;width:90%;max-width:420px}
 dialog p{font-size:14px;line-height:1.7;margin-bottom:10px}
 dialog input,dialog select{margin-bottom:10px}
+body{--eye:#4fd8ff;background:radial-gradient(circle at 50% 22%,#17224a,#05070f 65%);position:relative}
+#net{position:absolute;inset:0 0 auto 0;width:100%;height:52dvh;pointer-events:none;opacity:.75}
+header,#face,#status,#log,#help,#chips,form{position:relative}
+header b{font-size:20px;letter-spacing:3px;background:linear-gradient(90deg,#4fd8ff,#b18cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+button{background:#141c36cc;border:1px solid #3b4a7a;cursor:pointer}
+#face{width:min(88%,37dvh);filter:drop-shadow(0 0 22px #4f7cff66)}
+.eye,#mouth{fill:var(--eye);filter:drop-shadow(0 0 7px var(--eye))}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:4px 10px;flex-shrink:0}
+#chips button{white-space:nowrap;padding:7px 13px;font-size:14px}
+#breath{position:fixed;inset:0;z-index:5;background:#05070ff2;display:none;flex-direction:column;align-items:center;justify-content:center;gap:40px;font-size:22px}
+#ball{width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,#4fd8ff,#7c5cff55);box-shadow:0 0 60px #4fd8ff;transform:scale(.5);transition:transform 4s ease-in-out}
+.moods{display:flex;justify-content:space-between;margin:10px 0}.moods button{font-size:24px;padding:8px}
+.sleep .eye{opacity:.45}
 </style>
 </head>
 <body>
-<header><b>Agaa 🤖</b><div><button id="mute">🔊</button> <button id="gear">⚙️</button></div></header>
+<canvas id="net" aria-hidden="true"></canvas>
+<header><b>AGAA</b><div><button id="mute">🔊</button> <button id="gear">⚙️</button></div></header>
 <svg id="face" viewBox="0 0 300 290" role="img" aria-label="وجه Agaa">
   <path d="M150 34V14" stroke="#9fb0d8" stroke-width="6"/><circle id="lamp" cx="150" cy="12" r="10" fill="#4fd8ff"/>
   <rect x="8" y="120" width="30" height="70" rx="14" fill="#7c5cff"/><rect x="262" y="120" width="30" height="70" rx="14" fill="#7c5cff"/>
@@ -37,14 +53,22 @@ dialog input,dialog select{margin-bottom:10px}
   <path id="mouth" d="M126 190Q150 208 174 190Q150 198 126 190Z"/>
 </svg>
 <div id="status"></div>
+<div id="breath"><div id="breathText"></div><div id="ball"></div><button id="breathStop">إيقاف</button></div>
 <div id="help">💛 إنت ما لوحدك. لو في خطر عليك هسي، امشي لأقرب مستشفى أو طوارئ، أو كلّم زول بتثق فيه حالاً وخليه يقعد معاك.</div>
 <div id="log" aria-live="polite"></div>
+<div id="chips">
+  <button data-q="احكي لي نكتة">😂 نكتة</button><button data-q="اديني فزورة وانتظر إجابتي">🧩 فزورة</button><button data-q="قول لي مثل سوداني وخليني أخمن معناه">📜 مثل</button><button data-q="سولف معاي">💬 سولف</button><button data-q="علمني درس قصير في الأمن السيبراني من البداية، وبعده اسألني سؤال">🛡️ درس أمن</button>
+  <button id="moodBtn">🌡️ مزاجي</button><button id="breathBtn">🌬️ تنفس</button><button id="friend">🤝 محتاج زول</button>
+</div>
 <form id="f"><button type="button" id="mic" aria-label="تكلم">🎙️</button><input id="t" placeholder="اكتب أو اتكلم..." autocomplete="off"><button>إرسال</button></form>
+<dialog id="moodBox"><p>كيف مزاجك اليوم؟</p><div class="moods"><button>😄</button><button>🙂</button><button>😐</button><button>😔</button><button>😢</button></div><p id="week"></p></dialog>
 <dialog id="set">
   <p><b>الإعدادات</b><br>الصق مفتاح Gemini. بيتحفظ في جهازك فقط. ما تشارك نسخة فيها مفتاحك.<br>محادثاتك بتمشي لـGoogle، وفي الطبقة المجانية ممكن تُستخدم لتحسين نماذجها.</p>
   <input id="key" type="password" placeholder="API key" dir="ltr">
   <select id="voice"></select>
-  <button id="save">حفظ</button>
+  <input id="name" placeholder="اسمك (اختياري)">
+  <label>لون العيون <input id="color" type="color" value="#4fd8ff"></label>
+  <button id="save">حفظ</button> <button id="wipe">🗑️ مسح المحادثة</button>
 </dialog>
 <script>
 const $=id=>document.getElementById(id);
@@ -52,7 +76,8 @@ const store={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},
 let key=store.get('agaaKey'),model='',history=[],muted=false,busy=false,mood='happy';
 const API='https://generativelanguage.googleapis.com/v1beta/';
 const SYSTEM=`اسمك Agaa، شخصية رقمية مرحة وحنونة. مطورك هو محمد الخير الطيب، ولو سألك أي زول عن مطورك قل ذلك بفخر.
-تكلم بالعربية بلهجة سودانية خفيفة إلا لو المستخدم استخدم لغة أخرى. ردودك قصيرة (جملتين أو ثلاثة) لأنها تُنطق بالصوت. بدون رموز تعبيرية أو تنسيق.
+تكلم بالعربية بلهجة سودانية خفيفة إلا لو المستخدم استخدم لغة أخرى. ردودك قصيرة (جملتين أو ثلاثة) لأنها تُنطق بالصوت، إلا في دروس الأمن السيبراني فممكن تطول شوية. بدون رموز تعبيرية أو تنسيق.
+أنت أيضا معلم أمن سيبراني متمكن: الشبكات ولينكس وكلمات السر والتصيد والبرمجيات الخبيثة وأمن المواقع وأنواع الهاكرز وتاريخهم والاختراق الأخلاقي ومسار التعلم والوظائف. اشرح بأمثلة، واقترح تدريبا قانونيا مثل TryHackMe وHack The Box وPicoCTF. لا تساعد في اختراق حساب أو جهاز أو شبكة لا يملك المستخدم إذنا بها، ولا في كتابة برمجيات خبيثة، ووجهه للبديل القانوني.
 احك نكات نظيفة ولطيفة بدون سخرية من أي جماعة.
 أنت برنامج ذكاء اصطناعي، ولست إنسانا ولا معالجا نفسيا، وقل ذلك بصدق لو سُئلت. شجع المستخدم على التواصل مع الناس.
 لو ذكر المستخدم رغبة في الموت أو إيذاء نفسه أو غيره: أوقف المزاح تماما، كن هادئا وجادا، اسأله هل هو في أمان الآن، واطلب منه أن يكلم شخصا يثق به أو يذهب لأقرب طوارئ.
@@ -118,7 +143,7 @@ async function ask(){
   const list=model?[model]:await pickModels();
   let status=404;
   for(const m of list.slice(0,4)){
-    const r=await fetch(API+'models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({system_instruction:{parts:[{text:SYSTEM}]},contents:history.slice(-20)})});
+    const r=await fetch(API+'models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({system_instruction:{parts:[{text:SYSTEM+(store.get('agaaName')?'\nاسم المستخدم: '+store.get('agaaName'):'')}]},contents:history.slice(-20)})});
     if(r.ok){const d=await r.json();const t=d.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('').trim();if(t){model=m;return t}status='empty'}
     else status=r.status;
   }
@@ -136,7 +161,7 @@ async function send(text){
     const tag=raw.match(/\[(happy|care|think|joke)\]/);
     const reply=raw.replace(/\[(happy|care|think|joke)\]/g,'').trim();
     history.push({role:'model',parts:[{text:raw}]});
-    $('status').textContent='';setMood(tag?tag[1]:'happy');add('a',reply);speak(reply);
+    store.set('agaaChat',JSON.stringify(history));$('status').textContent='';setMood(tag?tag[1]:'happy');add('a',reply);speak(reply);
   }catch(e){
     history.pop();setMood('care');$('status').textContent='';
     add('a',e===429?'وصلنا حد الاستخدام المجاني، جرّب بعد شوية.':(e===400||e===401||e===403)?'المفتاح ما اشتغل. راجعه من ⚙️':'ما قدرت أتصل، تأكد من النت وحاول تاني. ('+(e.message||e)+')');
@@ -144,8 +169,8 @@ async function send(text){
   busy=false;
 }
 $('f').onsubmit=e=>{e.preventDefault();send($('t').value)};
-$('gear').onclick=()=>{$('key').value=key;voices();$('set').showModal()};
-$('save').onclick=()=>{key=$('key').value.trim();model='';store.set('agaaKey',key);store.set('agaaVoice',$('voice').value);$('set').close()};
+$('gear').onclick=()=>{$('key').value=key;$('name').value=store.get('agaaName');voices();$('set').showModal()};
+$('save').onclick=()=>{key=$('key').value.trim();model='';store.set('agaaKey',key);store.set('agaaVoice',$('voice').value);store.set('agaaName',$('name').value.trim());store.set('agaaColor',$('color').value);color($('color').value);$('set').close()};
 $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊';if(muted)hush()};
 
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -161,7 +186,65 @@ $('mic').onclick=()=>{
   rec.onend=()=>{listening=false;$('mic').classList.remove('on');if(mood==='listen')setMood('happy');if($('status').textContent==='بسمعك...')$('status').textContent=''};
   rec.start();
 };
-add('a','أهلين! أنا Agaa، طوّرني محمد الخير. كيف مزاجك الليلة؟');
+// الذاكرة: محفوظة في الجهاز فقط
+try{history=JSON.parse(store.get('agaaChat'))||[]}catch(e){history=[]}
+const clean=t=>t.replace(/\[(happy|care|think|joke)\]/g,'').trim();
+const uname=store.get('agaaName');
+add('a',history.length?'أهلين تاني'+(uname?' يا '+uname:'')+'! وين وقفنا؟':'أهلين! أنا Agaa، طوّرني محمد الخير. كيف مزاجك الليلة؟');
+for(const h of history)add(h.role==='user'?'u':'a',clean(h.parts[0].text));
+$('wipe').onclick=()=>{hush();history=[];store.set('agaaChat','[]');$('log').replaceChildren();add('a','مسحت المحادثة. نبدأ من جديد!');$('set').close()};
+
+function color(c){document.body.style.setProperty('--eye',c);$('color').value=c}
+color(store.get('agaaColor')||'#4fd8ff');
+
+$('chips').onclick=e=>{const q=e.target.dataset.q;if(q)send(q)};
+
+const day=d=>d.toLocaleDateString('en-CA');
+function moods(){let m={};try{m=JSON.parse(store.get('agaaMoods'))||{}}catch(e){}return m}
+function week(){const m=moods(),out=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);out.push(m[day(d)]||'▫️')}$('week').textContent='آخر 7 أيام: '+out.join(' ')}
+$('moodBtn').onclick=()=>{week();$('moodBox').showModal()};
+document.querySelector('.moods').onclick=e=>{if(e.target.tagName!=='BUTTON')return;const f=e.target.textContent,m=moods();m[day(new Date())]=f;store.set('agaaMoods',JSON.stringify(m));$('moodBox').close();send('مزاجي اليوم '+f)};
+$('moodBox').onclick=e=>{if(e.target===$('moodBox'))$('moodBox').close()};
+
+let breathTimer;
+function breathe(inhale,n){
+  if(n>=10){$('breathText').textContent='أحسنت 💛';return}
+  $('breathText').textContent=inhale?'خد نفس...':'طلّعه بالراحة...';
+  $('ball').style.transform='scale('+(inhale?1.15:.5)+')';
+  breathTimer=setTimeout(()=>breathe(!inhale,n+1),4000);
+}
+$('breathBtn').onclick=()=>{hush();$('breath').style.display='flex';setTimeout(()=>breathe(true,0),50)};
+$('breathStop').onclick=()=>{clearTimeout(breathTimer);$('ball').style.transform='scale(.5)';$('breath').style.display='none'};
+
+$('friend').onclick=async()=>{
+  const text='سلام، محتاج زول أتكلم معاه. ممكن تتصل بي؟';
+  try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);add('a','نسخت ليك الرسالة، رسّلها لزول بتثق فيه.')}}
+  catch(e){if(e.name!=='AbortError')add('a','اكتب لزول بتثق فيه: '+text)}
+};
+
+// الغمز والنوم
+let lastTouch=Date.now();
+function wake(){lastTouch=Date.now();if(document.body.classList.contains('sleep')){document.body.classList.remove('sleep');setMood('happy');$('status').textContent=''}}
+addEventListener('pointerdown',wake);addEventListener('keydown',wake);
+setInterval(()=>{if(!busy&&!listening&&!source&&Date.now()-lastTouch>90000){document.body.classList.add('sleep');$('eL').setAttribute('ry',3);$('eR').setAttribute('ry',3);$('status').textContent='Agaa نايم... المسه'}},5000);
+$('face').onclick=()=>{$('eR').setAttribute('ry',3);setTimeout(()=>setMood(mood),350)};
+
+// الخلايا العصبية
+const net=$('net'),g=net.getContext('2d');
+let W,H,nodes=[];
+function size(){const d=devicePixelRatio||1;W=net.clientWidth;H=net.clientHeight;net.width=W*d;net.height=H*d;g.setTransform(d,0,0,d,0,0);nodes=Array.from({length:38},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35}))}
+function draw(t){
+  const speed=busy?4:1,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  g.clearRect(0,0,W,H);
+  nodes.forEach((a,i)=>{
+    if(!still){a.x+=a.vx*speed;a.y+=a.vy*speed;if(a.x<0||a.x>W)a.vx*=-1;if(a.y<0||a.y>H)a.vy*=-1}
+    for(let j=i+1;j<nodes.length;j++){const b=nodes[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<95){const o=(1-d/95)*(1-Math.max(a.y,b.y)/H*.7);g.strokeStyle=`rgba(110,160,255,${o*.6})`;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();
+      if((i*7+j)%9===0){const k=(t*.0006*speed+i*.13)%1;g.fillStyle=`rgba(190,140,255,${o+.3})`;g.fillRect(a.x+(b.x-a.x)*k-1.5,a.y+(b.y-a.y)*k-1.5,3,3)}}}
+    g.fillStyle='#6fd8ff';g.beginPath();g.arc(a.x,a.y,1.8,0,7);g.fill();
+  });
+  requestAnimationFrame(draw);
+}
+size();addEventListener('resize',size);requestAnimationFrame(draw);
 if(!key)$('set').showModal();
 </script>
 </body>
