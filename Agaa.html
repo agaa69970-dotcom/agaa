@@ -67,19 +67,41 @@ blink();
 let talkTimer;
 function mouth(h){$('mouth').setAttribute('d',h?`M128 196Q150 ${196-h/2} 172 196Q150 ${196+h} 128 196Z`:'M126 190Q150 208 174 190Q150 198 126 190Z')}
 function stopTalk(){clearInterval(talkTimer);mouth(0);$('status').textContent=''}
-function speak(text){
-  if(muted||!window.speechSynthesis)return;
-  speechSynthesis.cancel();stopTalk();
-  const u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';
-  const v=speechSynthesis.getVoices().find(v=>v.name===store.get('agaaVoice'));
-  if(v){u.voice=v;u.lang=v.lang}
-  u.pitch=1.15;
-  u.onstart=()=>{talkTimer=setInterval(()=>mouth(6+Math.random()*24),110)};
-  u.onend=u.onerror=stopTalk;
+let ctx,source,turn=0;
+// المتصفح بيسمح بالصوت بس بعد لمسة من المستخدم
+function unlock(){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ctx=ctx||new A();ctx.resume()}
+addEventListener('pointerdown',unlock);addEventListener('keydown',unlock);
+function hush(){turn++;if(source){source.onended=null;source.stop();source=null}if(window.speechSynthesis)speechSynthesis.cancel();stopTalk()}
+const flap=()=>{clearInterval(talkTimer);talkTimer=setInterval(()=>mouth(6+Math.random()*24),110)};
+function deviceSpeak(text){
+  if(!window.speechSynthesis)return;
+  const u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';u.pitch=.6;
+  u.onstart=flap;u.onend=u.onerror=stopTalk;
   speechSynthesis.speak(u);
 }
-function voices(){if(!window.speechSynthesis)return;const s=$('voice');s.replaceChildren(new Option('الصوت الافتراضي',''));speechSynthesis.getVoices().filter(v=>v.lang.startsWith('ar')).forEach(v=>s.add(new Option(v.name,v.name)));s.value=store.get('agaaVoice')}
-if(window.speechSynthesis){speechSynthesis.onvoiceschanged=voices;voices()}
+async function geminiSpeak(text,voice,mine){
+  const r=await fetch(API+'interactions',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({model:'gemini-3.8-flash-lite-tts',input:[{type:'user_input',content:[{type:'text',text}]}],response_format:{type:'audio'},generation_config:{speech_config:[{voice}]}})});
+  if(!r.ok)throw r.status;
+  const d=await r.json();
+  const data=(d.steps||[]).flatMap(x=>x.content||[]).filter(c=>c.type==='audio').pop()?.data;
+  if(!data)throw 'empty';
+  const buf=await ctx.decodeAudioData(Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer);
+  if(mine!==turn)return;
+  source=ctx.createBufferSource();source.buffer=buf;source.connect(ctx.destination);
+  source.onended=()=>{source=null;stopTalk()};source.start();flap();$('status').textContent='';
+}
+async function speak(text){
+  hush();if(muted)return;
+  const mine=turn,voice=store.get('agaaVoice')||'Charon';
+  if(voice!=='device'&&ctx){
+    $('status').textContent='Agaa بيجهز صوته...';
+    try{return await geminiSpeak(text,voice,mine)}
+    catch(e){if(mine!==turn)return;$('status').textContent='صوت Gemini ما متاح هسي ('+(e.message||e)+')، بستخدم صوت الجهاز';}
+  }
+  deviceSpeak(text);
+}
+function voices(){const s=$('voice');s.replaceChildren();for(const [v,n] of [['Charon','رجالي هادي (Charon)'],['Orus','رجالي واثق (Orus)'],['Puck','رجالي مرح (Puck)'],['device','صوت الجهاز']])s.add(new Option(n,v));s.value=store.get('agaaVoice')||'Charon';if(!s.value)s.value='Charon'}
+voices();
 
 function add(cls,text){const d=document.createElement('div');d.className='m '+cls;d.textContent=text;$('log').append(d);$('log').scrollTop=1e9}
 
@@ -123,14 +145,14 @@ async function send(text){
 $('f').onsubmit=e=>{e.preventDefault();send($('t').value)};
 $('gear').onclick=()=>{$('key').value=key;voices();$('set').showModal()};
 $('save').onclick=()=>{key=$('key').value.trim();model='';store.set('agaaKey',key);store.set('agaaVoice',$('voice').value);$('set').close()};
-$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊';if(muted&&window.speechSynthesis){speechSynthesis.cancel();stopTalk()}};
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊';if(muted)hush()};
 
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec,listening=false;
 $('mic').onclick=()=>{
   if(!SR){$('status').textContent='المتصفح ده ما بيدعم المايك، استخدم Chrome';return}
   if(listening){rec.stop();return}
-  if(window.speechSynthesis){speechSynthesis.cancel();stopTalk()}
+  hush();
   rec=new SR();rec.lang='ar-SA';
   rec.onstart=()=>{listening=true;$('mic').classList.add('on');setMood('listen');$('status').textContent='بسمعك...'};
   rec.onresult=e=>send(e.results[0][0].transcript);
