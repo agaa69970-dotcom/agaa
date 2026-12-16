@@ -111,7 +111,8 @@ async function pickModels(){
   if(!r.ok)throw r.status;
   const names=(await r.json()).models.filter(m=>m.supportedGenerationMethods?.includes('generateContent')).map(m=>m.name.replace('models/',''));
   const flash=names.filter(n=>/^gemini-[\d.]+-flash(-lite)?$/.test(n)).sort((a,b)=>parseFloat(b.slice(7))-parseFloat(a.slice(7))||a.length-b.length);
-  return ['gemini-flash-latest',...flash].filter(n=>names.includes(n));
+  // الأخف أولاً عشان الرد يجي أسرع
+  return ['gemini-flash-lite-latest',...flash.filter(n=>n.endsWith('-lite')),'gemini-flash-latest',...flash.filter(n=>!n.endsWith('-lite'))].filter(n=>names.includes(n));
 }
 async function ask(){
   const list=model?[model]:await pickModels();
