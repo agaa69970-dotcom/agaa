@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#05070f"><title>Agaa Factory</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:900px;background:radial-gradient(circle at 50% 0,#17224a,#05070f 60%) fixed;color:#eef;font-family:system-ui,sans-serif;padding:8px 10px 60px;line-height:1.6}
+header{display:flex;justify-content:space-between;align-items:center;padding:6px 2px}header b{font-size:20px;letter-spacing:3px;background:linear-gradient(90deg,#4fd8ff,#b18cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+button,select,input,textarea{font:inherit;font-size:14px;color:#eef;background:#141c36;border:1px solid #3b4a7a;border-radius:10px;padding:8px 10px;max-width:100%}
+button{cursor:pointer}button.pri{background:linear-gradient(90deg,#2457d6,#7c5cff);border:0;font-weight:700}button.on{background:#5b46d6}button:disabled{opacity:.45;cursor:default}
+textarea,input[type=text],input[type=password],input[type=number]{width:100%}textarea{resize:vertical}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}.row>select{flex:1;min-width:120px}
+#tabs{display:flex;gap:6px;position:sticky;top:0;z-index:5;background:#05070fdd;padding:6px 0;backdrop-filter:blur(6px)}#tabs button{flex:1;padding:10px 4px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0;margin:4px 0}.chips button{white-space:nowrap;font-size:13px;padding:6px 11px}
+.box{background:#10162b;border:1px solid #2a3560;border-radius:12px;padding:10px;margin:8px 0}
+#stat{min-height:1.6em;color:#9fe;font-size:14px;margin:4px 0;white-space:pre-wrap}
+#errbar{background:#5a1d28;border-radius:10px;padding:8px 10px;margin:6px 0}
+#frame,#pgOut{width:100%;border:1px solid #2a3560;border-radius:12px;background:#fff}#frame{height:68vh;min-height:420px}
+#code{height:55vh;font-family:monospace;font-size:12px;direction:ltr;text-align:left}
+.stage{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid #1f2848}.stage:last-child{border:0}.stage small{color:#9fb0d8}
+details.tool{background:#10162b;border:1px solid #2a3560;border-radius:12px;margin:8px 0;padding:0 10px}details.tool>summary{cursor:pointer;padding:11px 0;font-weight:700}details.tool[open]>summary{border-bottom:1px solid #2a3560;margin-bottom:8px}
+.res{background:#0a0f20;border-radius:10px;padding:8px 10px;margin:6px 0;white-space:pre-wrap;word-break:break-word;font-size:14px;min-height:1.4em}
+.meter{height:10px;border-radius:6px;background:#1d2646;overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;width:0;transition:width .3s,background .3s}
+.chatlog{max-height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.msg{padding:9px 12px;border-radius:14px;max-width:94%;word-break:break-word}.msg.u{background:#2457d6;align-self:flex-start}.msg.a{background:#1d2740;align-self:flex-end}
+.tx{white-space:pre-wrap;margin:2px 0}.ic{background:#0007;padding:0 5px;border-radius:5px;direction:ltr;unicode-bidi:isolate;font-family:monospace;font-size:13px}
+pre{position:relative;background:#050812;border:1px solid #2a3560;border-radius:10px;padding:10px;overflow-x:auto;direction:ltr;text-align:left;margin:6px 0;font-size:12.5px}pre .cp{position:absolute;top:4px;right:4px;font-size:11px;padding:2px 7px}
+table{width:100%;border-collapse:collapse;font-size:13px}td{border-bottom:1px solid #1f2848;padding:5px 4px;vertical-align:top}td:first-child{font-family:monospace;direction:ltr;text-align:left;color:#7fe;white-space:nowrap}
+.warn{background:#3a2a10;border:1px solid #8a6a20;border-radius:10px;padding:8px 10px;font-size:13px;margin:6px 0}
+label{font-size:13px}dialog{background:#121829;color:#eef;border:1px solid #33405f;border-radius:16px;width:92%;max-width:440px}dialog::backdrop{background:#000a}
+[hidden]{display:none!important}
+</style></head>
+<body>
+<header><a href="Agaa.html" style="text-decoration:none;font-size:22px">🤖</a><b>AGAA FACTORY</b><button id="gear" aria-label="الإعدادات">⚙️</button></header>
+<nav id="tabs"><button data-tab="f" class="on">🏭 المصنع</button><button data-tab="s">🛡️ الأمن</button><button data-tab="p">💻 البرمجة</button></nav>
+
+<section id="tab-f">
+ <div class="row"><select id="proj" aria-label="المشروع"></select><button id="pNew">➕</button><button id="pRen">✏️</button><button id="pDel">🗑️</button></div>
+ <textarea id="idea" rows="3" placeholder="اكتب فكرة أي تطبيق... مثلاً: لعبة ثعبان بمراحل ونقاط، أو متجر لبيع الملابس يرسل الطلب على واتساب"></textarea>
+ <div class="row"><button id="go" class="pri">🚀 ابنِ</button><button id="plan">🏗️ مشروع كبير بمراحل</button><button id="stop" hidden>⏹️ إيقاف</button></div>
+ <div class="chips" id="ideas"></div>
+ <div id="stat" aria-live="polite"></div>
+ <div id="stages" class="box" hidden></div>
+ <div id="errbar" hidden><span id="errtxt"></span> <button id="fix">🔧 أصلحها</button></div>
+ <div class="row" id="vt"><button data-v="prev" class="on">👁️ المعاينة</button><button data-v="code">&lt;/&gt; الكود</button><button data-v="log">📜 السجل</button></div>
+ <div class="row" id="tools"><button id="undo">⏪</button><span id="vlabel">—</span><button id="redo">⏩</button><button id="reload">🔄</button><button id="full">⛶</button><button id="dl">💾 تحميل</button><button id="cp">📋 نسخ</button><button id="review">🔎 راجع وحسّن</button></div>
+ <div id="v-prev"><iframe id="frame" sandbox="allow-scripts allow-forms allow-modals allow-popups" allow="fullscreen" title="معاينة التطبيق"></iframe></div>
+ <div id="v-code" hidden><textarea id="code" spellcheck="false"></textarea><div class="row"><button id="applyCode">💾 احفظ تعديلي كنسخة جديدة</button></div></div>
+ <div id="v-log" hidden class="chatlog"></div>
+</section>
+
+<section id="tab-s" hidden>
+ <div class="warn">⚖️ <b>قاعدة الهاكر الأخلاقي:</b> تتدرّب على أجهزتك ومختبرات التدريب بس، أو على نظام معاك <b>إذن مكتوب</b> لاختباره. أي اختراق بدون إذن جريمة وبيأذي ناس حقيقيين.</div>
+ <details class="tool" open><summary>👨‍🏫 معلّم الأمن السيبراني</summary><div id="tutor"></div></details>
+ <details class="tool"><summary>🗺️ خريطة التعلّم (من الصفر للاحتراف)</summary><div id="road"></div></details>
+ <details class="tool"><summary>🔍 فحص أمني للكود (ذكاء اصطناعي)</summary><textarea id="rvIn" rows="6" dir="ltr" placeholder="الصق كود هنا..."></textarea><div class="row"><button id="rvGo" class="pri">افحص</button></div><div id="rvOut" class="res"></div></details>
+ <details class="tool"><summary>📜 تحليل سجلات (Logs)</summary><textarea id="lgIn" rows="6" dir="ltr" placeholder="الصق سجلات الدخول أو السيرفر هنا (احذف أي كلمات سر)..."></textarea><div class="row"><button id="lgGo" class="pri">حلّل</button></div><div id="lgOut" class="res"></div></details>
+ <details class="tool"><summary>🎣 هل دي رسالة احتيال؟ (ذكاء اصطناعي)</summary><textarea id="scIn" rows="5" placeholder="الصق الرسالة هنا..."></textarea><div class="row"><button id="scGo" class="pri">افحص</button></div><div id="scOut" class="res"></div></details>
+ <details class="tool"><summary>🔑 فاحص قوة كلمة السر</summary><input id="pwIn" type="password" autocomplete="off" placeholder="اكتب كلمة سر للتجربة (ما بتخرج من جهازك)"><label><input type="checkbox" id="pwShow"> إظهار</label><div class="meter"><i id="pwBar"></i></div><div id="pwOut" class="res"></div></details>
+ <details class="tool"><summary>🎲 مولّد كلمات سر</summary><div class="row"><label>الطول <input id="gnLen" type="number" min="8" max="64" value="16" style="width:70px"></label><label><input type="checkbox" id="gnSym" checked> رموز</label><button id="gnGo" class="pri">ولّد</button></div><div id="gnOut" class="res" dir="ltr"></div></details>
+ <details class="tool"><summary>#️⃣ Hash: توليد وتعريف</summary><textarea id="hsIn" rows="2" placeholder="نص لحساب الهاش..."></textarea><div id="hsOut" class="res" dir="ltr"></div><input id="hsId" type="text" dir="ltr" placeholder="الصق هاش لتعرف نوعه المحتمل"><div id="hsIdOut" class="res"></div></details>
+ <details class="tool"><summary>🔤 ترميز وتشفير بسيط</summary><textarea id="enIn" rows="3" placeholder="النص..."></textarea><div class="row"><select id="enType"><option value="b64">Base64</option><option value="hex">Hex</option><option value="url">URL</option><option value="bin">Binary</option><option value="rot">ROT13 / Caesar</option></select><label>الإزاحة <input id="enShift" type="number" value="13" min="1" max="25" style="width:64px"></label><button id="enEnc">ترميز</button><button id="enDec">فك</button></div><div id="enOut" class="res" dir="auto"></div></details>
+ <details class="tool"><summary>🎣 فاحص روابط التصيّد</summary><input id="urIn" type="text" dir="ltr" placeholder="https://..."><div class="row"><button id="urGo" class="pri">افحص الرابط</button></div><div id="urOut" class="res"></div></details>
+ <details class="tool"><summary>🪪 فك JWT</summary><textarea id="jwIn" rows="3" dir="ltr" placeholder="eyJ..."></textarea><div id="jwOut" class="res" dir="ltr"></div><div class="warn">للفك فقط (ما بيتحقق من التوقيع). ما تلصق توكن حقيقي لحساب شغّال.</div></details>
+ <details class="tool"><summary>📚 مراجع سريعة</summary><input id="shQ" type="text" placeholder="ابحث..."><div id="shOut"></div></details>
+</section>
+
+<section id="tab-p" hidden>
+ <details class="tool" open><summary>🧑‍💻 مدرّب البرمجة</summary><div id="coach"></div></details>
+ <details class="tool" open><summary>▶️ ملعب JavaScript</summary>
+  <textarea id="pgCode" rows="8" dir="ltr" spellcheck="false">// جرّب هنا
+const nums = [3, 8, 1, 9];
+console.log("الأكبر:", Math.max(...nums));
+console.log(nums.map(n => n * 2));</textarea>
+  <div class="row"><button id="pgRun" class="pri">▶️ شغّل</button><button id="pgExp">💡 اشرح</button><button id="pgFix">🔧 صحّح</button><button id="pgBetter">✨ حسّن</button></div>
+  <div id="pgOut" class="res" dir="ltr" style="background:#0a0f20;color:#cfe;border:0;min-height:60px"></div>
+  <div class="warn">الملعب بيشغّل منطق JavaScript فقط (بدون صفحة أو إنترنت)، ويقف لو الكود طوّل أكتر من 5 ثواني.</div></details>
+</section>
+
+<dialog id="set"><p><b>⚙️ الإعدادات</b></p>
+ <p style="font-size:13px">مفتاح Gemini (بيتحفظ في متصفحك بس، وبيتشارك مع Agaa لو نفس الموقع):</p>
+ <input id="key" type="password" dir="ltr" placeholder="Gemini API key" autocomplete="off">
+ <input id="workerUrl" type="text" dir="ltr" placeholder="رابط الـWorker (اختياري) https://xxx.workers.dev" autocomplete="off">
+ <p style="font-size:12px;color:#9fb0d8">🔥 Firebase (حسابات وبيانات للتطبيقات المبنية). هذي قيم عامة وليست أسراراً:</p>
+ <input id="fbKey" type="text" dir="ltr" placeholder="Firebase apiKey" autocomplete="off">
+ <input id="fbProj" type="text" dir="ltr" placeholder="Firebase projectId" autocomplete="off">
+ <input id="keyGroq" type="password" dir="ltr" placeholder="Groq API key (اختياري، console.groq.com)" autocomplete="off">
+ <input id="keyCer" type="password" dir="ltr" placeholder="Cerebras API key (اختياري، cloud.cerebras.ai)" autocomplete="off">
+ <input id="keyMis" type="password" dir="ltr" placeholder="Mistral API key (اختياري، console.mistral.ai)" autocomplete="off">
+ <input id="keyOR" type="password" dir="ltr" placeholder="OpenRouter API key (اختياري، openrouter.ai)" autocomplete="off">
+ <p style="font-size:12px;color:#9fb0d8">لو أكثر من مفتاح، لو واحد وصل حده يحوّل للتالي تلقائياً (Gemini ← Groq ← Cerebras ← Mistral ← OpenRouter). المفاتيح تُحفظ في متصفحك فقط.</p>
+ <div class="row"><label>النموذج <select id="model"><option value="flash">سريع (Flash)</option><option value="pro">أذكى (Pro) — ممكن ما يتوفر مجاناً</option></select></label></div>
+ <label><input type="checkbox" id="net"> اسمح للتطبيقات المبنية بالإنترنت (أقل أماناً)</label><br>
+ <label><input type="checkbox" id="autofix"> أصلح الأخطاء تلقائياً (مرة واحدة)</label>
+ <p style="font-size:12px;color:#9fb0d8">المحادثات والأكواد بتمشي لـGoogle، وفي الطبقة المجانية ممكن تُستخدم لتحسين نماذجها. ما تكتب فيها أسرار.</p>
+ <div class="row"><button id="saveSet" class="pri">حفظ</button><button id="closeSet">إغلاق</button></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const el=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(props)){if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}for(const c of kids)e.append(c);return e};
+const store={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
+const GAPI='https://generativelanguage.googleapis.com/v1beta/';let W=store.get('agaaWorker').replace(/\/+$/,'');
+const gBase=()=>W?W+'/gemini/v1beta/':GAPI;const gH=h=>W?h:{...h,'x-goog-api-key':key};
+let key=store.get('agaaKey'),keys={groq:store.get('agaaKeyGroq'),or:store.get('agaaKeyOR'),cer:store.get('agaaKeyCer'),mis:store.get('agaaKeyMis')},S={model:'flash',net:false,autofix:true};
+try{S={...S,...JSON.parse(store.get('agaaF_set')||'{}')}}catch(e){}
+const note=t=>{$('stat').textContent=t};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+// ===== الإعدادات =====
+$('gear').onclick=()=>{$('key').value=key;$('workerUrl').value=W;$('fbKey').value=FB.apiKey||'';$('fbProj').value=FB.projectId||'';$('keyGroq').value=keys.groq;$('keyOR').value=keys.or;$('keyCer').value=keys.cer;$('keyMis').value=keys.mis;$('model').value=S.model;$('net').checked=S.net;$('autofix').checked=S.autofix;$('set').showModal()};
+$('closeSet').onclick=()=>$('set').close();
+$('saveSet').onclick=()=>{key=$('key').value.trim();W=$('workerUrl').value.trim().replace(/\/+$/,'');FB={apiKey:$('fbKey').value.trim(),projectId:$('fbProj').value.trim()};store.set('agaaF_fb',JSON.stringify(FB));store.set('agaaWorker',W);S={model:$('model').value,net:$('net').checked,autofix:$('autofix').checked};keys.groq=$('keyGroq').value.trim();keys.or=$('keyOR').value.trim();keys.cer=$('keyCer').value.trim();keys.mis=$('keyMis').value.trim();store.set('agaaKeyCer',keys.cer);store.set('agaaKeyMis',keys.mis);store.set('agaaKey',key);store.set('agaaKeyGroq',keys.groq);store.set('agaaKeyOR',keys.or);OA={};store.set('agaaF_set',JSON.stringify(S));modelCache=null;$('set').close();if(cur)preview()};
+$('tabs').onclick=e=>{const t=e.target.dataset.tab;if(!t)return;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b===e.target));for(const k of ['f','s','p'])$('tab-'+k).hidden=k!==t};
+
+// ===== الاتصال بـGemini (بث مباشر) =====
+let modelCache=null;
+async function listModels(){if(modelCache)return modelCache;const r=await fetch(gBase()+'models?pageSize=200',{headers:gH({})});if(!r.ok)throw {status:r.status};
+  modelCache=(await r.json()).models.filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''));return modelCache}
+const ver=n=>parseFloat((n.match(/gemini-([\d.]+)/)||[0,0])[1]);
+function order(kind){const n=modelCache,pick=t=>n.filter(x=>new RegExp('^gemini-[\\d.]+-'+t+'$').test(x)).sort((a,b)=>ver(b)-ver(a));
+  const list=kind==='pro'?['gemini-pro-latest',...pick('pro'),'gemini-flash-latest',...pick('flash')]:['gemini-flash-latest',...pick('flash'),...pick('flash-lite')];
+  return [...new Set(list)].filter(x=>n.includes(x)).slice(0,4)}
+const errMsg=e=>(errBase(e)+(e?.fails?.length?' ['+e.fails.join(' | ')+']':''));
+const errBase=e=>e&&e.name==='AbortError'?'اتوقف.':e?.status===429?'وصلنا حد الاستخدام المجاني. انتظر دقيقة وجرّب، أو غيّر النموذج من ⚙️.':[401,403,400].includes(e?.status)?'مفتاح ما اشتغل'+(e.provider?' ('+e.provider+')':'')+'. راجعه من ⚙️.':e?.status==='empty'?'النموذج ما رجّع رد. جرّب تاني.':e?.status==='blocked'?'الرد اتحجب. غيّر صياغة الطلب.':'ما قدرت أتصل (تأكد من النت): '+(e?.status??e?.message??e);
+async function genGemini({system,contents,onText,signal,json=false,max=32768,kind}){
+  if(!key&&!W)throw {status:401};
+  await listModels();let last=null,hit429=false;
+  for(const m of order(kind||S.model)){
+    let r;try{r=await fetch(`${gBase()}models/${m}:streamGenerateContent?alt=sse`,{method:'POST',signal,headers:gH({'Content-Type':'application/json'}),body:JSON.stringify({system_instruction:{parts:[{text:system}]},contents,generationConfig:{maxOutputTokens:max,temperature:.7,...(json?{responseMimeType:'application/json'}:{})}})})}catch(e){if(e.name==='AbortError')throw e;last={status:0,message:e.message};continue}
+    if(r.status===401||r.status===403)throw {status:r.status};
+    if(!r.ok){if(r.status===429)hit429=true;last={status:r.status};continue}
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf='',text='',fin='';
+    for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+      while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;const j=line.slice(5).trim();if(!j||j==='[DONE]')continue;
+        try{const d=JSON.parse(j),c=d.candidates?.[0];for(const p of c?.content?.parts||[])if(!p.thought&&p.text){text+=p.text;onText?.(text)}if(c?.finishReason)fin=c.finishReason;if(d.promptFeedback?.blockReason)fin='BLOCKED'}catch(e){}}}
+    if(!text){last={status:fin==='BLOCKED'?'blocked':'empty'};continue}
+    return {text,finish:fin,model:m}}
+  throw hit429?{status:429}:last||{status:'empty'}}
+
+// ===== مزوّدون متوافقون مع OpenAI (Groq / OpenRouter) =====
+const hasKey=()=>!!(W||key||keys.groq||keys.or||keys.cer||keys.mis);
+const PROV={groq:{url:'https://api.groq.com/openai/v1/',pref:[/gpt-oss-120b/,/llama-3\.3-70b/,/qwen3-32b/,/llama-4/,/70b/],bad:/whisper|guard|tts|orpheus|embed|allam/i,max:8000},
+ cer:{url:'https://api.cerebras.ai/v1/',pref:[/gpt-oss-120b/,/qwen-3-coder|qwen.*coder/,/qwen-3-235b/,/llama.*70b|llama-3\.3/],bad:/embed/i,max:8000},
+ mis:{url:'https://api.mistral.ai/v1/',pref:[/codestral/,/devstral/,/mistral-large/,/mistral-medium/],bad:/embed|moderation|ocr|voxtral|ministral-3b/i,max:8000},
+ or:{url:'https://openrouter.ai/api/v1/',pref:[/qwen3-coder/,/gpt-oss-120b/,/deepseek/,/llama-3\.3-70b/,/qwen/,/gemma/],bad:/embed|vision-only/i,free:true,max:8000}};
+let OA={};const pu=id=>W?W+'/'+id+'/':PROV[id].url;const oh=(id,h)=>W?h:{...h,Authorization:'Bearer '+keys[id]};
+async function oaModels(id){if(OA[id])return OA[id];const P=PROV[id];
+ const r=await fetch(pu(id)+'models',{headers:oh(id,{})});if(!r.ok)throw {status:r.status};
+ let ids=(await r.json()).data.map(m=>m.id).filter(n=>!P.bad.test(n)&&(!P.free||/:free$/.test(n)));
+ const out=[];for(const re of P.pref)for(const n of ids)if(re.test(n)&&!out.includes(n))out.push(n);
+ OA[id]=out.concat(ids.filter(n=>!out.includes(n))).slice(0,3);return OA[id]}
+async function genOA(id,{system,contents,onText,signal,max}){
+  const P=PROV[id],msgs=[{role:'system',content:system},...contents.map(c=>({role:c.role==='model'?'assistant':'user',content:c.parts.map(p=>p.text||'').join('')}))];
+  let last=null,hit429=false;
+  for(const m of await oaModels(id)){
+    let r;try{r=await fetch(pu(id)+'chat/completions',{method:'POST',signal,headers:oh(id,{'Content-Type':'application/json'}),body:JSON.stringify({model:m,messages:msgs,stream:true,max_tokens:Math.min(max,P.max),temperature:.7,...((id==='groq'||id==='cer')&&/gpt-oss/.test(m)?{reasoning_effort:'low'}:{})})})}catch(e){if(e.name==='AbortError')throw e;last={status:0,message:e.message};continue}
+    if(r.status===401||r.status===403)throw {status:r.status};
+    if(!r.ok){if(r.status===429)hit429=true;last={status:r.status};continue}
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf='',text='',fin='';
+    for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+      while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;const j=line.slice(5).trim();if(!j||j==='[DONE]')continue;
+        try{const d=JSON.parse(j),c=d.choices?.[0];const t=c?.delta?.content;if(t){text+=t;onText?.(text)}if(c?.finish_reason)fin=c.finish_reason==='length'?'MAX_TOKENS':c.finish_reason}catch(e){}}}
+    if(!text){last={status:'empty'};continue}
+    return {text,finish:fin,model:m}}
+  throw hit429?{status:429}:last||{status:'empty'}}
+async function gen(o){
+  const order=[];if(W)order.push('gemini','groq','cer','mis','or');else{if(key)order.push('gemini');if(keys.groq)order.push('groq');if(keys.cer)order.push('cer');if(keys.mis)order.push('mis');if(keys.or)order.push('or')}
+  if(!order.length)throw {status:401};
+  let last=null,hit429=false;const fails=[];
+  for(const p of order){
+    try{const r=p==='gemini'?await genGemini(o):await genOA(p,o);r.provider=p;if(last)note('↪️ تحوّلت لمزوّد: '+p);return r}
+    catch(e){if(e&&e.name==='AbortError')throw e;fails.push(p+':'+(e?.status??e?.message));if(e?.status===429)hit429=true;last=e;if(e?.status===401||e?.status===403)last={status:e.status,provider:p}}}
+  throw {...(hit429?{status:429}:last),fails}}
+
+async function genRetry(o,signal){
+  for(let i=0;;i++){
+    try{return await gen(o)}
+    catch(e){if(e?.status!==429||i>=3||signal?.aborted)throw e;
+      for(let s=65;s>0;s--){if(signal?.aborted)throw {name:'AbortError'};note(`⏳ وصلنا حد الاستخدام. إعادة المحاولة تلقائياً بعد ${s} ثانية (${i+1}/3)... اضغط إيقاف للإلغاء.\n🔍 ${(e.fails||[]).join(' | ')||'—'}${W?'\n🌐 عبر الـWorker':'\n🔑 بالمفاتيح المباشرة'}`);await sleep(1000)}}}}
+// ===== عرض نص غني بأمان =====
+function inline(d,t){t.split(/(\*\*[^*]+\*\*|`[^`]+`)/).forEach(s=>{if(/^\*\*[^*]+\*\*$/.test(s))d.append(el('strong',{},s.slice(2,-2)));else if(/^`[^`]+`$/.test(s))d.append(el('code',{class:'ic'},s.slice(1,-1)));else d.append(s)})}
+function rich(box,text){box.replaceChildren();text.split('```').forEach((p,i)=>{
+  if(i%2){const nl=p.indexOf('\n'),has=nl>=0&&nl<20,code=(has?p.slice(nl+1):p).replace(/\n$/,'');const pre=el('pre',{},el('code',{},code));pre.prepend(el('button',{class:'cp',onclick:()=>navigator.clipboard?.writeText(code)},'نسخ'));box.append(pre)}
+  else if(p.trim()){const d=el('div',{class:'tx'});inline(d,p.trim().replace(/^#{1,6}\s*/gm,'').replace(/^\s*[*-]\s+/gm,'• '));box.append(d)}})}
+function makeChat(root,{system,chips=[],ph}){
+  const hist=[],log=el('div',{class:'chatlog'}),ta=el('textarea',{rows:2,placeholder:ph}),send=el('button',{class:'pri'},'إرسال'),clr=el('button',{title:'مسح'},'🗑️'),cb=el('div',{class:'chips'});let busy=false;
+  async function ask(text){text=(text||ta.value).trim();if(!text||busy)return;if(!hasKey()){$('gear').click();return}
+    busy=true;send.disabled=true;ta.value='';log.append(el('div',{class:'msg u'},text));const bub=el('div',{class:'msg a'},'...');log.append(bub);log.scrollTop=1e9;
+    hist.push({role:'user',parts:[{text}]});
+    try{const r=await gen({system,contents:hist.slice(-14),onText:t=>{rich(bub,t);log.scrollTop=1e9}});hist.push({role:'model',parts:[{text:r.text}]});rich(bub,r.text)}
+    catch(e){hist.pop();bub.textContent='❌ '+errMsg(e)}
+    busy=false;send.disabled=false}
+  send.onclick=()=>ask();clr.onclick=()=>{hist.length=0;log.replaceChildren()};
+  chips.forEach(c=>cb.append(el('button',{onclick:()=>ask(c[1])},c[0])));
+  root.append(cb,log,ta,el('div',{class:'row'},send,clr));return {ask}}
+async function aiTool(btn,input,out,system,prefix=''){const t=input.value.trim();if(!t)return;if(!hasKey()){$('gear').click();return}btn.disabled=true;out.textContent='...';
+  try{const r=await gen({system,contents:[{role:'user',parts:[{text:prefix+t}]}],onText:x=>rich(out,x)});rich(out,r.text)}catch(e){out.textContent='❌ '+errMsg(e)}btn.disabled=false}
+
+// ===== المشاريع =====
+const PK='agaaF_projects',uid=()=>Math.random().toString(36).slice(2,9);
+let projects=[],cur=null,busy=false,ctl=null,errors=[],autoTries=0,saveT=0;
+try{projects=JSON.parse(store.get(PK)||'[]')||[]}catch(e){projects=[]}
+const mkProject=(name='مشروع جديد')=>{const p={id:uid(),name,versions:[],v:-1,log:[],plan:null,ls:{}};projects.unshift(p);return p};
+function persist(){let ok=store.set(PK,JSON.stringify(projects));
+  if(!ok){for(const p of projects)if(p.versions.length>3){const k=p.versions.length-3;p.versions=p.versions.slice(-3);p.v=Math.max(0,p.v-k)}ok=store.set(PK,JSON.stringify(projects))}
+  if(!ok)note('⚠️ المخزن امتلأ. نزّل ملفاتك واحذف مشاريع قديمة.');store.set('agaaF_cur',cur?.id||'')}
+const persistSoon=()=>{clearTimeout(saveT);saveT=setTimeout(persist,600)};
+const code=()=>cur?.versions[cur.v]?.code||'';
+function setCode(c,n){cur.versions=cur.versions.slice(0,cur.v+1);cur.versions.push({code:c,note:n,ts:Date.now()});if(cur.versions.length>12)cur.versions.shift();cur.v=cur.versions.length-1;cur.ls={};persist();render()}
+
+// ===== Firebase: حسابات وبيانات للتطبيقات المبنية (عبر جسر آمن) =====
+const FB_DEF={apiKey:'AIzaSyC6AhPtWD7auwIS9UGqeiOBl_1VBu2nUBw',projectId:'agaa-factory'};
+let FB={...FB_DEF};try{FB={...FB,...JSON.parse(store.get('agaaF_fb')||'{}')}}catch(e){}
+const fbOn=()=>!!(FB.apiKey&&FB.projectId);
+// ملاحظة: هذه الدالة مستقلة تماماً (تُنسخ نصاً داخل التطبيق المُصدَّر)
+function makeFB(cfg,appId,st){
+ const IT='https://identitytoolkit.googleapis.com/v1/accounts:',K='?key='+encodeURIComponent(cfg.apiKey);
+ const FS='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(cfg.projectId)+'/databases/(default)/documents/';
+ const MSG={EMAIL_EXISTS:'الإيميل مسجّل من قبل',INVALID_LOGIN_CREDENTIALS:'الإيميل أو كلمة السر غلط',INVALID_PASSWORD:'كلمة السر غلط',EMAIL_NOT_FOUND:'ما في حساب بهذا الإيميل',INVALID_EMAIL:'الإيميل غير صالح',MISSING_EMAIL:'اكتب الإيميل',MISSING_PASSWORD:'اكتب كلمة السر',WEAK_PASSWORD:'كلمة السر ضعيفة (6 أحرف على الأقل)',TOO_MANY_ATTEMPTS_TRY_LATER:'محاولات كثيرة. انتظر شوية',USER_DISABLED:'الحساب معطّل',OPERATION_NOT_ALLOWED:'تسجيل الدخول بالإيميل غير مفعّل'};
+ let S=null;try{S=JSON.parse(st.get()||'null')}catch(e){}
+ const ls=[];
+ const pub=()=>S?{uid:S.uid,email:S.email}:null;
+ const save=()=>{try{st.set(S?JSON.stringify(S):'')}catch(e){}const u=pub();ls.forEach(f=>{try{f(u)}catch(e){}})};
+ const err=async r=>{let m='';try{const j=await r.json();m=(j.error&&j.error.message)||''}catch(e){}const code=m.split(' ')[0].split(':')[0];throw new Error(MSG[code]||('خطأ '+r.status+(m?': '+m:'')))};
+ const sess=j=>{S={uid:j.localId,email:j.email,idToken:j.idToken,refresh:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000};save();return pub()};
+ const auth=async(ep,email,pw)=>{const r=await fetch(IT+ep+K,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:String(email||'').trim(),password:String(pw||''),returnSecureToken:true})});if(!r.ok)await err(r);return sess(await r.json())};
+ const token=async()=>{if(!S)throw new Error('سجّل الدخول أول');
+  if(S.exp-Date.now()<60000){const r=await fetch('https://securetoken.googleapis.com/v1/token'+K,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(S.refresh)});
+   if(!r.ok){S=null;save();throw new Error('انتهت الجلسة. سجّل الدخول من جديد')}const j=await r.json();S.idToken=j.id_token;S.refresh=j.refresh_token;S.exp=Date.now()+(+j.expires_in||3600)*1000;save()}
+  return S.idToken};
+ const toFS=v=>{if(v===null||v===undefined)return{nullValue:null};if(typeof v==='boolean')return{booleanValue:v};if(typeof v==='number')return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};if(typeof v==='string')return{stringValue:v};
+  if(Array.isArray(v))return{arrayValue:{values:v.map(toFS)}};if(typeof v==='object'){const f={};for(const k in v)if(v[k]!==undefined)f[k]=toFS(v[k]);return{mapValue:{fields:f}}}return{stringValue:String(v)}};
+ const fromFS=v=>{if('nullValue' in v)return null;if('booleanValue' in v)return v.booleanValue;if('integerValue' in v)return Number(v.integerValue);if('doubleValue' in v)return v.doubleValue;if('stringValue' in v)return v.stringValue;if('timestampValue' in v)return v.timestampValue;
+  if('arrayValue' in v)return(v.arrayValue.values||[]).map(fromFS);if('mapValue' in v){const o={},f=v.mapValue.fields||{};for(const k in f)o[k]=fromFS(f[k]);return o}return null};
+ const unwrap=d=>{const o=fromFS({mapValue:{fields:d.fields||{}}});o.id=d.name.split('/').pop();return o};
+ const okName=n=>{if(!/^[\w-]{1,100}$/.test(String(n)))throw new Error('اسم غير صالح (حروف وأرقام و - و _ فقط): '+n);return String(n)};
+ const fr=async(method,path,body,q)=>{const t=await token();const r=await fetch(FS+path+(q||''),{method,headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  if(r.status===404&&method==='GET')return null;if(r.status===403)throw new Error('ممنوع: ما عندك صلاحية');if(!r.ok)await err(r);return method==='DELETE'?{}:r.json()};
+ const ns=kind=>{const colPath=c=>{okName(c);if(!S)throw new Error('سجّل الدخول أول');return kind==='shared'?'apps/'+appId+'/shared/'+c+'/items':'apps/'+appId+'/users/'+S.uid+'/'+c};
+  const set=async(c,id,data)=>{const p=colPath(c)+'/'+okName(id);const o={...(data||{})};delete o.id;if(kind==='shared')o.uid=S.uid;await fr('PATCH',p,{fields:toFS(o).mapValue.fields});o.id=String(id);return o};
+  return{set,
+   get:async(c,id)=>{const d=await fr('GET',colPath(c)+'/'+okName(id));return d?unwrap(d):null},
+   list:async(c,limit)=>{const d=await fr('GET',colPath(c),null,'?pageSize='+Math.min(300,Math.max(1,+limit||100)));return(d&&d.documents||[]).map(unwrap)},
+   add:(c,data)=>set(c,Date.now().toString(36)+Math.random().toString(36).slice(2,7),data),
+   remove:async(c,id)=>{await fr('DELETE',colPath(c)+'/'+okName(id));return true}}};
+ return{auth:{signUp:(e,p)=>auth('signUp',e,p),signIn:(e,p)=>auth('signInWithPassword',e,p),signOut:async()=>{S=null;save();return true},user:pub,onChange:f=>{ls.push(f);try{f(pub())}catch(e){}}},db:ns('db'),shared:ns('shared')}}
+// الصندوق المعزول: نفس الواجهة لكن عبر رسائل للصفحة الأم (بدون وصول للجلسة)
+function agaaShim(){var P=0,W={},U=null,L=[];
+ function post(m){try{parent.postMessage(m,'*')}catch(e){}}
+ function c(n){return function(){var a=[].slice.call(arguments),id=++P;return new Promise(function(res,rej){W[id]={res:res,rej:rej};post({agaa:'rpc',id:id,m:n,a:a});setTimeout(function(){if(W[id]){delete W[id];rej(new Error('انتهت مهلة الطلب'))}},25000)})}}
+ function mk(p){return{set:c(p+'.set'),get:c(p+'.get'),list:c(p+'.list'),add:c(p+'.add'),remove:c(p+'.remove')}}
+ window.Agaa={auth:{signUp:c('auth.signUp'),signIn:c('auth.signIn'),signOut:c('auth.signOut'),user:function(){return U},onChange:function(f){L.push(f);try{f(U)}catch(e){}}},db:mk('db'),shared:mk('shared')};
+ addEventListener('message',function(e){var d=e.data;if(!d||e.source!==parent)return;
+  if(d.agaa==='rpcr'){var w=W[d.id];if(!w)return;delete W[d.id];d.ok?w.res(d.v):w.rej(new Error(d.e))}
+  else if(d.agaa==='auth'){U=d.u;L.forEach(function(f){try{f(U)}catch(x){}})}});
+ post({agaa:'hello'})}
+// جانب الصفحة الأم
+const fbStore={get:()=>store.get('agaaF_fbs'),set:v=>store.set('agaaF_fbs',v)};
+const fbCache={};
+function getFB(){if(!fbOn()||!cur)return null;const k=cur.id+'|'+FB.projectId+'|'+FB.apiKey;
+ if(!fbCache[k]){const a=makeFB(FB,cur.id,fbStore);fbCache[k]=a;a.auth.onChange(u=>{const w=$('frame').contentWindow;if(w)w.postMessage({agaa:'auth',u},'*')})}
+ return fbCache[k]}
+const RPC={auth:['signUp','signIn','signOut'],db:['set','get','list','add','remove'],shared:['set','get','list','add','remove']};
+async function handleRpc(d){const w=$('frame').contentWindow;const reply=m=>{try{w.postMessage({agaa:'rpcr',id:d.id,...m},'*')}catch(e){}};
+ try{const [g,m]=String(d.m).split('.');if(!Object.prototype.hasOwnProperty.call(RPC,g)||!RPC[g].includes(m))throw new Error('دالة غير معروفة');
+  const fb=getFB();if(!fb)throw new Error('Firebase غير مفعّل. افتح ⚙️ وحط الإعدادات.');
+  const a=Array.isArray(d.a)?d.a.slice(0,4):[];const v=await fb[g][m](...a);reply({ok:true,v:v===undefined?null:JSON.parse(JSON.stringify(v))})}
+ catch(e){reply({ok:false,e:String(e&&e.message||e)})}}
+const FBDOC=()=>fbOn()?`
+- BACKEND AVAILABLE: a global object \`Agaa\` (all methods return Promises) gives you real user accounts and a cloud database. Use ONLY this for accounts/cloud data/sharing between users. NEVER build your own fake login, never store passwords yourself, never use fetch/XHR.
+  Agaa.auth.signUp(email,password) / signIn(email,password) / signOut() -> user {uid,email}; Agaa.auth.user() -> current user or null; Agaa.auth.onChange(cb) calls cb(user|null) now and on every change (use it to switch between the login screen and the app).
+  Agaa.db.set(col,id,obj) / get(col,id) / list(col,limit) / add(col,obj) / remove(col,id): PRIVATE data, each user sees only their own.
+  Agaa.shared.(same methods): data visible to ALL signed-in users; every item gets a uid field of its author; only the author can edit/delete it.
+  col and id may contain only letters, digits, - and _. Objects may hold strings, numbers, booleans, arrays and nested objects (no undefined, no Date objects: use Date.now() or ISO strings). Items returned include an id field.
+  Rules: wrap every call in try/catch and show error.message to the user (it is already Arabic). Show a clear login/signup screen when Agaa.auth.user() is null. If the app does not need accounts or cloud data, do not use Agaa (use localStorage).`:`
+- No backend or accounts are available: use localStorage only and say so if the user asks for accounts.`;
+
+// ===== المعاينة الآمنة: صندوق معزول بدون وصول لمفتاحك =====
+const CSPM=`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; worker-src blob:; frame-src 'none'; form-action 'none'">`;
+const shim=data=>`<script>(function(){var D=${JSON.stringify(data||{}).replace(/</g,'\\u003c')},post=function(m){try{parent.postMessage(m,'*')}catch(e){}};
+function mk(d,sync){var s={getItem:function(k){return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[k]=String(v);if(sync)post({agaa:'ls',d:d})},removeItem:function(k){delete d[k];if(sync)post({agaa:'ls',d:d})},clear:function(){for(var k in d)delete d[k];if(sync)post({agaa:'ls',d:d})},key:function(i){return Object.keys(d)[i]||null}};Object.defineProperty(s,'length',{get:function(){return Object.keys(d).length}});return s}
+try{Object.defineProperty(window,'localStorage',{value:mk(D,true),configurable:true})}catch(e){}try{Object.defineProperty(window,'sessionStorage',{value:mk({},false),configurable:true})}catch(e){}
+addEventListener('error',function(e){post({agaa:'err',m:(e.message||'error')+(e.lineno?' (سطر '+e.lineno+')':'')})});
+addEventListener('unhandledrejection',function(e){post({agaa:'err',m:'Promise: '+(e.reason&&e.reason.message||e.reason)})});
+var ce=console.error;console.error=function(){post({agaa:'err',m:[].slice.call(arguments).join(' ')});ce.apply(console,arguments)}})();<\/script>`;
+function wrap(src){const inj=(S.net?'':CSPM)+shim(cur.ls)+'<script>('+agaaShim.toString()+')()<\/script>';
+  if(/<head[^>]*>/i.test(src))return src.replace(/<head[^>]*>/i,m=>m+inj);
+  if(/<html[^>]*>/i.test(src))return src.replace(/<html[^>]*>/i,m=>m+'<head>'+inj+'</head>');
+  return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+inj+'</head><body>'+src+'</body></html>'}
+function preview(){errors=[];$('errbar').hidden=true;const c=code();
+  $('frame').srcdoc=c?wrap(c):'<body style="font-family:system-ui;background:#0b0f1a;color:#9fb0d8;display:grid;place-items:center;height:100vh;margin:0;text-align:center">اكتب فكرتك فوق واضغط 🚀 ابنِ</body>'}
+function addErr(m){m=String(m).slice(0,300);if(errors.includes(m)||errors.length>=8)return;errors.push(m);$('errbar').hidden=false;$('errtxt').textContent='⚠️ في '+errors.length+' خطأ بالتطبيق: '+errors[0].slice(0,80);
+  if(S.autofix&&autoTries<1&&!busy){autoTries++;setTimeout(()=>{if(errors.length&&!busy)fixErrors()},1800)}}
+addEventListener('message',e=>{const d=e.data;if(!d||!d.agaa)return;
+  if(e.source===$('frame').contentWindow){if(d.agaa==='ls'&&cur){cur.ls=d.d;persistSoon()}else if(d.agaa==='err')addErr(d.m);else if(d.agaa==='rpc')handleRpc(d);else if(d.agaa==='hello'){const fb=getFB();$('frame').contentWindow.postMessage({agaa:'auth',u:fb?fb.auth.user():null},'*')}}
+  else if(pg&&e.source===pg.contentWindow&&d.agaa==='out'){pgLine(d.t,d.m)}});
+
+// ===== البناء =====
+const sysBuild=()=>`You are Agaa Factory: an expert senior full-stack engineer who builds complete, WORKING web apps as ONE self-contained HTML file (inline CSS and JS).
+Rules:
+- Output format: first 1-3 short lines in simple Arabic summarizing what you built or changed, then exactly ONE fenced block \`\`\`html containing the COMPLETE file. Nothing after the block.
+- Implement every requested feature for real: no placeholders, no TODO, no pseudo-code. If the idea is huge, deliver a solid working core with clean architecture, and say briefly in the summary what remains.
+- No external libraries, CDNs, web fonts, images or network requests${S.net?' unless the user explicitly asks (internet is enabled for this app)':' at all (the sandbox blocks them)'}. Draw graphics with CSS/SVG/canvas and use emoji for icons.
+- Mobile-first responsive layout, touch-friendly, RTL when the UI language is Arabic (dir="rtl" lang="ar"), polished modern dark-friendly design, good contrast.
+- Save user data with localStorage inside try/catch. Handle empty states and errors. Validate inputs.
+- Security: never insert user text with innerHTML (use textContent or escape it), never eval user input, never include secrets or API keys.
+- Games: requestAnimationFrame loop, touch and keyboard controls, score, game over and restart.
+- When editing existing code you are asked to answer with PATCHES, see the user message for the format.
+${FBDOC()}
+- When editing existing code: keep all working features and the saved-data format; change only what is asked; return the full updated file.`;
+const SYS_PLAN='You are a senior software architect. Split the app idea into 3 to 6 sequential build stages for a single-file web app. Stage 1 must already produce a working version; each next stage adds features on top. Reply with JSON only: {"name":"short app name in Arabic","summary":"one Arabic sentence","stages":[{"title":"Arabic title","details":"concrete features for this stage, in Arabic"}]}';
+function extract(t){const re=/```(?:html|HTML)?[ \t]*\r?\n([\s\S]*?)(?:```|$)/g;let best='',m;while((m=re.exec(t)))if(m[1].length>best.length)best=m[1];
+  let summary=t.includes('```')?t.split('```')[0].trim():'';
+  if(!best){const i=t.search(/<!doctype html|<html/i);if(i>=0){best=t.slice(i);summary=t.slice(0,i).trim()}}
+  return {code:best.trim(),summary:summary.slice(0,500)}}
+function ui(on){for(const id of ['go','plan','review','fix','applyCode'])$(id).disabled=on;$('stop').hidden=!on}
+function applyPatches(src,t){const re=/<<<<<<< SEARCH\r?\n([\s\S]*?)\r?\n=======\r?\n([\s\S]*?)\r?\n?>>>>>>> REPLACE/g;let m,n=0,bad=0,out=src;
+  while((m=re.exec(t))){n++;const [,s,r]=m;const i=out.indexOf(s);if(i<0||s.trim()===''){bad++;continue}out=out.slice(0,i)+r+out.slice(i+s.length)}
+  return {out,n,bad}}
+async function runBuild(req,{label,full}={}){
+  if(busy)return false;if(!hasKey()){$('gear').click();return false}
+  busy=true;ctl=new AbortController();ui(true);const has=!!code();
+  const prev=cur.log.filter(x=>x.r==='u').slice(-6).map((x,i)=>`${i+1}) ${x.t}`).join('\n');
+  const PATCH=`\n\nلتقليل الحجم: لا ترجع الملف كاملاً. بعد سطر ملخص عربي قصير ارجع تعديلاتك فقط كبلوكات بهذا الشكل بالضبط (يمكن أكثر من بلوك):
+<<<<<<< SEARCH
+(نص موجود حرفياً في الكود الحالي، فريد، سطر أو عدة أسطر بنفس المسافات)
+=======
+(النص الجديد)
+>>>>>>> REPLACE
+قاعدة: SEARCH يجب أن يطابق الكود الحالي حرفاً بحرف. لإضافة شيء، ابحث عن سطر موجود وكرّره مع الإضافة. لا تستخدم بلوكات html.`;
+  const user=has?`الكود الحالي:\n\`\`\`html\n${code()}\n\`\`\`\n\nالطلبات السابقة (للسياق):\n${prev||'-'}\n\nالطلب الجديد: ${req}\n\n${full?'أرجع الملف الكامل المحدّث.':PATCH}`:`الفكرة: ${req}\n\nابنِ التطبيق كاملاً.`;
+  cur.log.push({r:'u',t:label||req});if(cur.log.length>40)cur.log.shift();
+  try{const r=await genRetry({system:sysBuild(),contents:[{role:'user',parts:[{text:user}]}],signal:ctl.signal,onText:t=>note(`✍️ بكتب الكود... ${t.length.toLocaleString('en')} حرف`)});
+    let out;const pt=has&&!full?applyPatches(code(),r.text):null;
+    if(pt&&pt.n>0&&pt.bad===0){out={code:pt.out,summary:r.text.split('<<<<<<<')[0].trim().slice(0,500)}}
+    else if(pt&&pt.n>0){busy=false;ui(false);cur.log.pop();note('⚠️ بعض التعديلات ما انطبقت. بعيد بالطريقة الكاملة...');return await runBuild(req,{label,full:true})}
+    else out=extract(r.text);
+    if(!out.code){cur.log.push({r:'a',t:out.summary||r.text.slice(0,400)});note('ما طلع كود. شوف السجل 📜');return false}
+    setCode(out.code,label||req);cur.log.push({r:'a',t:out.summary||'تم'});
+    note('✅ '+(out.summary||'تم').replace(/\*\*/g,'').replace(/`/g,'')+'\n🤖 بناه: '+r.provider+' / '+r.model+(r.finish==='MAX_TOKENS'?'\n⚠️ الرد انقطع وممكن الملف ناقص. جرّب طلب أصغر أو مرحلة أصغر.':''));return true}
+  catch(e){note('❌ '+errMsg(e));cur.log.push({r:'a',t:'خطأ: '+errMsg(e)});return false}
+  finally{busy=false;ui(false);persist();renderLog()}}
+const fixErrors=()=>runBuild('الصفحة بتظهر الأخطاء دي في الكونسول:\n'+errors.join('\n')+'\nأصلحها بدون حذف أي ميزة.',{label:'🔧 إصلاح أخطاء'});
+$('go').onclick=()=>{const t=$('idea').value.trim();if(!t)return note('اكتب فكرتك أول 🙂');autoTries=0;if(cur.name==='مشروع جديد'&&!code()){cur.name=t.slice(0,28);fillProj()}runBuild(t).then(ok=>{if(ok)$('idea').value=''})};
+$('review').onclick=()=>{if(!code())return note('ابنِ تطبيق أول');autoTries=0;runBuild('راجع الكود كاملاً: ابحث عن أخطاء منطقية وثغرات أمنية (XSS وغيرها) ومشاكل في الجوال، وأصلحها وحسّن الجودة بدون حذف أي ميزة.',{label:'🔎 مراجعة وتحسين'})};
+$('fix').onclick=()=>{autoTries=1;fixErrors()};
+$('stop').onclick=()=>ctl?.abort();
+
+// ===== مشروع كبير بمراحل =====
+$('plan').onclick=async()=>{const idea=$('idea').value.trim();if(!idea)return note('اكتب فكرة المشروع أول 🙂');if(busy)return;if(!hasKey())return $('gear').click();
+  busy=true;ctl=new AbortController();ui(true);note('🧠 بخطط المشروع...');
+  try{const r=await gen({system:SYS_PLAN,contents:[{role:'user',parts:[{text:'الفكرة: '+idea}]}],json:true,signal:ctl.signal});
+    let j;try{j=JSON.parse(r.text)}catch(e){const m=r.text.match(/\{[\s\S]*\}/);j=m&&JSON.parse(m[0])}
+    if(!j||!Array.isArray(j.stages)||!j.stages.length)throw {status:'empty'};
+    cur.plan={idea,summary:String(j.summary||''),stages:j.stages.slice(0,7).map(s=>({title:String(s.title||'مرحلة'),details:String(s.details||''),done:false}))};
+    if(!code()&&cur.name==='مشروع جديد'){cur.name=String(j.name||idea).slice(0,28);fillProj()}
+    persist();renderStages();note('✅ الخطة جاهزة. اضغط "ابنِ المرحلة التالية".')}
+  catch(e){note('❌ '+errMsg(e))}
+  finally{busy=false;ui(false)}};
+function renderStages(){const b=$('stages'),p=cur.plan;b.hidden=!p;if(!p)return;b.replaceChildren();
+  b.append(el('div',{class:'row'},el('b',{},'🏗️ خطة: '+p.summary),el('button',{onclick:()=>{if(confirm('تحذف الخطة؟')){cur.plan=null;persist();renderStages()}}},'✖️')));
+  const next=p.stages.findIndex(s=>!s.done);
+  p.stages.forEach((s,i)=>b.append(el('div',{class:'stage'},el('span',{},s.done?'✅':i===next?'⏳':'⬜'),el('div',{},el('b',{},(i+1)+'. '+s.title),el('br'),el('small',{},s.details)))));
+  if(next>=0)b.append(el('div',{class:'row'},el('button',{class:'pri',onclick:()=>buildStage(next)},'▶️ ابنِ المرحلة '+(next+1)),el('button',{onclick:buildAll},'⏭️ ابنِ الباقي تلقائياً')))}
+async function buildStage(k){const p=cur.plan,s=p.stages[k];autoTries=0;
+  const ok=await runBuild(`نفّذ المرحلة ${k+1} من ${p.stages.length}: ${s.title}\nالتفاصيل: ${s.details}\nالفكرة العامة: ${p.idea}\n`+(code()?'ابنِ فوق الكود الحالي بدون كسر أي شي.':'ابدأ بنسخة كاملة تعمل لهذه المرحلة.'),{label:`المرحلة ${k+1}: ${s.title}`});
+  if(ok){s.done=true;persist();renderStages()}return ok}
+async function buildAll(){for(;;){const k=cur.plan?.stages.findIndex(s=>!s.done);if(k<0||k==null)break;if(!await buildStage(k))break;await sleep(1500)}}
+
+// ===== الواجهة =====
+function fillProj(){$('proj').replaceChildren(...projects.map(p=>{const o=el('option',{value:p.id},p.name);if(p===cur)o.selected=true;return o}))}
+function renderLog(){const b=$('v-log');b.replaceChildren();if(!cur.log.length)b.append(el('div',{class:'msg a'},'ما في سجل لسه.'));for(const x of cur.log){const d=el('div',{class:'msg '+(x.r==='u'?'u':'a')});if(x.r==='u')d.textContent=x.t;else rich(d,x.t);b.append(d)}b.scrollTop=1e9}
+function render(){fillProj();$('code').value=code();const n=cur.versions.length;$('vlabel').textContent=n?`نسخة ${cur.v+1}/${n}`:'—';$('undo').disabled=cur.v<=0;$('redo').disabled=cur.v>=n-1;
+  for(const id of ['dl','cp','review','reload','full'])$(id).disabled=!n;preview();renderStages();renderLog()}
+function switchProject(p){cur=p;store.set('agaaF_cur',p.id);autoTries=0;render()}
+$('proj').onchange=()=>switchProject(projects.find(p=>p.id===$('proj').value));
+$('pNew').onclick=()=>{switchProject(mkProject());persist();note('مشروع جديد 🆕')};
+$('pRen').onclick=()=>{const n=prompt('اسم المشروع',cur.name);if(n&&n.trim()){cur.name=n.trim().slice(0,40);persist();fillProj()}};
+$('pDel').onclick=()=>{if(!confirm('تحذف "'+cur.name+'" نهائياً؟'))return;projects=projects.filter(p=>p!==cur);if(!projects.length)mkProject();switchProject(projects[0]);persist()};
+$('undo').onclick=()=>{if(cur.v>0){cur.v--;cur.ls={};persist();render()}};$('redo').onclick=()=>{if(cur.v<cur.versions.length-1){cur.v++;cur.ls={};persist();render()}};
+$('reload').onclick=preview;$('full').onclick=()=>$('frame').requestFullscreen?.().catch(()=>note('المتصفح ما سمح بملء الشاشة'));
+function exportCode(){let c=code();if(fbOn()&&/\bAgaa\./.test(c)){const sdk='<script>window.Agaa=('+makeFB.toString()+')('+JSON.stringify(FB).replace(/</g,'\\u003c')+','+JSON.stringify(cur.id)+',{get:function(){try{return localStorage.getItem("agaaFB")}catch(e){return null}},set:function(v){try{localStorage.setItem("agaaFB",v)}catch(e){}}});<\/script>';
+  c=/<head[^>]*>/i.test(c)?c.replace(/<head[^>]*>/i,m=>m+sdk):sdk+c}return c}
+$('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportCode()],{type:'text/html'}));a.download=(cur.name.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'agaa-app')+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+$('cp').onclick=()=>navigator.clipboard?.writeText(code()).then(()=>note('✅ اتنسخ الكود'),()=>note('ما قدرت أنسخ'));
+$('applyCode').onclick=()=>{const c=$('code').value;if(c.trim()&&c!==code()){setCode(c,'تعديل يدوي');note('✅ اتحفظ كنسخة جديدة')}};
+$('vt').onclick=e=>{const v=e.target.dataset.v;if(!v)return;document.querySelectorAll('#vt button').forEach(b=>b.classList.toggle('on',b===e.target));for(const k of ['prev','code','log'])$('v-'+k).hidden=k!==v};
+const IDEAS=['🐍 لعبة ثعبان بمراحل ونقاط','🧠 لعبة ذاكرة بالصور التعبيرية','🛒 متجر ملابس يرسل الطلب على واتساب','💰 حاسبة تسعير وأرباح لمشروع صغير','📚 بطاقات مذاكرة واختبارات','✅ مدير مهام بتذكيرات','🔐 مدير كلمات سر محلي','🕵️ لعبة ألغاز أمن سيبراني بمستويات','📅 جدول محاضرات ومتابع درجات','🧮 متتبع مصروفات برسوم بيانية'];
+$('ideas').append(...IDEAS.map(t=>el('button',{onclick:()=>{$('idea').value=t.replace(/^\S+\s/,'');$('idea').focus()}},t)),el('button',{onclick:()=>{const t=IDEAS[Math.random()*IDEAS.length|0];$('idea').value=t.replace(/^\S+\s/,'')}},'🎲 عشوائي'));
+if(!projects.length)mkProject();
+cur=projects.find(p=>p.id===store.get('agaaF_cur'))||projects[0];
+// ===================== قسم الأمن السيبراني =====================
+const ETHICS='Rules: you teach ETHICAL cybersecurity only. Explain concepts, defenses, and hands-on practice in legal labs (own machines, VMs, localhost, DVWA, Juice Shop, TryHackMe, Hack The Box, PicoCTF, OverTheWire, PortSwigger Academy). Never help attack real systems, accounts or networks without explicit authorization, and never write working malware, ransomware, keyloggers, credential stealers, botnets, or antivirus-evasion code. If asked, decline briefly and offer the legal alternative. Reply in simple Arabic (light Sudanese tone is fine); keep code and commands in English. Be accurate; say when unsure.';
+const SYS_TUTOR='You are Agaa, a patient cybersecurity teacher for a beginner-to-intermediate student in Sudan. Teach in short steps: explain simply with analogies, give a small practical exercise in a legal lab, then ask one check question. '+ETHICS;
+const SYS_REVIEW='You are a secure code reviewer. Find vulnerabilities and bugs in the code the user pastes (injection, XSS, auth, secrets in code, insecure crypto, path traversal, unsafe deserialization, race conditions, etc.). For each finding give: severity, where, why it is dangerous, and a fixed code snippet. End with a short summary. '+ETHICS;
+const SYS_LOGS='You are a security analyst. Analyze the pasted logs: list suspicious events (brute force, scanning, unusual IPs/times, errors suggesting exploitation), explain what they likely mean, rate severity, and give concrete defensive steps. Do not invent facts that are not in the logs. '+ETHICS;
+const SYS_SCAM='You are an anti-fraud assistant for Arabic-speaking users (Sudan included: fake bank-transfer messages, fake prizes, fake support, phishing links, WhatsApp scams). Judge the pasted message: verdict (احتيال محتمل / مشبوه / يبدو سليم), the red flags you see, what the person should do now, and what NOT to do. Be honest about uncertainty. '+ETHICS;
+const tutorAsk=makeChat($('tutor'),{system:SYS_TUTOR,ph:'اسأل معلم الأمن أي سؤال...',chips:[['🚀 ابدأ من الصفر','ابدأ معايا من الصفر في الأمن السيبراني. اسألني أسئلة قصيرة تحدد مستواي ثم ابدأ درس.'],['🌐 الشبكات','علمني أساسيات الشبكات (IP وDNS وHTTP والمنافذ) بشكل مبسط مع تمرين.'],['🐧 لينكس','علمني أهم أوامر لينكس للأمن السيبراني مع تمرين عملي على جهازي.'],['🕸️ أمن الويب','اشرح لي أشهر ثغرات الويب (OWASP Top 10) وكيف أتدرب عليها في مختبر قانوني وكيف أحمي منها.'],['🔐 التشفير','اشرح لي التشفير والهاش والتوقيع الرقمي ببساطة.'],['🏁 CTF','كيف أبدأ في مسابقات CTF؟ اقترح لي خطة وتحديات مبتدئين.'],['💼 وظائف','ما هي مسارات الوظائف في الأمن السيبراني وكيف أبني ملف أعمال (portfolio) كطالب؟']]}).ask;
+const ROAD=[['1. أساسيات الحاسوب والشبكات','TCP/IP وDNS وHTTP والمنافذ وكيف يعمل الإنترنت.'],['2. لينكس وسطر الأوامر','التنقل، الملفات، الصلاحيات، العمليات، الشبكة.'],['3. البرمجة','Python للأتمتة وJavaScript لفهم الويب، وSQL للبيانات.'],['4. أساسيات الأمن','ثلاثية CIA، المصادقة، التشفير، الهاش، إدارة كلمات السر.'],['5. أمن الويب','OWASP Top 10: الحقن، XSS، التحكم بالوصول، وإعدادات الخادم.'],['6. مختبرات قانونية','TryHackMe، PicoCTF، OverTheWire، PortSwigger Web Security Academy، OWASP Juice Shop، Hack The Box.'],['7. الدفاع والاستجابة','تحليل السجلات، كشف التهديدات، الاستجابة للحوادث، النسخ الاحتياطي.'],['8. شهادات ومسار مهني','ابدأ بـ Security+ أو eJPT ثم تخصص. جرّب برامج Bug Bounty القانونية بعد ما تتقن الأساسيات.']];
+$('road').append(...ROAD.map(([t,d])=>el('div',{class:'stage'},el('div',{},el('b',{},t),el('br'),el('small',{},d)),el('button',{onclick:()=>{tutorAsk('علمني: '+t+' ('+d+') — ابدأ بدرس قصير وتمرين.');$('tutor').scrollIntoView({behavior:'smooth'})}},'📖'))));
+const setRes=(id,lines,cls)=>{const o=$(id);o.replaceChildren(...lines.map(l=>el('div',{class:cls||''},l)))};
+aiTool_bind:{
+ $('rvGo').onclick=()=>aiTool($('rvGo'),$('rvIn'),$('rvOut'),SYS_REVIEW,'راجع هذا الكود أمنياً:\n');
+ $('lgGo').onclick=()=>aiTool($('lgGo'),$('lgIn'),$('lgOut'),SYS_LOGS,'حلل هذه السجلات:\n');
+ $('scGo').onclick=()=>aiTool($('scGo'),$('scIn'),$('scOut'),SYS_SCAM,'افحص هذه الرسالة:\n');
+}
+// كلمة السر
+const COMMON=['password','123456','12345678','qwerty','abc123','111111','iloveyou','admin','welcome','letmein','monkey','dragon','sudan','khartoum','omdurman','mohamed','mohammed','ahmed','allah','salam','bismillah','football','agaa','zain','mtn','sudani'];
+function pwCheck(p){if(!p)return null;let pool=0;if(/[a-z]/.test(p))pool+=26;if(/[A-Z]/.test(p))pool+=26;if(/\d/.test(p))pool+=10;if(/[^\w]/.test(p))pool+=33;
+ let bits=p.length*Math.log2(Math.max(pool,2));const notes=[];const low=p.toLowerCase();
+ if(COMMON.some(w=>low.includes(w))){bits-=Math.min(bits*.6,30);notes.push('فيها كلمة شائعة أو اسم متوقع')}
+ if(/(.)\1{2,}/.test(p)){bits-=10;notes.push('حروف مكررة')}
+ if(/(0123|1234|2345|3456|4567|5678|6789|abcd|bcde|qwer|asdf|zxcv)/i.test(p)){bits-=12;notes.push('تسلسل سهل التخمين')}
+ if(/(19|20)\d\d/.test(p)){bits-=6;notes.push('فيها سنة')}
+ if(p.length<10)notes.push('قصيرة. الأفضل 12 حرف فأكثر');
+ if(pool<=36)notes.push('أضف أحرف كبيرة ورموز');
+ bits=Math.max(bits,1);const secs=Math.pow(2,bits)/2/1e10;
+ const t=secs<1?'أقل من ثانية':secs<60?Math.round(secs)+' ثانية':secs<3600?Math.round(secs/60)+' دقيقة':secs<86400?Math.round(secs/3600)+' ساعة':secs<3.15e7?Math.round(secs/86400)+' يوم':secs<3.15e9?Math.round(secs/3.15e7)+' سنة':'أكثر من 100 سنة';
+ const lvl=bits<35?0:bits<55?1:bits<75?2:3;return {bits:Math.round(bits),t,lvl,notes}}
+const LV=[['ضعيفة جداً','#ff4d6d'],['ضعيفة','#ffa94d'],['جيدة','#ffd43b'],['قوية','#38d97a']];
+$('pwIn').oninput=()=>{const r=pwCheck($('pwIn').value);if(!r){$('pwOut').textContent='';$('pwBar').style.width='0';return}
+ $('pwBar').style.width=(r.lvl+1)*25+'%';$('pwBar').style.background=LV[r.lvl][1];setRes('pwOut',[`${LV[r.lvl][0]} · ~${r.bits} bit`,'وقت الكسر التقريبي (تخمين 10 مليار/ثانية): '+r.t,...r.notes.map(n=>'• '+n)])};
+$('pwShow').onchange=()=>{$('pwIn').type=$('pwShow').checked?'text':'password'};
+// مولد
+$('gnGo').onclick=()=>{const n=Math.min(64,Math.max(8,+$('gnLen').value||16));let set='abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';if($('gnSym').checked)set+='!@#$%^&*-_=+?';
+ const lim=Math.floor(4294967296/set.length)*set.length;let o='';const a=new Uint32Array(1);while(o.length<n){crypto.getRandomValues(a);if(a[0]<lim)o+=set[a[0]%set.length]}$('gnOut').textContent=o};
+// هاش
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+$('hsIn').oninput=async()=>{const t=$('hsIn').value;if(!t){$('hsOut').textContent='';return}const d=new TextEncoder().encode(t),o=[];
+ for(const a of ['SHA-1','SHA-256','SHA-384','SHA-512'])o.push(a+': '+hex(await crypto.subtle.digest(a,d)));setRes('hsOut',o)};
+$('hsId').oninput=()=>{const h=$('hsId').value.trim();if(!h){$('hsIdOut').textContent='';return}let r;
+ if(/^\$2[abxy]\$/.test(h))r='bcrypt';else if(/^\$argon2/.test(h))r='Argon2';else if(/^\$6\$/.test(h))r='SHA-512 crypt (لينكس)';else if(/^\$5\$/.test(h))r='SHA-256 crypt';else if(/^\$1\$/.test(h))r='MD5 crypt (قديم وضعيف)';
+ else if(/^[a-f0-9]+$/i.test(h)){const m={32:'MD5 أو NTLM',40:'SHA-1',56:'SHA-224',64:'SHA-256',96:'SHA-384',128:'SHA-512'};r=m[h.length]||'طول غير معروف ('+h.length+')'}else r='ما أقدر أتعرف عليه';
+ $('hsIdOut').textContent='الأرجح: '+r+(/MD5|SHA-1/.test(r)?' ⚠️ ما يصلح لتخزين كلمات السر':'')};
+// ترميز
+const u8=s=>new TextEncoder().encode(s),b64e=s=>btoa([...u8(s)].map(c=>String.fromCharCode(c)).join('')),b64d=s=>new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(s.trim()),c=>c.charCodeAt(0)));
+const caesar=(s,k)=>s.replace(/[a-z]/gi,c=>{const b=c<='Z'?65:97;return String.fromCharCode((c.charCodeAt(0)-b+k+26)%26+b)});
+function enc(dir){const t=$('enIn').value,ty=$('enType').value,k=Math.min(25,Math.max(1,+$('enShift').value||13));
+ try{let r;if(ty==='b64')r=dir?b64e(t):b64d(t);
+ else if(ty==='hex')r=dir?[...u8(t)].map(x=>x.toString(16).padStart(2,'0')).join(' '):new TextDecoder().decode(Uint8Array.from(t.trim().split(/[\s,]+/).filter(Boolean).map(x=>parseInt(x,16))));
+ else if(ty==='url')r=dir?encodeURIComponent(t):decodeURIComponent(t);
+ else if(ty==='bin')r=dir?[...u8(t)].map(x=>x.toString(2).padStart(8,'0')).join(' '):new TextDecoder().decode(Uint8Array.from(t.trim().split(/\s+/).filter(Boolean).map(x=>parseInt(x,2))));
+ else r=caesar(t,dir?k:-k);$('enOut').textContent=r}catch(e){$('enOut').textContent='❌ مدخل غير صالح لهذا النوع'}}
+$('enEnc').onclick=()=>enc(true);$('enDec').onclick=()=>enc(false);
+// روابط التصيد
+const BR={paypal:'paypal.com',google:'google.com',facebook:'facebook.com',instagram:'instagram.com',whatsapp:'whatsapp.com',apple:'apple.com',microsoft:'microsoft.com',amazon:'amazon.com',netflix:'netflix.com',bankak:'bankofkhartoum.com',mbok:'bankofkhartoum.com',zain:'sd.zain.com',mtn:'mtn.sd',sudani:'sudani.sd',binance:'binance.com'};
+function urlCheck(raw){let u;try{u=new URL(/^[a-z]+:\/\//i.test(raw)?raw:'http://'+raw)}catch(e){return null}
+ const h=u.hostname.toLowerCase(),f=[];let sc=0;const add=(n,p)=>{f.push(n);sc+=p};
+ if(u.protocol==='http:')add('بدون تشفير HTTPS',1);
+ if(/^\d{1,3}(\.\d{1,3}){3}$/.test(h)||/^\[/.test(h))add('الرابط عنوان IP بدل اسم موقع',3);
+ if(h.includes('xn--'))add('اسم دومين مشفّر (punycode) ممكن يخفي حروف مشابهة',3);
+ if(u.username||raw.includes('@'))add('فيه @ (يخدعك بالجزء قبلها)',3);
+ const parts=h.split('.');if(parts.length>4)add('نطاقات فرعية كثيرة',2);
+ const dom=parts.slice(-2).join('.');
+ for(const [b,real] of Object.entries(BR))if(h.includes(b)&&!(h===real||h.endsWith('.'+real)||(real.endsWith('.sd')&&h.endsWith('.sd'))))add(`يذكر "${b}" لكن الدومين الحقيقي ليس ${real}`,3);
+ if(/[a-z][0-9][a-z]|\d[a-z]\d/.test(parts[0])&&/(0|1)/.test(h)&&/[a-z]{3}/.test(h)&&/[a-z][01][a-z]/.test(h))add('أرقام تشبه حروف (0=o, 1=l)',2);
+ if(/^(bit\.ly|tinyurl\.com|t\.co|goo\.gl|is\.gd|cutt\.ly|rb\.gy|shorturl\.at)$/.test(h))add('رابط مختصر يخفي الوجهة',2);
+ if(/\.(zip|top|xyz|click|work|gq|tk|ml|cf|ga|icu|rest|country|loan)$/.test(h))add('امتداد دومين شائع في الاحتيال',2);
+ if(raw.length>100)add('رابط طويل جداً',1);
+ if(/(login|verify|secure|account|update|confirm|password|bank|wallet|prize|gift|recover|suspend)/i.test(u.pathname+u.search+h))add('كلمات تستدرج الضغط (login/verify/prize...)',1);
+ const lvl=sc>=5?['خطر مرتفع ❌','#ff4d6d']:sc>=3?['مشبوه ⚠️','#ffa94d']:sc>=1?['حذر بسيط','#ffd43b']:['لا مؤشرات واضحة ✅','#38d97a'];return {f,lvl,dom,sc}}
+$('urGo').onclick=()=>{const r=urlCheck($('urIn').value.trim());if(!r)return $('urOut').textContent='ما هذا برابط صالح';
+ const o=$('urOut');o.replaceChildren(el('b',{style:'color:'+r.lvl[1]},r.lvl[0]),el('div',{},'الدومين الأساسي: '+r.dom),...r.f.map(x=>el('div',{},'• '+x)),el('small',{},'فحص تقديري محلي: غياب المؤشرات لا يعني أمان 100%. ما تدخل بياناتك من رابط وصلك برسالة.'))};
+// JWT
+$('jwIn').oninput=()=>{const t=$('jwIn').value.trim();if(!t){$('jwOut').textContent='';return}const p=t.split('.');
+ try{if(p.length<2)throw 0;const d=s=>JSON.parse(b64d(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)));const h=d(p[0]),b=d(p[1]),w=[];
+ if(String(h.alg).toLowerCase()==='none')w.push('⚠️ alg=none: توكن بدون توقيع!');if(!b.exp)w.push('⚠️ ما فيه exp (ما بينتهي)');else if(b.exp*1000<Date.now())w.push('⌛ منتهي: '+new Date(b.exp*1000).toLocaleString());
+ setRes('jwOut',['Header: '+JSON.stringify(h,null,1),'Payload: '+JSON.stringify(b,null,1),...w]);$('jwOut').style.whiteSpace='pre-wrap'}catch(e){$('jwOut').textContent='❌ مو JWT صالح'}};
+// مراجع
+const SH=[['أوامر لينكس','ls -la · cd · pwd · cat · grep -ri "x" . · find / -name x · chmod 640 f · chown u:g f · ps aux · top · ss -tulpn · ip a · ping · curl -I url · tar -xzf f · sudo · history'],['منافذ شائعة','21 FTP · 22 SSH · 23 Telnet · 25 SMTP · 53 DNS · 80 HTTP · 110 POP3 · 143 IMAP · 443 HTTPS · 445 SMB · 3306 MySQL · 3389 RDP · 5432 PostgreSQL · 8080 HTTP-alt'],['OWASP Top 10 (2021)','A01 Broken Access Control · A02 Cryptographic Failures · A03 Injection · A04 Insecure Design · A05 Security Misconfiguration · A06 Vulnerable Components · A07 Identification & Auth Failures · A08 Software & Data Integrity Failures · A09 Logging & Monitoring Failures · A10 SSRF'],['مصطلحات','CIA: سرية/سلامة/توافر · Phishing: تصيّد · XSS: حقن سكربت بالصفحة · SQLi: حقن استعلام · MFA: تحقق متعدد · Hash: بصمة أحادية الاتجاه · Salt: ملح يمنع جداول الهاش · Zero-day: ثغرة غير معروفة · Red team هجوم مصرّح · Blue team دفاع · CTF مسابقات تدريب'],['أدوات قانونية للتعلم','Wireshark · Nmap (على أجهزتك) · Burp Suite Community · OWASP ZAP · Kali/Parrot في جهاز افتراضي · Ghidra · CyberChef · أهداف تدريب: DVWA, Juice Shop, TryHackMe, PicoCTF']];
+function sh(){const q=$('shQ').value.trim().toLowerCase();$('shOut').replaceChildren(...SH.filter(([t,b])=>!q||(t+b).toLowerCase().includes(q)).map(([t,b])=>el('div',{class:'stage'},el('div',{},el('b',{},t),el('br'),el('small',{dir:'auto'},b)))))}
+$('shQ').oninput=sh;sh();
+// ===================== البرمجة =====================
+const SYS_COACH='You are a friendly senior programming coach for a Sudanese university student who builds apps (JavaScript/HTML/CSS/Python and more). Explain in simple Arabic (light Sudanese tone ok), keep code in English with short comments, show small runnable examples, point out common mistakes and best practices, and when debugging ask for the error message if missing. Never write malware or code meant to harm others.';
+const coach=makeChat($('coach'),{system:SYS_COACH,ph:'اسأل عن أي لغة أو فكرة برمجية...',chips:[['🐍 Python من الصفر','علمني Python من الصفر بدرس قصير وتمرين.'],['🌐 JavaScript','اشرح لي JavaScript للمبتدئين مع مثال تطبيقي.'],['🧩 خوارزميات','اشرح لي أهم الخوارزميات وهياكل البيانات بتمرين.'],['🗄️ قواعد بيانات','علمني SQL وقواعد البيانات مع مثال.'],['🚀 مشروع','اقترح مشروع برمجي لطالب يضيف لملف أعماله وخطة تنفيذه.']]});
+let pg=null,pgT=0;
+function pgLine(t,m){if(t==='done'){clearTimeout(pgT);return}const o=$('pgOut');o.append(el('div',{style:t==='err'?'color:#ff8a8a':''},String(m)));o.scrollTop=1e9}
+$('pgRun').onclick=()=>{const o=$('pgOut');o.replaceChildren();clearTimeout(pgT);pg?.remove();
+ const u=JSON.stringify($('pgCode').value).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
+ // ملاحظة: نبني العامل داخل الإطار
+ const frameSrc=`<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; connect-src blob:"><script>
+var U=${u};var src="var P=function(m){postMessage(m)};var f=function(a){return a.map(function(x){try{return typeof x==='object'?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(' ')};console.log=function(){P({t:'log',m:f([].slice.call(arguments))})};console.info=console.log;console.warn=console.log;console.error=function(){P({t:'err',m:f([].slice.call(arguments))})};onerror=function(e){P({t:'err',m:String(e)})};try{(0,eval)(U_CODE)}catch(e){P({t:'err',m:String(e)})}P({t:'done'});";
+var w=new Worker(URL.createObjectURL(new Blob(['var U_CODE='+JSON.stringify(U)+';'+src])));
+w.onmessage=function(e){parent.postMessage({agaa:'out',t:e.data.t,m:e.data.m},'*')};w.onerror=function(e){parent.postMessage({agaa:'out',t:'err',m:String(e.message)},'*')};
+addEventListener('message',function(e){if(e.data==='kill')w.terminate()});<\/script>`;
+ pg=el('iframe',{sandbox:'allow-scripts',style:'display:none',srcdoc:frameSrc});document.body.append(pg);
+ pgT=setTimeout(()=>{pg?.contentWindow?.postMessage('kill','*');pg?.remove();pg=null;pgLine('err','⏱️ وقف التشغيل بعد 5 ثواني (يمكن حلقة لا نهائية)')},5000)};
+const pgAsk=p=>{const c=$('pgCode').value.trim();if(!c)return;$('coach').scrollIntoView({behavior:'smooth'});coach.ask(p+'\n```\n'+c+'\n```')};
+$('pgExp').onclick=()=>pgAsk('اشرح هذا الكود سطر بسطر ببساطة:');$('pgFix').onclick=()=>pgAsk('هذا الكود فيه مشكلة أو خطأ. جد الخطأ وأصلحه واشرح السبب:');$('pgBetter').onclick=()=>pgAsk('حسّن هذا الكود (الأداء والقراءة والأمان) واشرح التغييرات:');
+// ابدأ
+if(!hasKey())note('👋 اضغط ⚙️ وحط مفتاح Gemini (نفس مفتاح Agaa لو دخلته من قبل).');
+render();
+</script></body></html>
