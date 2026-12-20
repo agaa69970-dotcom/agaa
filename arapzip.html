@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>مولّد الأبيات الشعرية</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* ==== SECTION: styles ==== */
+:root {
+    --bg:#121212; --fg:#e0e0e0; --accent:#ff9800;
+    --input-bg:#1e1e1e; --input-fg:#fff;
+}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;min-height:100vh;}
+header{padding:1rem;text-align:center;background:var(--input-bg);}
+h1{margin:0;font-size:1.5rem;color:var(--accent);}
+main{flex:1;padding:1rem;display:flex;flex-direction:column;gap:1rem;}
+textarea{width:100%;height:8rem;padding:0.5rem;background:var(--input-bg);color:var(--input-fg);border:none;border-radius:4px;resize:vertical;font-size:1rem;}
+button{background:var(--accent);color:#000;padding:0.6rem 1rem;border:none;border-radius:4px;cursor:pointer;font-weight:bold;}
+button:active{background:#e68900;}
+#output{background:var(--input-bg);padding:1rem;border-radius:6px;display:flex;flex-direction:column;gap:0.75rem;min-height:5rem;}
+.poem-couplet{background:#181818;border:1px solid #2a2a2a;border-radius:6px;padding:0.75rem;display:flex;flex-direction:column;gap:0.4rem;transition:border-color 0.3s;}
+.poem-line{padding:0.35rem 0.6rem;border-radius:4px;transition:all 0.3s ease;line-height:1.6;}
+.poem-line.active{background:rgba(255,152,0,0.18);color:#ffb74d;border-right:3px solid var(--accent);font-weight:bold;transform:translateX(-3px);}
+.player-controls{display:flex;flex-wrap:wrap;align-items:center;gap:0.6rem;background:#1a1a1a;padding:0.75rem;border-radius:6px;border:1px solid #282828;}
+.music-panel{background:#181c20;border:1px solid #2d3748;border-radius:6px;padding:0.8rem;display:flex;flex-direction:column;gap:0.65rem;}
+.music-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;}
+.music-title{font-size:0.95rem;font-weight:bold;color:#81c784;display:flex;align-items:center;gap:0.4rem;}
+.music-controls{display:flex;flex-wrap:wrap;align-items:center;gap:0.6rem;}
+.music-tracks{display:flex;gap:0.4rem;flex-wrap:wrap;}
+.track-btn{background:#232a32;color:#d0d0d0;border:1px solid #3c4957;padding:0.35rem 0.75rem;border-radius:20px;font-size:0.82rem;cursor:pointer;transition:all 0.2s;}
+.track-btn:hover{background:#2c3642;}
+.track-btn.active{background:#2e7d32;color:#fff;border-color:#4caf50;font-weight:bold;box-shadow:0 0 8px rgba(76,175,80,0.35);}
+.btn-music-toggle{background:#2e7d32;color:#fff;display:inline-flex;align-items:center;gap:0.3rem;}
+.btn-music-toggle:active{background:#1b5e20;}
+.btn-music-toggle.playing{background:#e65100;}
+.music-slider{display:flex;align-items:center;gap:0.4rem;font-size:0.85rem;}
+.music-notes-viz{display:inline-flex;gap:3px;align-items:flex-end;height:14px;margin-right:6px;}
+.music-notes-viz span{width:3px;background:#4caf50;border-radius:2px;animation:musicBar 0.8s infinite ease-in-out alternate;}
+.music-notes-viz span:nth-child(2){animation-delay:0.2s;height:60%;}
+.music-notes-viz span:nth-child(3){animation-delay:0.4s;height:90%;}
+.music-notes-viz span:nth-child(4){animation-delay:0.1s;height:40%;}
+@keyframes musicBar { 0%{height:20%;} 100%{height:100%;} }
+.toggle-sync{display:flex;align-items:center;gap:0.4rem;font-size:0.82rem;color:#aaa;cursor:pointer;}
+.player-controls button{display:inline-flex;align-items:center;gap:0.3rem;}
+.btn-secondary{background:#333;color:#fff;}
+.btn-secondary:active{background:#444;}
+.btn-stop{background:#c62828;color:#fff;}
+.btn-stop:active{background:#b71c1c;}
+.control-group{display:flex;align-items:center;gap:0.4rem;font-size:0.9rem;}
+.control-group select, .control-group input[type="range"]{background:var(--input-bg);color:var(--input-fg);border:1px solid #444;border-radius:4px;padding:0.3rem;}
+.speech-status{font-size:0.85rem;color:#aaa;margin-right:auto;}
+.options-bar{display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;background:#181818;padding:0.75rem;border-radius:6px;border:1px solid #282828;}
+.style-chips{display:flex;flex-wrap:wrap;gap:0.4rem;}
+.style-chip{background:#252525;border:1px solid #3d3d3d;color:#bbb;padding:0.35rem 0.75rem;border-radius:18px;font-size:0.85rem;cursor:pointer;transition:all 0.2s;}
+.style-chip.active{background:#ff9800;color:#000;font-weight:bold;border-color:#ff9800;}
+.export-panel{display:flex;flex-wrap:wrap;gap:0.6rem;background:#1e1a14;border:1px solid #5d4037;padding:0.75rem;border-radius:6px;align-items:center;}
+.btn-export{background:#455a64;color:#fff;border-radius:4px;padding:0.45rem 0.85rem;font-size:0.85rem;display:inline-flex;align-items:center;gap:0.4rem;cursor:pointer;}
+.btn-export:hover{background:#546e7a;}
+.btn-export-card{background:linear-gradient(135deg, #d4af37, #aa7c11);color:#1a1405;font-weight:bold;}
+.btn-export-card:hover{background:linear-gradient(135deg, #e5c158, #bd8b1a);}
+.btn-export-audio{background:#2e7d32;color:#fff;}
+.btn-export-audio:hover{background:#388e3c;}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:0.6rem 1.2rem;border-radius:20px;box-shadow:0 4px 12px rgba(0,0,0,0.4);font-size:0.9rem;z-index:999;transition:opacity 0.3s;pointer-events:none;}
+.card-modal{position:fixed;inset:0;background:rgba(0,0,0,0.85);display:none;align-items:center;justify-content:center;z-index:1000;padding:1rem;}
+.card-modal-content{background:#1a1a1a;border:1px solid #444;border-radius:8px;padding:1rem;max-width:540px;width:100%;max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;gap:1rem;}
+.card-canvas{max-width:100%;height:auto;border-radius:6px;border:1px solid #555;box-shadow:0 8px 24px rgba(0,0,0,0.6);}
+.modal-actions{display:flex;gap:0.5rem;justify-content:flex-end;flex-wrap:wrap;}
+footer{padding:0.5rem;text-align:center;font-size:0.8rem;color:#777;}
+@media (max-width:600px){
+    textarea{height:6rem;}
+    .player-controls{flex-direction:column;align-items:stretch;}
+    .control-group{justify-content:space-between;}
+}
+</style>
+</head>
+<body>
+<header>
+    <h1>مولّد الأبيات الشعرية</h1>
+</header>
+<main>
+    <label for="seed">اكتب مطلع القصيدة أو بعض الكلمات:</label>
+    <textarea id="seed" placeholder="مثال: يا ليل الصمت ..."></textarea>
+    <button id="genBtn">توليد الأبيات</button>
+    
+    <!-- ==== SECTION: music-panel ==== -->
+    <div class="music-panel">
+        <div class="music-header">
+            <span class="music-title">
+                <span>🎼 مكتبة الألحان والمؤثرات الشرقية</span>
+                <span id="musicViz" class="music-notes-viz" style="display:none;">
+                    <span></span><span></span><span></span><span></span>
+                </span>
+            </span>
+            <label class="toggle-sync">
+                <input type="checkbox" id="syncMusicCheck" checked>
+                <span>تشغيل الموسيقى ومزجها مع الإلقاء تلقائياً</span>
+            </label>
+        </div>
+        <div class="music-tracks">
+            <button type="button" class="track-btn active" data-track="oud">🪕 تقاسيم عود (بياتي)</button>
+            <button type="button" class="track-btn" data-track="nay">🎋 شجن الناي (صبا)</button>
+            <button type="button" class="track-btn" data-track="qanun">🎵 رنين القانون (نهاوند)</button>
+            <button type="button" class="track-btn" data-track="night">🌌 ليل ومؤثرات شعرية</button>
+        </div>
+        <div class="music-controls">
+            <button type="button" id="musicToggleBtn" class="btn-music-toggle">▶ عزف اللحن</button>
+            <div class="music-slider">
+                <label for="musicVol">مستوى الموسيقى:</label>
+                <input type="range" id="musicVol" min="0" max="1" step="0.05" value="0.35">
+                <span id="musicVolVal">35%</span>
+            </div>
+            <span id="musicTrackInfo" style="font-size:0.82rem;color:#81c784;margin-right:auto;">جاهز للعزف</span>
+        </div>
+    </div>
+
+    <!-- ==== SECTION: poetic-style ==== -->
+    <div class="options-bar">
+        <span style="font-weight:bold;color:#ffb74d;font-size:0.9rem;">🎭 النمط الشعري والغرض:</span>
+        <div class="style-chips" id="styleChips">
+            <button type="button" class="style-chip active" data-style="classic">🏛️ عمودي كلاسيكي</button>
+            <button type="button" class="style-chip" data-style="ghazal">🌹 غزل وعاطفة</button>
+            <button type="button" class="style-chip" data-style="hikma">📜 حكمة وتأمل</button>
+            <button type="button" class="style-chip" data-style="free">🍃 تفعيلة وحر</button>
+        </div>
+    </div>
+
+    <div id="reciteControls" class="player-controls" style="display:none;">
+        <button id="playBtn">▶ استماع للإلقاء</button>
+        <button id="stopBtn" class="btn-stop" disabled>■ إيقاف</button>
+        <div class="control-group">
+            <label for="speedRange">السرعة:</label>
+            <input type="range" id="speedRange" min="0.6" max="1.3" step="0.05" value="0.85">
+            <span id="speedVal">0.85x</span>
+        </div>
+        <div class="control-group">
+            <label for="voiceSelect">الصوت:</label>
+            <select id="voiceSelect"></select>
+        </div>
+        <span id="speechStatus" class="speech-status"></span>
+    </div>
+
+    <div id="exportPanel" class="export-panel" style="display:none;">
+        <span style="font-size:0.85rem;color:#ffca28;font-weight:bold;">📦 خيارات التصدير والمشاركة:</span>
+        <button type="button" id="exportCardBtn" class="btn-export btn-export-card">🖼️ حفظ بطاقة شعرية (صورة)</button>
+        <button type="button" id="exportAudioBtn" class="btn-export btn-export-audio">🎵 تصدير اللحن (WAV)</button>
+        <button type="button" id="copyPoemBtn" class="btn-export">📋 نسخ الأبيات</button>
+        <button type="button" id="sharePoemBtn" class="btn-export">📤 مشاركة</button>
+    </div>
+
+    <div id="output"></div>
+</main>
+
+<div id="cardModal" class="card-modal">
+    <div class="card-modal-content">
+        <h3 style="margin:0;color:#ffb74d;">معاينة البطاقة الشعرية</h3>
+        <canvas id="cardCanvas" class="card-canvas"></canvas>
+        <div class="modal-actions">
+            <a id="downloadCardLink" class="btn-export btn-export-card" style="text-decoration:none;">⬇️ تحميل الصورة (PNG)</a>
+            <button type="button" id="closeCardBtn" class="btn-secondary">إغلاق</button>
+        </div>
+    </div>
+</div>
+<footer>© 2026 مولّد الشعر</footer>
+
+<script>
+/* ==== SECTION: state ==== */
+const seedEl = document.getElementById('seed');
+const btn = document.getElementById('genBtn');
+const out = document.getElementById('output');
+const reciteControls = document.getElementById('reciteControls');
+const playBtn = document.getElementById('playBtn');
+const stopBtn = document.getElementById('stopBtn');
+const speedRange = document.getElementById('speedRange');
+const speedVal = document.getElementById('speedVal');
+const voiceSelect = document.getElementById('voiceSelect');
+const speechStatus = document.getElementById('speechStatus');
+const musicToggleBtn = document.getElementById('musicToggleBtn');
+const musicVol = document.getElementById('musicVol');
+const musicVolVal = document.getElementById('musicVolVal');
+const musicTrackInfo = document.getElementById('musicTrackInfo');
+const musicViz = document.getElementById('musicViz');
+const syncMusicCheck = document.getElementById('syncMusicCheck');
+const trackButtons = document.querySelectorAll('.track-btn');
+const exportPanel = document.getElementById('exportPanel');
+const exportCardBtn = document.getElementById('exportCardBtn');
+const exportAudioBtn = document.getElementById('exportAudioBtn');
+const copyPoemBtn = document.getElementById('copyPoemBtn');
+const sharePoemBtn = document.getElementById('sharePoemBtn');
+const cardModal = document.getElementById('cardModal');
+const cardCanvas = document.getElementById('cardCanvas');
+const downloadCardLink = document.getElementById('downloadCardLink');
+const closeCardBtn = document.getElementById('closeCardBtn');
+const styleChips = document.querySelectorAll('.style-chip');
+const STORAGE_KEY = 'poem-seed';
+
+let currentPoemLines = [];
+let recitingIndex = -1;
+let isReciting = false;
+let arabicVoices = [];
+let synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+let currentPoemStyle = 'classic';
+
+/* ==== SECTION: storage ==== */
+function loadSeed(){
+    try{
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if(saved) seedEl.value = saved;
+    }catch(e){ console.error(e); }
+}
+function saveSeed(text){
+    try{
+        localStorage.setItem(STORAGE_KEY, text);
+    }catch(e){ console.error(e); }
+}
+
+/* ==== SECTION: utils ==== */
+// بسيط: نحدد قافية من آخر حرف صامت في السطر الأخير
+function extractRhyme(line){
+    const clean = line.replace(/[^\u0600-\u06FF]/g,'');
+    const last = clean[clean.length-1];
+    return last||'ا';
+}
+// توليد شطر عشوائي يعتمد على القافية
+function generateLine(rhyme){
+    const words = ['سحر','قمر','نجم','ليل','صمت','هوى','قلب','روح','نفس','درب','حلم','قصة','نور','سحاب','غيم','قوة','عطر','ورد','غصن','ندى'];
+    const len = 6 + Math.floor(Math.random()*4); // 6‑9 كلمات
+    let line = '';
+    for(let i=0;i<len;i++){
+        line += words[Math.floor(Math.random()*words.length)] + ' ';
+    }
+    line = line.trim() + ' ' + rhyme;
+    return line;
+}
+
+/* ==== SECTION: generator ==== */
+const styleVocab = {
+    classic: {
+        starts: ['ألا يا دارُ أضناكِ البِعادُ', 'سَرَى طَيفُ المُنَى والمَجدُ يَرجو', 'تَبَدَّت في ثِيابِ الفَخرِ تَمشِي', 'إِذا اشتَدَّ الزَّمانُ عَلَيكَ يَوماً', 'أَرى في صَفحَةِ الأَيّامِ فَجراً', 'نَسيمُ الشَّوقِ يَحمِلُ ذِكرَ قَومٍ'],
+        middles: ['فَما لِلرّوحِ غَيرُ العِزِّ زادُ', 'وَيَبقى في الذُّرى نَجمٌ تَلألأ', 'فَلا تَخضَع لِمَن هانُوا وَضَلّوا', 'يُنيرُ الدَّربَ دَوماً لِلحَيارَى', 'وَتَبقى رايَةُ الإِقدامِ تَعلو', 'يَصونُ الوَصلَ في أَمرٍ يُرادُ']
+    },
+    ghazal: {
+        starts: ['رَأَيتُكِ فِي ظَلامِ اللَّيلِ بَدراً', 'حَديثُ الرُّوحِ لِلأَحبابِ يَسري', 'يَفُوحُ الوَردُ مِن خَطَواتِ هِندٍ', 'أَراكِ بِعَينِ قَلبِي كُلَّ حِينٍ', 'سَقَت عَيناكِ ظَمآنَ الحَنايا', 'تَبَسَّمَ طَرفُكِ الفَتّاكُ لُطفاً'],
+        middles: ['فَذابَ القَلبُ مِن وَجدٍ وَسُهدِ', 'وَيَروي لَوعَةَ العُشّاقِ شَوقاً', 'كَأَنَّ الضَّوءَ فِي خَدَّيكِ شَهدُ', 'فَتَهدأُ ثَورَةُ الشَّجَنِ الدَّفينِ', 'وَأَحيَت في فُؤادي كُلَّ عَهْدِ', 'فَصِرتُ أَسيرَ عِشقٍ لا يُرَدُّ']
+    },
+    hikma: {
+        starts: ['تَمَهَّل إِنَّما الدُّنيا ظِلالٌ', 'صَفَاءُ النَّفْسِ كَنزٌ لا يُضاهى', 'وَما نَيلُ المَطالِبِ بِالتَّمَنّي', 'تَجَرَّع صَبرَ أَيّامِ الرَّزايا', 'لِكُلِّ بِدايَةٍ في الخَلقِ وَقتٌ', 'تَعلَّم مِن عِثارِ الأَمْسِ حُكماً'],
+        middles: ['وَكُلُّ خَلائِقِ الرَّحمنِ تَفنى', 'يَصُونُ المَرءَ عَن شَرِّ الأَنامِ', 'وَلَكِن تُؤخَذُ الدُّنيا غِلابا', 'فَإِنَّ الصَّبرَ مِفتاحُ النَّجاةِ', 'وَلِلغاياتِ مِيزانٌ وَحَدُّ', 'يَقِيكَ مِنَ المَزالِقِ في الغَداةِ']
+    },
+    free: {
+        starts: ['هُنا.. عِندَ حافَةِ هَذا الشِّتاءْ', 'تَمُرُّ الرِّياحُ حَيارَى تَسيلْ', 'نُسافِرُ في كَلِماتِ السُّكونْ', 'أُفَتِّشُ عَن وَطَنٍ لِلغِناءْ', 'نُضيءُ لِأَحلَامِنا شَمعَةً', 'صَدَى الصَّمتِ يَكبُرُ بَينَ الدُّروبْ'],
+        middles: ['تُعانِقُ في الأُفقِ رَسْمَ الضِّياءْ', 'وَتَترُكُ في كَفِّنا أَلفَ نَبضٍ', 'كَأَنَّ السَّماءَ تُطِلُّ عَلَينا', 'وَنَمشِي مَعَ الفَجرِ نَحوَ المَدى', 'لِتَرسُمَ في لَيلِنا كُلَّ ضَوءٍ', 'تُهَدهِدُ أَحزانَنا في سُكونْ']
+    }
+};
+
+function generatePoem(seed){
+    const seedLines = seed.split('\n').filter(l=>l.trim());
+    const verses = [];
+    const baseRhyme = seedLines.length ? extractRhyme(seedLines[seedLines.length-1]) : 'ا';
+    const vocab = styleVocab[currentPoemStyle] || styleVocab.classic;
+
+    if(seedLines.length){
+        verses.push(...seedLines);
+    }
+
+    const count = (currentPoemStyle === 'free') ? 6 : 8;
+    for(let i = 0; i < count; i++){
+        let line = '';
+        if(currentPoemStyle === 'free'){
+            const pool = (i % 2 === 0) ? vocab.starts : vocab.middles;
+            line = pool[i % pool.length];
+        } else {
+            // نمط وزني قافي
+            const pool = (i % 2 === 0) ? vocab.starts : vocab.middles;
+            line = pool[i % pool.length];
+            if(i % 2 === 1 && typeof generateLine === 'function'){
+                // محاولة توليد قافية متناسقة
+                line = line.replace(/[^\s]+$/, '') + (generateLine(baseRhyme).split(' ').pop() || '');
+            }
+        }
+        verses.push(line.trim());
+    }
+
+    if(currentPoemStyle === 'free'){
+        return verses.join('\n');
+    }
+
+    let formatted = '';
+    for(let i=0; i<verses.length; i+=2){
+        const shatr = verses[i] || '';
+        const ajz = verses[i+1] || '';
+        formatted += shatr + '\n' + ajz + '\n\n';
+    }
+    return formatted.trim();
+}
+
+/* ==== SECTION: speech ==== */
+function initVoices(){
+    if(!synth) return;
+    const updateVoices = () => {
+        const allVoices = synth.getVoices();
+        arabicVoices = allVoices.filter(v => v.lang.startsWith('ar') || v.lang.includes('AR'));
+        voiceSelect.innerHTML = '';
+        if(arabicVoices.length > 0){
+            arabicVoices.forEach((voice, i) => {
+                const opt = document.createElement('option');
+                opt.value = i;
+                opt.textContent = `${voice.name} (${voice.lang})`;
+                voiceSelect.appendChild(opt);
+            });
+        } else {
+            const opt = document.createElement('option');
+            opt.value = -1;
+            opt.textContent = 'الصوت التلقائي للجهاز (يدعم العربية)';
+            voiceSelect.appendChild(opt);
+        }
+    };
+    updateVoices();
+    if(speechSynthesis.onvoiceschanged !== undefined){
+        speechSynthesis.onvoiceschanged = updateVoices;
+    }
+}
+
+function stopRecitation(){
+    if(synth){
+        synth.cancel();
+    }
+    isReciting = false;
+    recitingIndex = -1;
+    playBtn.textContent = '▶ استماع للإلقاء';
+    stopBtn.disabled = true;
+    speechStatus.textContent = '';
+    highlightLine(-1);
+    if(syncMusicCheck.checked && isMusicPlaying){
+        stopMusic();
+    }
+}
+
+function highlightLine(idx){
+    const lineElements = out.querySelectorAll('.poem-line');
+    lineElements.forEach((el, i) => {
+        if(i === idx){
+            el.classList.add('active');
+            el.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+        } else {
+            el.classList.remove('active');
+        }
+    });
+}
+
+function speakNextLine(){
+    if(!isReciting) return;
+    recitingIndex++;
+    if(recitingIndex >= currentPoemLines.length){
+        stopRecitation();
+        speechStatus.textContent = 'اكتمل الإلقاء ✨';
+        return;
+    }
+
+    const textToSpeak = currentPoemLines[recitingIndex];
+    highlightLine(recitingIndex);
+    speechStatus.textContent = `يلقي الآن: الشطر ${recitingIndex + 1} من ${currentPoemLines.length}`;
+
+    if(!synth){
+        alert('ميزة القراءة الصوتية غير مدعومة في متصفحك.');
+        stopRecitation();
+        return;
+    }
+
+    const utter = new SpeechSynthesisUtterance(textToSpeak);
+    utter.lang = 'ar-SA';
+    utter.rate = parseFloat(speedRange.value) || 0.85;
+    utter.pitch = 0.95;
+
+    const selectedVoiceIndex = parseInt(voiceSelect.value, 10);
+    if(arabicVoices[selectedVoiceIndex]){
+        utter.voice = arabicVoices[selectedVoiceIndex];
+        utter.lang = arabicVoices[selectedVoiceIndex].lang;
+    }
+
+    utter.onend = () => {
+        if(isReciting){
+            // مهلة وجيزة لمحاكاة الوقفات الشعرية بين الأشطر
+            setTimeout(speakNextLine, 350);
+        }
+    };
+
+    utter.onerror = () => {
+        if(isReciting){
+            speakNextLine();
+        }
+    };
+
+    synth.speak(utter);
+}
+
+function startRecitation(){
+    if(!synth){
+        alert('محرك تحويل النص إلى صوت غير مدعوم في هذا المتصفح.');
+        return;
+    }
+    if(!currentPoemLines.length){
+        alert('الرجاء توليد قصيدة أولاً للاستماع إليها.');
+        return;
+    }
+    synth.cancel();
+    isReciting = true;
+    recitingIndex = -1;
+    playBtn.textContent = '⏸ استئناف / إعادة';
+    stopBtn.disabled = false;
+    if(syncMusicCheck.checked && !isMusicPlaying){
+        startMusic();
+    }
+    speakNextLine();
+}
+
+/* ==== SECTION: UI ==== */
+function renderPoem(rawPoemText){
+    out.innerHTML = '';
+    const rawLines = rawPoemText.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+    currentPoemLines = rawLines;
+
+    if(!rawLines.length){
+        out.textContent = 'لا توجد أبيات للعرض.';
+        reciteControls.style.display = 'none';
+        return;
+    }
+
+    for(let i = 0; i < rawLines.length; i += 2){
+        const coupletDiv = document.createElement('div');
+        coupletDiv.className = 'poem-couplet';
+
+        const line1 = document.createElement('div');
+        line1.className = 'poem-line';
+        line1.textContent = rawLines[i] || '';
+        coupletDiv.appendChild(line1);
+
+        if(rawLines[i + 1]){
+            const line2 = document.createElement('div');
+            line2.className = 'poem-line';
+            line2.textContent = rawLines[i + 1];
+            coupletDiv.appendChild(line2);
+        }
+
+        out.appendChild(coupletDiv);
+    }
+    reciteControls.style.display = 'flex';
+}
+
+btn.addEventListener('click', ()=>{
+    const seed = seedEl.value.trim();
+    if(!seed){
+        out.textContent = 'الرجاء كتابة نص أولي لتوليد القصيدة.';
+        reciteControls.style.display = 'none';
+        if(exportPanel) exportPanel.style.display = 'none';
+        return;
+    }
+    stopRecitation();
+    saveSeed(seed);
+    const poem = generatePoem(seed);
+    renderPoem(poem);
+    if(exportPanel) exportPanel.style.display = 'flex';
+});
+
+// تفعيل اختيار النمط الشعري
+styleChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+        styleChips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        currentPoemStyle = chip.dataset.style;
+        const seed = seedEl.value.trim();
+        if(seed){
+            stopRecitation();
+            const poem = generatePoem(seed);
+            renderPoem(poem);
+        }
+    });
+});
+
+function showToast(msg){
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = msg;
+    document.body.appendChild(toast);
+    setTimeout(() => { toast.remove(); }, 2500);
+}
+
+// نسخ الأبيات
+if(copyPoemBtn){
+    copyPoemBtn.addEventListener('click', async () => {
+        if(!currentPoemLines.length) return;
+        const text = currentPoemLines.join('\n');
+        try {
+            await navigator.clipboard.writeText(text);
+            showToast('تم نسخ الأبيات إلى الحافظة بنجاح ✨');
+        } catch(e) {
+            showToast('تعذر النسخ التلقائي');
+        }
+    });
+}
+
+// مشاركة الأبيات
+if(sharePoemBtn){
+    sharePoemBtn.addEventListener('click', async () => {
+        if(!currentPoemLines.length) return;
+        const text = currentPoemLines.join('\n');
+        if(navigator.share){
+            try {
+                await navigator.share({
+                    title: 'قصيدة شعرية',
+                    text: text
+                });
+            } catch(e) {}
+        } else {
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('تم نسخ النص للمشاركة!');
+            } catch(err){}
+        }
+    });
+}
+
+// تصدير بطاقة شعرية فاخرة Canvas
+function drawPoemCard(){
+    const canvas = cardCanvas;
+    const ctx = canvas.getContext('2d');
+    const width = 800;
+    const lines = currentPoemLines;
+    const lineHeight = 46;
+    const padding = 70;
+    const height = Math.max(600, padding * 2 + lines.length * lineHeight + 120);
+
+    canvas.width = width;
+    canvas.height = height;
+
+    // خلفية متدرجة فخمة
+    const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+    bgGrad.addColorStop(0, '#11141a');
+    bgGrad.addColorStop(0.5, '#181b22');
+    bgGrad.addColorStop(1, '#0c0e12');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, width, height);
+
+    // إطار مزخرف ذهبي
+    ctx.strokeStyle = '#d4af37';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(25, 25, width - 50, height - 50);
+
+    ctx.strokeStyle = '#6d5316';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(33, 33, width - 66, height - 66);
+
+    // زوايا جمالية
+    const corners = [[33, 33], [width - 33, 33], [33, height - 33], [width - 33, height - 33]];
+    ctx.fillStyle = '#d4af37';
+    corners.forEach(([cx, cy]) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+        ctx.fill();
+    });
+
+    // رأس البطاقة
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#e5c158';
+    ctx.font = 'bold 26px "Amiri", serif, system-ui';
+    ctx.fillText('❖ قَصِيدَةٌ وَشَجَن ❖', width / 2, 75);
+
+    ctx.font = '15px system-ui, sans-serif';
+    ctx.fillStyle = '#a0aec0';
+    const styleName = (styleChips && document.querySelector('.style-chip.active')) ? document.querySelector('.style-chip.active').textContent : 'شعر عربي';
+    ctx.fillText(styleName, width / 2, 105);
+
+    // خط فاصل
+    const lineGrad = ctx.createLinearGradient(150, 0, width - 150, 0);
+    lineGrad.addColorStop(0, 'rgba(212,175,55,0)');
+    lineGrad.addColorStop(0.5, 'rgba(212,175,55,0.7)');
+    lineGrad.addColorStop(1, 'rgba(212,175,55,0)');
+    ctx.strokeStyle = lineGrad;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(150, 120);
+    ctx.lineTo(width - 150, 120);
+    ctx.stroke();
+
+    // نصوص الأبيات
+    ctx.fillStyle = '#f7fafc';
+    ctx.font = '22px "Amiri", serif, system-ui';
+    let startY = 175;
+
+    for(let i = 0; i < lines.length; i++){
+        // تمييز الأشطر
+        if(i % 2 === 1){
+            ctx.fillStyle = '#ffdf88';
+        } else {
+            ctx.fillStyle = '#ffffff';
+        }
+        ctx.fillText(lines[i], width / 2, startY);
+        startY += lineHeight;
+    }
+
+    // تذييل البطاقة
+    ctx.fillStyle = '#718096';
+    ctx.font = '13px system-ui, sans-serif';
+    ctx.fillText('صُممت وعُزفت عبر مولّد الأبيات الشعرية © 2026', width / 2, height - 45);
+
+    // تجهيز رابط التنزيل
+    downloadCardLink.href = canvas.toDataURL('image/png');
+    downloadCardLink.download = 'poetic-card.png';
+}
+
+if(exportCardBtn){
+    exportCardBtn.addEventListener('click', () => {
+        if(!currentPoemLines.length) return;
+        drawPoemCard();
+        cardModal.style.display = 'flex';
+    });
+}
+
+if(closeCardBtn){
+    closeCardBtn.addEventListener('click', () => {
+        cardModal.style.display = 'none';
+    });
+}
+if(cardModal){
+    cardModal.addEventListener('click', (e) => {
+        if(e.target === cardModal) cardModal.style.display = 'none';
+    });
+}
+
+// تصدير ملف صوتي WAV للحن الشرقي
+function writeString(view, offset, string) {
+    for (let i = 0; i < string.length; i++) {
+        view.setUint8(offset + i, string.charCodeAt(i));
+    }
+}
+function audioBufferToWav(buffer) {
+    const numOfChan = buffer.numberOfChannels;
+    const length = buffer.length * numOfChan * 2 + 44;
+    const out = new DataView(new ArrayBuffer(length));
+    const channels = [];
+    let sampleRate = buffer.sampleRate;
+    let offset = 0;
+    let pos = 0;
+
+    writeString(out, pos, 'RIFF'); pos += 4;
+    out.setUint32(pos, length - 8, true); pos += 4;
+    writeString(out, pos, 'WAVE'); pos += 4;
+    writeString(out, pos, 'fmt '); pos += 4;
+    out.setUint32(pos, 16, true); pos += 4;
+    out.setUint16(pos, 1, true); pos += 2;
+    out.setUint16(pos, numOfChan, true); pos += 2;
+    out.setUint32(pos, sampleRate, true); pos += 4;
+    out.setUint32(pos, sampleRate * 2 * numOfChan, true); pos += 4;
+    out.setUint16(pos, numOfChan * 2, true); pos += 2;
+    out.setUint16(pos, 16, true); pos += 2;
+    writeString(out, pos, 'data'); pos += 4;
+    out.setUint32(pos, length - pos - 4, true); pos += 4;
+
+    for (let i = 0; i < buffer.numberOfChannels; i++) {
+        channels.push(buffer.getChannelData(i));
+    }
+
+    while (offset < buffer.length) {
+        for (let i = 0; i < numOfChan; i++) {
+            let sample = Math.max(-1, Math.min(1, channels[i][offset]));
+            sample = (0.5 + sample < 0 ? sample * 32768 : sample * 32767) | 0;
+            out.setInt16(pos, sample, true);
+            pos += 2;
+        }
+        offset++;
+    }
+    return new Blob([out], { type: 'audio/wav' });
+}
+
+if(exportAudioBtn){
+    exportAudioBtn.addEventListener('click', async () => {
+        try {
+            showToast('جاري تحضير ورندرة المقطع الموسيقي (WAV)...');
+            const sampleRate = 44100;
+            const durationSec = 16; // رندرة مقطع كامل متناسق مع الإلقاء
+            const offlineCtx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, sampleRate * durationSec, sampleRate);
+            
+            // نوتات اللحن الشرقي حسب المقام المختار
+            const scales = {
+                oud: [146.83, 164.81, 174.61, 196.00, 220.00, 233.08, 261.63], // بياتي ري
+                nay: [146.83, 155.56, 174.61, 185.00, 220.00, 233.08, 277.18], // صبا ري
+                qanun: [130.81, 146.83, 155.56, 174.61, 196.00, 207.65, 246.94], // نهاوند
+                night: [110.00, 130.81, 146.83, 164.81, 196.00, 220.00, 261.63]
+            };
+            const notes = scales[currentTrack] || scales.oud;
+
+            // تركيب تكرار لحني في OfflineContext
+            let t = 0.2;
+            while(t < durationSec - 1.5){
+                const osc = offlineCtx.createOscillator();
+                const gain = offlineCtx.createGain();
+                const freq = notes[Math.floor(Math.random() * notes.length)];
+                osc.type = (currentTrack === 'nay') ? 'sine' : (currentTrack === 'qanun' ? 'triangle' : 'sawtooth');
+                osc.frequency.setValueAtTime(freq, t);
+
+                gain.gain.setValueAtTime(0.0001, t);
+                gain.gain.exponentialRampToValueAtTime(0.28, t + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.85);
+
+                osc.connect(gain);
+                gain.connect(offlineCtx.destination);
+
+                osc.start(t);
+                osc.stop(t + 0.9);
+                t += (0.4 + Math.random() * 0.45);
+            }
+
+            const renderedBuffer = await offlineCtx.startRendering();
+            const wavBlob = audioBufferToWav(renderedBuffer);
+            const url = URL.createObjectURL(wavBlob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `oriental-track-${currentTrack}.wav`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('تم تحميل الملف الصوتي WAV بنجاح 🎶');
+        } catch(err) {
+            console.error(err);
+            showToast('تعذر تصدير الصوت: ' + (err.message || 'خطأ غير متوقع'));
+        }
+    });
+}
+
+playBtn.addEventListener('click', ()=>{
+    if(isReciting){
+        stopRecitation();
+    } else {
+        startRecitation();
+    }
+});
+
+stopBtn.addEventListener('click', ()=>{
+    stopRecitation();
+});
+
+speedRange.addEventListener('input', (e)=>{
+    const val = parseFloat(e.target.value).toFixed(2);
+    speedVal.textContent = `${val}x`;
+});
+
+/* ==== SECTION: audio-synth ==== */
+let audioCtx = null;
+let musicGain = null;
+let currentTrack = 'oud';
+let isMusicPlaying = false;
+let musicInterval = null;
+let musicStep = 0;
+
+function getAudioContext(){
+    if(!audioCtx){
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+        musicGain = audioCtx.createGain();
+        musicGain.gain.value = parseFloat(musicVol.value) || 0.35;
+        musicGain.connect(audioCtx.destination);
+    }
+    if(audioCtx.state === 'suspended'){
+        audioCtx.resume();
+    }
+    return audioCtx;
+}
+
+// المقامات والألحان التعبيرية
+const scales = {
+    // بياتي على الري (D3 = ~146.8Hz, نصف بيمول على المي)
+    bayati: [146.83, 155.56, 174.61, 196.00, 220.00, 233.08, 261.63, 293.66, 311.13, 349.23],
+    // صبا على الري
+    saba:   [146.83, 155.56, 174.61, 185.00, 220.00, 233.08, 261.63, 293.66],
+    // نهاوند على الدو
+    nahawand: [130.81, 146.83, 155.56, 174.61, 196.00, 207.65, 246.94, 261.63, 293.66, 311.13]
+};
+
+function playOudTone(freq, time, dur = 1.3){
+    const ctx = getAudioContext();
+    const osc = ctx.createOscillator();
+    const sub = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(freq, time);
+
+    sub.type = 'triangle';
+    sub.frequency.setValueAtTime(freq * 0.5, time);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1600, time);
+    filter.frequency.exponentialRampToValueAtTime(320, time + dur);
+
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.linearRampToValueAtTime(0.38, time + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+
+    osc.connect(filter);
+    sub.connect(filter);
+    filter.connect(gain);
+    gain.connect(musicGain);
+
+    osc.start(time);
+    sub.start(time);
+    osc.stop(time + dur);
+    sub.stop(time + dur);
+}
+
+function playNayTone(freq, time, dur = 2.4){
+    const ctx = getAudioContext();
+    const osc = ctx.createOscillator();
+    const vib = ctx.createOscillator();
+    const vibGain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, time);
+
+    vib.frequency.setValueAtTime(5.4, time);
+    vibGain.gain.setValueAtTime(freq * 0.02, time);
+    vib.connect(osc.frequency);
+
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(freq * 1.6, time);
+    filter.Q.setValueAtTime(3.0, time);
+
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.linearRampToValueAtTime(0.28, time + 0.4);
+    gain.gain.setValueAtTime(0.24, time + dur - 0.4);
+    gain.gain.linearRampToValueAtTime(0.0001, time + dur);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(musicGain);
+
+    vib.start(time);
+    osc.start(time);
+    vib.stop(time + dur);
+    osc.stop(time + dur);
+}
+
+function playQanunTone(freq, time, dur = 1.1){
+    const ctx = getAudioContext();
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc1.type = 'triangle';
+    osc1.frequency.setValueAtTime(freq, time);
+    osc2.type = 'sawtooth';
+    osc2.frequency.setValueAtTime(freq * 1.002, time);
+
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.linearRampToValueAtTime(0.32, time + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+
+    osc1.connect(gain);
+    osc2.connect(gain);
+    gain.connect(musicGain);
+
+    osc1.start(time);
+    osc2.start(time);
+    osc1.stop(time + dur);
+    osc2.stop(time + dur);
+}
+
+function playNightDrone(time, dur = 3.5){
+    const ctx = getAudioContext();
+    const root = ctx.createOscillator();
+    const fifth = ctx.createOscillator();
+    const chime = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+
+    root.type = 'sine';
+    root.frequency.setValueAtTime(110, time);
+    fifth.type = 'triangle';
+    fifth.frequency.setValueAtTime(164.81, time);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(380, time);
+
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.linearRampToValueAtTime(0.18, time + 0.8);
+    gain.gain.linearRampToValueAtTime(0.0001, time + dur);
+
+    root.connect(filter);
+    fifth.connect(filter);
+    filter.connect(gain);
+    gain.connect(musicGain);
+
+    root.start(time);
+    fifth.start(time);
+    root.stop(time + dur);
+    fifth.stop(time + dur);
+
+    if(musicStep % 4 === 0){
+        const chimeGain = ctx.createGain();
+        chime.type = 'sine';
+        chime.frequency.setValueAtTime(659.25, time + 0.2);
+        chimeGain.gain.setValueAtTime(0.0001, time + 0.2);
+        chimeGain.gain.linearRampToValueAtTime(0.1, time + 0.25);
+        chimeGain.gain.exponentialRampToValueAtTime(0.0001, time + 2.0);
+        chime.connect(chimeGain);
+        chimeGain.connect(musicGain);
+        chime.start(time + 0.2);
+        chime.stop(time + 2.0);
+    }
+}
+
+// الجملة اللحنية للموسيقى
+function stepMusicSequence(){
+    if(!isMusicPlaying) return;
+    const ctx = getAudioContext();
+    const now = ctx.currentTime;
+    musicStep++;
+
+    if(currentTrack === 'oud'){
+        const s = scales.bayati;
+        const melody = [0, 2, 3, 4, 3, 2, 1, 0, 3, 4, 6, 7, 6, 4, 3, 0];
+        const noteIdx = melody[musicStep % melody.length];
+        const baseFreq = s[noteIdx % s.length];
+        playOudTone(baseFreq, now, 1.2);
+        // لمسة تقاسيم (زخرفة) كل عدة خطوات
+        if(musicStep % 3 === 0){
+            playOudTone(baseFreq * 1.5, now + 0.2, 0.8);
+        }
+    } else if(currentTrack === 'nay'){
+        if(musicStep % 2 === 0){
+            const s = scales.saba;
+            const melody = [0, 1, 2, 3, 4, 3, 2, 1, 4, 5, 4, 2, 0];
+            const noteIdx = melody[(musicStep / 2) % melody.length];
+            const baseFreq = s[noteIdx % s.length] * 1.5;
+            playNayTone(baseFreq, now, 2.2);
+        }
+    } else if(currentTrack === 'qanun'){
+        const s = scales.nahawand;
+        const melody = [0, 2, 4, 6, 7, 6, 4, 2, 1, 3, 5, 7, 6, 4, 2, 0];
+        const noteIdx = melody[musicStep % melody.length];
+        const baseFreq = s[noteIdx % s.length] * 1.5;
+        playQanunTone(baseFreq, now, 0.9);
+        if(musicStep % 2 === 1){
+            playQanunTone(baseFreq * 1.25, now + 0.18, 0.6);
+        }
+    } else if(currentTrack === 'night'){
+        if(musicStep % 4 === 0){
+            playNightDrone(now, 3.8);
+        }
+    }
+}
+
+function startMusic(){
+    const ctx = getAudioContext();
+    if(ctx.state === 'suspended'){
+        ctx.resume();
+    }
+    isMusicPlaying = true;
+    musicToggleBtn.textContent = '⏸ إيقاف الموسيقى';
+    musicToggleBtn.classList.add('playing');
+    musicViz.style.display = 'inline-flex';
+    musicTrackInfo.textContent = 'يعزف الآن...';
+    musicStep = 0;
+    clearInterval(musicInterval);
+    musicInterval = setInterval(stepMusicSequence, 520);
+    stepMusicSequence();
+}
+
+function stopMusic(){
+    isMusicPlaying = false;
+    musicToggleBtn.textContent = '▶ عزف اللحن';
+    musicToggleBtn.classList.remove('playing');
+    musicViz.style.display = 'none';
+    musicTrackInfo.textContent = 'متوقف';
+    clearInterval(musicInterval);
+}
+
+musicToggleBtn.addEventListener('click', ()=>{
+    if(isMusicPlaying){
+        stopMusic();
+    } else {
+        startMusic();
+    }
+});
+
+musicVol.addEventListener('input', (e)=>{
+    const val = parseFloat(e.target.value);
+    musicVolVal.textContent = `${Math.round(val * 100)}%`;
+    if(musicGain && audioCtx){
+        musicGain.gain.setValueAtTime(val, audioCtx.currentTime);
+    }
+});
+
+trackButtons.forEach(btn => {
+    btn.addEventListener('click', ()=>{
+        trackButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentTrack = btn.dataset.track;
+        if(isMusicPlaying){
+            musicStep = 0;
+            musicTrackInfo.textContent = `انتقل إلى: ${btn.textContent.trim()}`;
+        }
+    });
+});
+
+/* ==== SECTION: init ==== */
+loadSeed();
+initVoices();
+</script>
+</body>
+</html>
