@@ -79,6 +79,29 @@
     "shot-goafyzip-3.jpg",
     "shot-goafyzip-4.jpg"
    ]
+  },
+  {
+   "id": "besnese",
+   "name": "رواد الأعمال",
+   "emoji": "❤️",
+   "tagline": "اسسس الادارة",
+   "cat": "تعليم",
+   "status": "متاح",
+   "desc": "تطوير الاساس",
+   "features": [
+    "تعلم اسس الادارة",
+    ". اعرف قوانين السوق العالمي",
+    ". ابني شركتك الخاصة"
+   ],
+   "tags": [],
+   "url": "besnese.html",
+   "icon": "shot-besnese-icon.jpg",
+   "shots": [
+    "shot-besnese-1.jpg",
+    "shot-besnese-2.jpg",
+    "shot-besnese-3.jpg",
+    "shot-besnese-4.jpg"
+   ]
   }
  ]
 }
