@@ -57,30 +57,6 @@
    ]
   },
   {
-   "id": "arapzip",
-   "name": "الشاعر العربي",
-   "emoji": "🌹",
-   "tagline": "..",
-   "cat": "شعر",
-   "status": "متاح",
-   "desc": "اكتب جزء من ابداعك واترك الباقي لنا",
-   "features": [
-    "تكتب جزء من قصيدة عربية في رأسك فيحولها التطبيق إلى قصيدة كاملة",
-    "مع لحن",
-    "وموسيقى",
-    "وصوت عربي"
-   ],
-   "tags": [],
-   "url": "arapzip.html",
-   "icon": "shot-arapzip-icon.jpg",
-   "shots": [
-    "shot-arapzip-1.jpg",
-    "shot-arapzip-2.jpg",
-    "shot-arapzip-3.jpg",
-    "shot-arapzip-4.jpg"
-   ]
-  },
-  {
    "id": "goafyzip",
    "name": "قوافي",
    "emoji": "❤️",
