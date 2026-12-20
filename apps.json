@@ -79,6 +79,30 @@
     "shot-arapzip-3.jpg",
     "shot-arapzip-4.jpg"
    ]
+  },
+  {
+   "id": "goafyzip",
+   "name": "قوافي",
+   "emoji": "❤️",
+   "tagline": "..",
+   "cat": "شعر",
+   "status": "متاح",
+   "desc": "تطبيق كتابة قوافي",
+   "features": [
+    ".صف كل قصيدة في العالم خيالك",
+    ".يعطيك قافية كاملة",
+    ".مع لحن وموسيقى",
+    ".وايقونة ترسلها للاصدقاءك"
+   ],
+   "tags": [],
+   "url": "goafyzip.html",
+   "icon": "shot-goafyzip-icon.jpg",
+   "shots": [
+    "shot-goafyzip-1.jpg",
+    "shot-goafyzip-2.jpg",
+    "shot-goafyzip-3.jpg",
+    "shot-goafyzip-4.jpg"
+   ]
   }
  ]
 }
