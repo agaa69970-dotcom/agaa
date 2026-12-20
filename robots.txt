@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://agaa69970-dotcom.github.io/agaa/sitemap.xml
