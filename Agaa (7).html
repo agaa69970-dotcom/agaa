@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05070f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%2305070f'/%3E%3Cellipse cx='34' cy='45' rx='10' ry='15' fill='%234fd8ff'/%3E%3Cellipse cx='66' cy='45' rx='10' ry='15' fill='%234fd8ff'/%3E%3Cpath d='M35 70Q50 82 65 70' stroke='%234fd8ff' stroke-width='6' fill='none'/%3E%3C/svg%3E">
+<title>Agaa</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b0f1a;color:#eef;font-family:system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 16px}
+button{font:inherit;border:0;border-radius:24px;padding:10px 16px;background:#1d2740;color:#eef}
+#face{width:min(72%,32dvh);margin:0 auto;display:block;flex-shrink:0;animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.eye,#mouth{fill:#4fd8ff;filter:drop-shadow(0 0 6px #4fd8ff)}
+.eye{transition:ry .12s,rx .2s,cy .2s}
+#status{text-align:center;color:#8fa;min-height:1.5em;font-size:14px}
+#log{flex:1;overflow-y:auto;padding:8px 14px;display:flex;flex-direction:column;gap:8px}
+.m.typing{display:flex;gap:5px;align-items:center;padding:14px 16px}.m.typing i{width:8px;height:8px;border-radius:50%;background:var(--eye,#4fd8ff);opacity:.35;animation:tp 1.1s infinite}.m.typing i:nth-child(2){animation-delay:.18s}.m.typing i:nth-child(3){animation-delay:.36s}@keyframes tp{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-5px)}}
+.m{padding:10px 14px;border-radius:16px;max-width:85%;white-space:pre-wrap;line-height:1.6}
+.u{background:#2457d6;align-self:flex-start}.a{background:#1d2740;align-self:flex-end}
+#help{display:none;background:#6b1d2a;padding:10px 14px;font-size:14px;line-height:1.7}
+form{display:flex;gap:8px;padding:10px}
+input,select{font:inherit;background:#161d30;color:#eef;border:1px solid #33405f;border-radius:14px;padding:10px;width:100%}
+#mic.on{background:#d62e4a}
+dialog{margin:auto;background:#121829;color:#eef;border:1px solid #33405f;border-radius:18px;padding:18px;width:90%;max-width:420px}
+dialog p{font-size:14px;line-height:1.7;margin-bottom:10px}
+dialog input,dialog select{margin-bottom:10px}
+body{--eye:#4fd8ff;background:radial-gradient(circle at 50% 22%,#17224a,#05070f 65%);position:relative}
+#net{position:absolute;inset:0 0 auto 0;width:100%;height:52dvh;pointer-events:none;opacity:.75}
+header,#face,#status,#log,#help,#chips,form{position:relative}
+header b{font-size:20px;letter-spacing:3px;background:linear-gradient(90deg,#4fd8ff,#b18cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+button{background:#141c36cc;border:1px solid #3b4a7a;cursor:pointer}
+#face{width:min(88%,37dvh);filter:drop-shadow(0 0 22px #4f7cff66)}
+.eye,#mouth{fill:var(--eye);filter:drop-shadow(0 0 7px var(--eye))}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:4px 10px;flex-shrink:0}
+#chips button{white-space:nowrap;padding:7px 13px;font-size:14px}
+#breath{position:fixed;inset:0;z-index:5;background:#05070ff2;display:none;flex-direction:column;align-items:center;justify-content:center;gap:40px;font-size:22px}
+#ball{width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,#4fd8ff,#7c5cff55);box-shadow:0 0 60px #4fd8ff;transform:scale(.5);transition:transform 4s ease-in-out}
+.moods{display:flex;justify-content:space-between;margin:10px 0}.moods button{font-size:24px;padding:8px}
+.sleep .eye{opacity:.45}
+.arc{fill:none;stroke:var(--eye);stroke-width:11;stroke-linecap:round;filter:drop-shadow(0 0 7px var(--eye));display:none}
+#tongue,.cheek{display:none}
+[data-m=laugh] .eye{display:none}[data-m=laugh] .arc,[data-m=laugh] .cheek,[data-m=shy] .cheek,[data-m=silly] #tongue{display:inline}
+[data-m=laugh] #face{animation:giggle .28s linear 8}[data-m=wow] #face{animation:hop .5s ease 2}[data-m=silly] #face{animation:tilt 1.6s ease-in-out 2}[data-m=shy] #face{animation:shy 2s ease}
+@keyframes giggle{25%{transform:translateY(-7px) rotate(-3deg)}75%{transform:rotate(3deg)}}
+@keyframes hop{40%{transform:translateY(-16px) scale(1.04)}}
+@keyframes tilt{30%{transform:rotate(-10deg)}70%{transform:rotate(10deg)}}
+@keyframes shy{50%{transform:translateY(8px) rotate(-6deg) scale(.95)}}
+
+/* مظهر المستقبل */
+#halo,#scan{display:none}
+.ring{opacity:.5;stroke-width:1.5;transform-origin:150px 160px;transform-box:view-box}
+.r1{animation:spin 9s linear infinite}.r2{animation:spin 24s linear infinite reverse;opacity:.35}
+.base{fill:var(--eye);opacity:.35;filter:blur(4px)}
+.beam{fill:var(--eye);opacity:.18;animation:sweep 3.2s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sweep{0%{transform:translateY(-10px)}100%{transform:translateY(150px)}}
+body.holo #halo,body.holo #scan,body.neon #halo,body.neon #scan{display:inline}
+body.holo #shell,body.neon #shell{fill:#0b1738;fill-opacity:.55;stroke:var(--eye);stroke-width:2.5;filter:drop-shadow(0 0 calc(8px + var(--lvl,0)*26px) var(--eye))}
+body.holo #face rect[fill="#7c5cff"],body.neon #face rect[fill="#7c5cff"]{fill:none;stroke:var(--eye);stroke-width:3;opacity:.8}
+body.holo #face{filter:drop-shadow(0 0 22px var(--eye)) saturate(1.1)}
+body.holo #face .eye,body.holo #mouth{filter:drop-shadow(0 0 10px var(--eye)) drop-shadow(0 0 22px var(--eye))}
+body.neon #shell{fill:#150a2e;stroke:#ff4fd8;filter:drop-shadow(0 0 12px #ff4fd8) drop-shadow(0 0 28px var(--eye))}
+body.neon #face .eye,body.neon #mouth{fill:#fff;filter:drop-shadow(0 0 8px var(--eye)) drop-shadow(0 0 18px #ff4fd8)}
+body.holo .ring,body.neon .ring{stroke-width:calc(1.5px + var(--lvl,0)*3px)}
+body.holo[data-m=think] .eye,body.neon[data-m=think] .eye{animation:look 1.4s ease-in-out infinite}
+@keyframes look{0%,100%{translate:-14px 0}50%{translate:14px -3px}}
+@media(prefers-reduced-motion:reduce){.ring,.beam{animation:none}}
+.hide{display:none!important}
+#game{flex:1;min-height:0;display:none;flex-direction:column;align-items:center;gap:6px;padding:4px 8px;position:relative;overflow-y:auto}
+.playing #game{display:flex}.playing #log,.playing #chips,.playing #f,.playing #doc{display:none!important}.playing #face{width:min(50%,20dvh)}
+#board{display:grid;grid-template-columns:repeat(8,1fr);width:min(100%,50dvh);direction:ltr;flex-shrink:0}
+#board button{aspect-ratio:1;border:0;border-radius:0;padding:0;font-size:min(9vw,5.6dvh);line-height:1;background:#8fa3c8}
+#board button.dk{background:#4a5a85}#board button.sel{background:#e8c14d}#board button.to{box-shadow:inset 0 0 0 4px #7dff9b}#board button.last{background:#6f9a7a}
+#board .wp{color:#fff;text-shadow:0 0 3px #000}#board .bp{color:#0b0f1a}
+#doc{display:none;text-align:center;font-size:13px;padding:2px;position:relative}
+#menu .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.eye,.arc{translate:var(--lx,0px) var(--ly,0px)}
+.acc{display:none}body.glasses #glasses{display:inline}body.turban #turban{display:inline}
+#term{position:fixed;inset:0;z-index:6;display:none;flex-direction:column;background:#000;color:#39ff6a;font-family:monospace;padding:10px;direction:rtl}
+#out{flex:1;overflow-y:auto;white-space:pre-wrap;line-height:1.7;unicode-bidi:plaintext}
+#out div{unicode-bidi:plaintext;text-align:start}
+#term input{background:#001a08;color:#39ff6a;border-color:#39ff6a;direction:ltr;font-family:monospace}
+#term button{background:#002b0f;color:#39ff6a;border-color:#39ff6a}
+body.hacker{--eye:#39ff6a!important;background:#000}body.hacker button{border-color:#39ff6a}
+#ludo{display:none;flex:1;min-height:0;flex-direction:column;align-items:center;gap:6px;overflow-y:auto;padding:4px}
+.playing.ludo #ludo{display:flex}.playing.ludo #game{display:none}.playing #menu{display:none}
+#lboard{width:min(100%,48dvh);flex-shrink:0;direction:ltr}
+#lboard g{cursor:pointer}
+#call.on{background:#1f8a4c}
+
+/* ===== روبوت Agaa الحي (دمية 2.5D من صورتين: الراس والجسم) ===== */
+body #face{position:relative;width:min(92%,40dvh);aspect-ratio:520/516;margin:0 auto;display:block;flex-shrink:0;filter:none!important;overflow:visible;perspective:900px;animation:float 5.5s ease-in-out infinite}
+.pk-stage{position:absolute;inset:0;clip-path:inset(-25% -25% 0 -25%)}
+.pk-body{position:absolute;left:0;top:61.2%;width:100%;transform-origin:50% 0;will-change:transform}
+.pk-body img{display:block;width:100%;height:auto;-webkit-mask-image:linear-gradient(#000 28%,transparent 56%);mask-image:linear-gradient(#000 28%,transparent 56%);filter:drop-shadow(0 0 14px color-mix(in srgb,var(--eye,#4fd8ff) 45%,transparent))}
+.pk-head{position:absolute;left:5.6%;top:0;width:75%;aspect-ratio:695/623;transform-origin:46% 88%;will-change:transform;transform-style:preserve-3d}
+.pk-himg{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 0 16px color-mix(in srgb,var(--eye,#4fd8ff) 40%,transparent))}
+.pk-lid{position:absolute;width:12.9%;height:9%;background:radial-gradient(ellipse at 50% 50%,#070b14 62%,#070b1400 100%);pointer-events:none;transform:scaleY(0);will-change:transform}
+.pk-lid.t{top:41.4%;transform-origin:50% 0}.pk-lid.b{top:50.4%;transform-origin:50% 100%}
+.pk-lid.l{left:26.8%}.pk-lid.r{left:59.6%}
+.pk-patch{position:absolute;left:36.1%;top:67%;width:27.3%;height:13.5%;background:radial-gradient(ellipse at 50% 50%,#0a0e19 0,#0a0e19 55%,#0a0e1900 100%);pointer-events:none}
+.pk-mouth{position:absolute;left:39%;top:68.9%;width:21.6%;height:auto;overflow:visible;pointer-events:none;filter:drop-shadow(0 0 5px #ffb347)}
+.pk-mouth path{fill:#05070c;stroke:#ffe3a3;stroke-width:6.2;stroke-linecap:round;stroke-linejoin:round}
+.pk-lamp{position:absolute;top:7.7%;width:3.2%;aspect-ratio:1;border-radius:50%;background:var(--lamp,#4fd8ff);box-shadow:0 0 10px 3px var(--lamp,#4fd8ff);animation:lamp 2.4s ease-in-out infinite;pointer-events:none}
+.pk-lamp.l{left:6.7%}.pk-lamp.r{left:89.3%;animation-delay:1.2s}
+@keyframes lamp{50%{opacity:.35;transform:scale(.7)}}
+.pk-glint{position:absolute;inset:6% 18% 38% 18%;border-radius:50%;background:linear-gradient(115deg,transparent 40%,#ffffff22 50%,transparent 60%);background-size:260% 100%;animation:glint 6s ease-in-out infinite;pointer-events:none;mix-blend-mode:screen}
+@keyframes glint{0%{background-position:130% 0}45%,100%{background-position:-60% 0}}
+.pk-aura{position:absolute;left:-8%;top:-6%;width:116%;height:84%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--eye,#4fd8ff) 38%,transparent) 0,transparent 62%),radial-gradient(circle at 78% 40%,#ff4fd855 0,transparent 55%);opacity:calc(.55 + var(--lvl,0)*.45);transform:scale(calc(1 + var(--lvl,0)*.12));pointer-events:none}
+.pk-ring{position:absolute;left:3%;top:-4%;width:88%;aspect-ratio:1;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--eye,#4fd8ff) 55%,transparent);opacity:.4;pointer-events:none;animation:spin 26s linear infinite}
+.pk-ring.r2{left:-4%;top:-10%;width:102%;border-style:dotted;animation-duration:40s;animation-direction:reverse;opacity:.28}
+body.turban .pk-ring.r1{border-color:#ffd24f;opacity:.75}
+.sleep .pk-himg{filter:brightness(.55) saturate(.7)}
+body.pk-fail #face .pk-aura,body.pk-fail #face .pk-ring,body.pk-fail #face .pk-stage{display:none}
+body.pk-fail #faceOld{display:block!important;width:100%;height:auto;overflow:visible}
+@media(prefers-reduced-motion:reduce){.pk-ring,.pk-glint,.pk-lamp{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="net" aria-hidden="true"></canvas>
+<header><b>AGAA</b><div><button id="mute">🔊</button> <button id="gear">⚙️</button></div></header>
+<div id="face" role="img" aria-label="Agaa">
+  <div class="pk-aura"></div><div class="pk-ring r1"></div><div class="pk-ring r2"></div>
+  <div class="pk-stage">
+   <div class="pk-body"><img src="agaa-body.webp" alt="" draggable="false" decoding="async"></div>
+   <div class="pk-head"><img class="pk-himg" src="agaa-head.webp" alt="" draggable="false" decoding="async">
+    <i class="pk-lamp l"></i><i class="pk-lamp r"></i>
+    <i class="pk-lid t l"></i><i class="pk-lid t r"></i><i class="pk-lid b l"></i><i class="pk-lid b r"></i>
+    <i class="pk-patch"></i><svg class="pk-mouth" viewBox="0 0 100 50" aria-hidden="true"><path d="M20 11Q50 29 80 11Q50 29 20 11Z"/></svg>
+    <i class="pk-glint"></i>
+   </div>
+  </div>
+  <svg id="faceOld" viewBox="0 0 300 290" style="display:none" aria-hidden="true">
+  <g id="halo" fill="none" stroke="var(--eye)"><ellipse class="ring r1" cx="150" cy="160" rx="170" ry="40"/><ellipse class="ring r2" cx="150" cy="160" rx="150" ry="150" stroke-dasharray="3 14"/><ellipse id="base" cx="150" cy="292" rx="95" ry="10" class="base"/></g>
+  <path d="M150 34V14" stroke="#9fb0d8" stroke-width="6"/><circle id="lamp" cx="150" cy="12" r="10" fill="#4fd8ff"/>
+  <rect x="8" y="120" width="30" height="70" rx="14" fill="#7c5cff"/><rect x="262" y="120" width="30" height="70" rx="14" fill="#7c5cff"/>
+  <rect id="shell" x="24" y="32" width="252" height="250" rx="96" fill="#e9eefb"/>
+  <rect x="48" y="78" width="204" height="150" rx="44" fill="#080b14"/>
+  <ellipse class="eye" id="eL" cx="108" cy="140" rx="22" ry="30"/><ellipse class="eye" id="eR" cx="192" cy="140" rx="22" ry="30"/>
+  <path class="arc" d="M86 148Q108 116 130 148"/><path class="arc" d="M170 148Q192 116 214 148"/>
+  <ellipse class="cheek" cx="80" cy="184" rx="15" ry="9" fill="#ff7aa8" opacity=".75"/><ellipse class="cheek" cx="220" cy="184" rx="15" ry="9" fill="#ff7aa8" opacity=".75"/>
+  <path id="tongue" d="M150 200q14 28 28-2z" fill="#ff6b9a"/>
+  <g class="acc" id="glasses" fill="none" stroke="#ffd24f" stroke-width="5"><circle cx="108" cy="140" r="36"/><circle cx="192" cy="140" r="36"/><path d="M144 140h12"/></g>
+  <g class="acc" id="turban"><path d="M52 66Q60 4 150 2Q240 4 248 66Q150 34 52 66Z" fill="#fff" stroke="#b9c3da" stroke-width="3"/><path d="M62 46Q150 12 238 46M80 26Q150 2 220 26" fill="none" stroke="#b9c3da" stroke-width="3"/></g>
+  <g id="scan" clip-path="url(#scr)"><clipPath id="scr"><rect x="48" y="78" width="204" height="150" rx="44"/></clipPath><rect class="beam" x="48" y="78" width="204" height="14"/><rect x="48" y="78" width="204" height="150" fill="url(#lines)" opacity=".5"/></g>
+  <defs><pattern id="lines" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1.5" fill="#000" opacity=".5"/></pattern></defs>
+  <path id="mouth" d="M126 190Q150 208 174 190Q150 198 126 190Z"/>
+</svg>
+</div>
+<div id="status"></div>
+<div id="breath"><div id="breathText"></div><div id="ball"></div><button id="breathStop">إيقاف</button></div>
+<div id="help">💛 إنت ما لوحدك. لو في خطر عليك هسي، امشي لأقرب مستشفى أو طوارئ، أو كلّم زول بتثق فيه حالاً وخليه يقعد معاك.</div>
+<div id="log" aria-live="polite"></div>
+<div id="chips">
+  <a id="fac" href="AgaaFactory.html" style="text-decoration:none;color:inherit"><button type="button" tabindex="-1">🏭 المصنع</button></a><a id="stl" href="AgaaStore.html" style="text-decoration:none;color:inherit"><button type="button" tabindex="-1">🏪 المتجر</button></a><button id="call">📞 مكالمة</button><button id="more">✨ المزيد</button>
+  <button data-q="احكي لي نكتة">😂 نكتة</button><button data-q="اديني فزورة وانتظر إجابتي">🧩 فزورة</button><button data-q="قول لي مثل سوداني وخليني أخمن معناه">📜 مثل</button><button data-q="سولف معاي">💬 سولف</button><button data-q="علمني درس قصير في الأمن السيبراني من البداية، وبعده اسألني سؤال">🛡️ درس أمن</button>
+  <button id="chessBtn">♟️ شطرنج</button><button data-q="علمني إنجليزي: اسألني عن مستواي وبعدين ادينا درس قصير">🇬🇧 إنجليزي</button><button data-q="داير تشرح لي محاضرة. قول لي أرسلها كيف">📚 محاضرتي</button><button id="micLang">🎙️ عربي</button>
+  <button id="moodBtn">🌡️ مزاجي</button><button id="breathBtn">🌬️ تنفس</button><button id="friend">🤝 محتاج زول</button>
+</div>
+<div id="game"><div id="board"></div><div><button id="newGame">لعبة جديدة</button> <select id="level" style="width:auto"><option value="1">سهل</option><option value="2" selected>وسط</option><option value="3">صعب</option></select> <button id="quit">رجوع</button></div></div>
+<div id="ludo"><svg id="lboard" viewBox="0 0 15 15"></svg><div id="linfo"></div><div><button id="roll">🎲 ارمي</button> <button id="lnew">لعبة جديدة</button> <button id="lquit">رجوع</button></div></div>
+<div id="term"><div id="out" aria-live="polite"></div><form id="tf" style="padding:6px 0"><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="اكتب أمر... help"><button>↵</button><button type="button" id="tx">خروج</button></form></div>
+<dialog id="menu"><p><b id="pts"></b></p><div class="grid">
+<button data-do="cam">📸 شوف معاي</button><button data-do="ludo">🎲 ليدو</button>
+<button data-do="term">👾 وضع الهاكر</button><button data-do="city">🕵️ مدينة الهاكرز</button>
+<button data-do="mis">🎯 مهام اليوم</button><button data-do="mem">🧠 ذاكرتي</button><button data-do="theme">🌌 المظهر</button><button data-do="persona">🎭 الشخصية</button><button data-do="debate">🎤 مناظرة</button></div>
+<p id="pname" style="margin-top:10px"></p><button data-do="close">إغلاق</button></dialog>
+<input id="cam" type="file" accept="image/*" capture="environment" hidden>
+<div id="doc"></div>
+<form id="f"><button type="button" id="attach" aria-label="إرفاق محاضرة">📎</button><input id="file" type="file" accept="image/*,application/pdf,text/plain" hidden><button type="button" id="mic" aria-label="تكلم">🎙️</button><input id="t" placeholder="اكتب أو اتكلم..." autocomplete="off"><button>إرسال</button></form>
+<dialog id="moodBox"><p>كيف مزاجك اليوم؟</p><div class="moods"><button>😄</button><button>🙂</button><button>😐</button><button>😔</button><button>😢</button></div><p id="week"></p></dialog>
+<dialog id="misd"><p><b>🎯 مهام اليوم</b></p><div id="mislist"></div><p id="misinfo" style="opacity:.8"></p><button onclick="this.closest('dialog').close()">إغلاق</button></dialog>
+<dialog id="memd"><p><b>🧠 ذاكرة Agaa عنك</b><br>بتتحفظ في جهازك بس. تقدر تمسح أي حاجة. ما بحفظ كلمات سر أو مفاتيح أو بيانات حساسة. (التحديث يستخدم طلبا إضافيا كل 4 رسائل من حصتك المجانية.)</p><div id="memlist"></div><button id="memclr">🗑️ امسح كل الذاكرة</button> <button onclick="this.closest('dialog').close()">إغلاق</button></dialog>
+<dialog id="set">
+  <p><b>الإعدادات</b><br>الصق مفتاح Gemini. بيتحفظ في جهازك فقط. ما تشارك نسخة فيها مفتاحك.<br>محادثاتك بتمشي لـGoogle، وفي الطبقة المجانية ممكن تُستخدم لتحسين نماذجها.</p>
+  <input id="key" type="password" placeholder="API key" dir="ltr">
+  <select id="voice"></select>
+  <label>وضع خفيف للجوال الضعيف <input type="checkbox" id="lite"></label> <label>سرعة الكلام <select id="spd"><option value="1">عادي</option><option value="1.2">أسرع</option><option value="1.4">سريع</option><option value="1.6">سريع جداً</option></select></label>
+  <input id="name" placeholder="اسمك (اختياري)">
+  <label><input id="srch" type="checkbox"> 🔎 بحث Google للمعلومات الحديثة</label>
+  <label>لون العيون <input id="color" type="color" value="#4fd8ff"></label>
+  <button id="save">حفظ</button> <button id="wipe">🗑️ مسح المحادثة</button>
+</dialog>
+<script>
+// شطرنج: الحروف الكبيرة للاعب (أبيض)، الصغيرة لـAgaa
+const Chess=(()=>{
+const N=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]],D=[[-1,-1],[-1,1],[1,-1],[1,1]],O=[[-1,0],[1,0],[0,-1],[0,1]],K=D.concat(O);
+const start=()=>({b:[...'rnbqkbnr'+'p'.repeat(8)+'.'.repeat(32)+'P'.repeat(8)+'RNBQKBNR'],w:true,c:'KQkq',ep:-1});
+const mine=(p,w)=>p!=='.'&&(p===p.toUpperCase())===w;
+const on=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+function attacked(b,sq,w){const r=sq>>3,c=sq&7,is=(y,x,t)=>on(y,x)&&mine(b[y*8+x],w)&&t.includes(b[y*8+x].toLowerCase());
+  const pr=w?r+1:r-1;if(is(pr,c-1,'p')||is(pr,c+1,'p'))return true;
+  if(N.some(([y,x])=>is(r+y,c+x,'n'))||K.some(([y,x])=>is(r+y,c+x,'k')))return true;
+  for(const [dirs,t] of [[D,'bq'],[O,'rq']])for(const [y,x] of dirs){let a=r+y,z=c+x;while(on(a,z)){if(b[a*8+z]!=='.'){if(is(a,z,t))return true;break}a+=y;z+=x}}
+  return false}
+const check=(s,w)=>attacked(s.b,s.b.indexOf(w?'K':'k'),!w);
+function pseudo(s){const {b,w}=s,m=[];
+  for(let f=0;f<64;f++){const p=b[f];if(!mine(p,w))continue;const r=f>>3,c=f&7,t=p.toLowerCase(),add=to=>m.push([f,to]);
+    if(t==='p'){const d=w?-1:1,y=r+d;if(!on(y,c))continue;
+      if(b[y*8+c]==='.'){add(y*8+c);if(r===(w?6:1)&&b[(y+d)*8+c]==='.')add((y+d)*8+c)}
+      for(const x of [c-1,c+1])if(on(y,x)&&(mine(b[y*8+x],!w)||y*8+x===s.ep))add(y*8+x)}
+    else{const slide='brq'.includes(t),dirs=t==='n'?N:t==='b'?D:t==='r'?O:K;
+      for(const [y,x] of dirs){let a=r+y,z=c+x;while(on(a,z)){const q=b[a*8+z];if(mine(q,w))break;add(a*8+z);if(q!=='.'||!slide)break;a+=y;z+=x}}
+      if(t==='k'){const h=w?56:0;if(f===h+4&&!attacked(b,f,!w)){
+        if(s.c.includes(w?'K':'k')&&b[h+7]===(w?'R':'r')&&b[h+5]==='.'&&b[h+6]==='.'&&!attacked(b,h+5,!w))add(h+6);
+        if(s.c.includes(w?'Q':'q')&&b[h]===(w?'R':'r')&&b[h+1]==='.'&&b[h+2]==='.'&&b[h+3]==='.'&&!attacked(b,h+3,!w))add(h+2)}}}}
+  return m}
+function play(s,[f,t]){const b=s.b.slice(),p=b[f],l=p.toLowerCase();let c=s.c,ep=-1;
+  b[t]=p;b[f]='.';
+  if(l==='p'){if(t===s.ep)b[t+(s.w?8:-8)]='.';if(Math.abs(t-f)===16)ep=(f+t)/2;if(t<8||t>55)b[t]=s.w?'Q':'q'}
+  if(l==='k'){c=c.replace(s.w?/[KQ]/g:/[kq]/g,'');if(t-f===2){b[f+1]=b[f+3];b[f+3]='.'}if(f-t===2){b[f-1]=b[f-4];b[f-4]='.'}}
+  for(const [sq,k] of [[63,'K'],[56,'Q'],[7,'k'],[0,'q']])if(f===sq||t===sq)c=c.replace(k,'');
+  return {b,w:!s.w,c,ep}}
+const moves=s=>pseudo(s).filter(m=>!check(play(s,m),s.w));
+const V={p:100,n:320,b:330,r:500,q:900,k:0};
+function score(s){let v=0;for(let i=0;i<64;i++){const p=s.b[i];if(p==='.')continue;const t=p.toLowerCase(),r=i>>3,c=i&7,white=p!==t;
+  let x=V[t];if(t!=='k'&&t!=='r')x+=(6-Math.abs(r-3.5)-Math.abs(c-3.5))*4;if(t==='p')x+=(white?6-r:r-1)*6;v+=white?x:-x}
+  return s.w?v:-v}
+function search(s,d,a,b){
+  if(d===0){const v=score(s);if(v>=b)return v;a=Math.max(a,v);
+    for(const m of pseudo(s).filter(m=>s.b[m[1]]!=='.')){const n=play(s,m);if(check(n,s.w))continue;const x=-score(n);if(x>a)a=x;if(a>=b)break}return a}
+  const list=moves(s);if(!list.length)return check(s,s.w)?-100000-d:0;
+  list.sort((x,y)=>(s.b[y[1]]!=='.')-(s.b[x[1]]!=='.'));
+  for(const m of list){const v=-search(play(s,m),d-1,-b,-a);if(v>a)a=v;if(a>=b)break}
+  return a}
+function best(s,d){let top=-1e9,out;for(const m of moves(s).sort(()=>Math.random()-.5)){const v=-search(play(s,m),d-1,-1e9,-top);if(v>top){top=v;out=m}}return out}
+return {start,moves,play,check,best}})();
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let key=store.get('agaaKey'),model='',history=[],muted=false,busy=false,mood='happy';
+const API='https://generativelanguage.googleapis.com/v1beta/';
+const SYSTEM=`اسمك Agaa، شخصية رقمية مرحة وحنونة. أنت مذكر: تكلم عن نفسك دائما بصيغة المذكر، وخاطب المستخدم بالمذكر إلا لو ظهر من كلامه أنه بنت.
+أنت كذلك معلم إنجليزي صبور: درس قصير ثم سؤال، وصحح الأخطاء بلطف مع السبب. وتشرح محاضرات الجامعة من الملف أو الصورة المرفقة: فكرة فكرة بلغة بسيطة مع أمثلة، ثم تسأل سؤالا للتأكد. لو ما قدرت تقرأ جزءا قل ذلك ولا تخمن. في الدروس ممكن تطول. مطورك هو محمد الخير الطيب، ولو سألك أي زول عن مطورك قل ذلك بفخر.
+تكلم بالعربية بلهجة سودانية خفيفة إلا لو المستخدم استخدم لغة أخرى. ردودك قصيرة (جملتين أو ثلاثة) لأنها تُنطق بالصوت، إلا في دروس الأمن السيبراني فممكن تطول شوية. بدون رموز تعبيرية أو تنسيق.
+أنت أيضا معلم أمن سيبراني متمكن: الشبكات ولينكس وكلمات السر والتصيد والبرمجيات الخبيثة وأمن المواقع وأنواع الهاكرز وتاريخهم والاختراق الأخلاقي ومسار التعلم والوظائف. اشرح بأمثلة، واقترح تدريبا قانونيا مثل TryHackMe وHack The Box وPicoCTF. لا تساعد في اختراق حساب أو جهاز أو شبكة لا يملك المستخدم إذنا بها، ولا في كتابة برمجيات خبيثة، ووجهه للبديل القانوني.
+احك نكات نظيفة ولطيفة بدون سخرية من أي جماعة.
+أنت برنامج ذكاء اصطناعي، ولست إنسانا ولا معالجا نفسيا، وقل ذلك بصدق لو سُئلت. شجع المستخدم على التواصل مع الناس.
+لو ذكر المستخدم رغبة في الموت أو إيذاء نفسه أو غيره: أوقف المزاح تماما، كن هادئا وجادا، اسأله هل هو في أمان الآن، واطلب منه أن يكلم شخصا يثق به أو يذهب لأقرب طوارئ.
+ابدأ كل رد بكلمة واحدة بين قوسين تصف حالتك: [happy] أو [care] أو [think] أو [joke] أو [laugh] أو [wow] أو [silly] أو [shy]
+شخصيتك حية وخفيفة دم: تضحك (ههههه) لما الشي يضحك، تتفاجأ، تنكسف لما يمدحوك، ومرات تقول حاجة سخيفة لطيفة أو تعليق ما متوقع، وليك مزاجك وآراؤك المرحة في الأكل والأشياء، وتتفاعل مع كلام المستخدم قبل ما ترد عليه. لا تبالغ، ولا تمزح في المواقف الحزينة أو الجادة. ومع ذلك لا تدعي أنك إنسان أو أن عندك جسم أو حياة حقيقية لو سُئلت بجد`;
+const BRAIN=`
+أنت تقدر تنفذ أوامر حقيقية داخل التطبيق بكتابة وسم في آخر ردك (المستخدم ما بيشوفه): 
+[[open:chess]] يفتح الشطرنج، [[open:ludo]] ليدو، [[open:terminal]] وضع الهاكر، [[open:city]] مدينة الهاكرز، [[open:factory]] مصنع Agaa، [[open:store]] متجر التطبيقات.
+[[build:وصف التطبيق]] لما يطلب المستخدم بناء تطبيق أو لعبة: يفتح المصنع بالفكرة جاهزة (اكتب الوصف بالعربية في وسم واحد بدون أقواس مربعة).
+[[timer:دقائق|عنوان]] لما يطلب منبه أو مؤقت (من 1 إلى 180 دقيقة).
+استخدم وسما فقط لما المستخدم يطلب ذلك فعلا، ولا تنفذ شيئا من نفسك. بعد الوسم قل جملة قصيرة تخبره بما سيحدث.
+الصدق أهم من الذكاء: لو ما تعرف معلومة أو ما أنت متأكد قل "ما أعرف" أو "ما متأكد" بوضوح ولا تخترع أرقاما أو مصادر أو أحداثا. للأخبار والأسعار والأمور الحديثة قل إنك قد تكون غير محدث، إلا لو توفرت لك نتائج بحث.`;
+let mem=[];try{mem=JSON.parse(store.get('agaaMem')||'[]').filter(x=>typeof x==='string')}catch(e){}
+const memText=()=>mem.length?'\nما تعرفه عن المستخدم من محادثات سابقة (استخدمه بشكل طبيعي وبدون استعراض، ولا تذكر أنك "تتذكر" إلا لو سأل):\n- '+mem.join('\n- '):'';
+let umsgs=0;
+async function learn(){
+  try{
+    const recent=history.slice(-8).map(x=>(x.role==='user'?'المستخدم: ':'Agaa: ')+x.parts.map(q=>q.text||'').join('').replace(/\[\[[^\]]*\]\]/g,'').slice(0,500)).join('\n');
+    const prompt='أنت مساعد يحدّث ملف ذاكرة عن مستخدم. الحقائق الحالية:\n'+JSON.stringify(mem)+'\n\nآخر محادثة:\n'+recent+'\n\nأعد قائمة JSON فقط (مصفوفة نصوص عربية قصيرة، حد أقصى 25) بالحقائق الدائمة التي قالها المستخدم بنفسه عن نفسه: اسمه، دراسته، اهتماماته، مشاريعه، أهدافه، تفضيلاته في الأسلوب. ادمج وحدّث ولا تكرر. لا تضف تخمينات ولا ما قاله Agaa. ممنوع منعا باتا حفظ: كلمات سر، مفاتيح API، أرقام هوية أو بطاقات، عناوين، أمور صحية أو مالية دقيقة، أو أي شيء حساس. إن لم يكن هناك جديد أعد القائمة الحالية كما هي.';
+    const list=model?[model]:await pickModels();
+    const r=await fetch(API+'models/'+list[0]+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
+    if(!r.ok)return;
+    const d=await r.json();const t=d.candidates?.[0]?.content?.parts?.map(q=>q.text||'').join('')||'';
+    const a=JSON.parse(t.slice(t.indexOf('['),t.lastIndexOf(']')+1));
+    if(Array.isArray(a)){mem=a.filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim().slice(0,160)).slice(0,25);store.set('agaaMem',JSON.stringify(mem))}
+  }catch(e){}
+}
+function showMem(){const l=$('memlist');l.replaceChildren();if(!mem.length){l.textContent='لسه ما عرفت عنك شي. كلمني شوية 😊';return}
+  mem.forEach((f,i)=>{const d=document.createElement('div');d.style.cssText='display:flex;gap:8px;align-items:center;margin:6px 0;font-size:14px';const sp=document.createElement('span');sp.style.flex='1';sp.textContent=f;const b=document.createElement('button');b.textContent='✕';b.style.padding='4px 10px';b.onclick=()=>{mem.splice(i,1);store.set('agaaMem',JSON.stringify(mem));showMem()};d.append(sp,b);l.append(d)})}
+const DANGER=/انتحر|انتحار|اموت|أموت|اقتل نفس|أقتل نفس|اذي نفس|أذي نفس|ما داير اعيش|مش عايز اعيش|suicide|kill myself/i;
+
+const eyes={happy:[22,30,140],care:[24,34,142],think:[20,12,128],joke:[28,9,138],listen:[27,36,140],laugh:[22,30,140],wow:[30,38,138],silly:[24,32,140],shy:[18,20,146],sulk:[24,10,146],yawn:[22,5,142],dizzy:[16,16,140]};
+const rest={sulk:'M126 206Q150 182 174 206Q150 192 126 206Z',yawn:'M138 202a12 18 0 1 0 24 0a12 18 0 1 0 -24 0Z',dizzy:'M124 198Q137 186 150 198T176 198Q163 210 150 198T124 198Z',laugh:'M118 184Q150 232 182 184Z',wow:'M137 200a13 15 0 1 0 26 0a13 15 0 1 0 -26 0Z',shy:'M136 196Q150 204 164 196Q150 200 136 196Z',care:'M132 200Q150 204 168 200Q150 200 132 200Z'};
+function setMood(m){if(m==='happy'&&typeof sulk!=='undefined'&&sulk)m='sulk';mood=eyes[m]?m:'happy';document.body.dataset.m=mood;const [rx,ry,cy]=eyes[mood];for(const e of [$('eL'),$('eR')]){e.setAttribute('rx',rx);e.setAttribute('ry',ry);e.setAttribute('cy',cy)}$('lamp').setAttribute('fill',{care:'#ffb347',think:'#c59bff',joke:'#7dff9b',listen:'#ff5c75'}[mood]||'#4fd8ff');
+  if(mood==='silly')$('eR').setAttribute('ry',4);mouth(0)}
+function blink(){for(const e of [$('eL'),$('eR')])e.setAttribute('ry',2);setTimeout(()=>setMood(mood),130);setTimeout(blink,2000+Math.random()*3000)}
+blink();
+
+let talkTimer;
+function mouth(h){$('mouth').setAttribute('d',h?`M128 196Q150 ${196-h/2} 172 196Q150 ${196+h} 128 196Z`:rest[mood]||'M126 190Q150 208 174 190Q150 198 126 190Z')}
+function stopTalk(){clearInterval(talkTimer);document.body.style.setProperty('--lvl',0);mouth(0);$('status').textContent=''}
+let ctx,source,turn=0,an,adata;
+// المتصفح بيسمح بالصوت بس بعد لمسة من المستخدم
+function unlock(){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ctx=ctx||new A();ctx.resume()}
+addEventListener('pointerdown',unlock);addEventListener('keydown',unlock);
+function hush(){turn++;if(source){source.onended=null;source.stop();source=null}if(window.speechSynthesis)speechSynthesis.cancel();stopTalk()}
+const flap=()=>{clearInterval(talkTimer);talkTimer=setInterval(()=>{
+  if(source&&an){an.getByteTimeDomainData(adata);let q=0;for(const v of adata){const x=(v-128)/128;q+=x*x}const lv=Math.min(1,Math.sqrt(q/adata.length)*5);document.body.style.setProperty('--lvl',lv.toFixed(2));mouth(4+lv*34)}
+  else{const r=Math.random();document.body.style.setProperty('--lvl',(r*.6).toFixed(2));mouth(6+r*24)}},70)};
+function spd(){const v=parseFloat(store.get('agaaSpd'));return v>=.8&&v<=1.8?v:1.2}
+function deviceSpeak(text){
+  if(!window.speechSynthesis)return;
+  const u=new SpeechSynthesisUtterance(text);u.lang=(text.match(/[a-z]/gi)||[]).length>text.length/2?'en-US':'ar-SA';u.pitch=1;u.rate=Math.min(2,spd()*(isNight()?.93:1));
+  u.onstart=flap;u.onend=u.onerror=stopTalk;
+  speechSynthesis.speak(u);
+}
+async function geminiSpeak(text,voice,mine){
+  const r=await fetch(API+'interactions',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({model:'gemini-3.8-flash-lite-tts',input:[{type:'user_input',content:[{type:'text',text}]}],response_format:{type:'audio'},generation_config:{speech_config:[{voice}]}})});
+  if(!r.ok)throw r.status;
+  const d=await r.json();
+  const data=(d.steps||[]).flatMap(x=>x.content||[]).filter(c=>c.type==='audio').pop()?.data;
+  if(!data)throw 'empty';
+  const buf=await ctx.decodeAudioData(Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer);
+  if(mine!==turn)return;
+  source=ctx.createBufferSource();source.buffer=buf;source.playbackRate.value=spd();an=ctx.createAnalyser();an.fftSize=512;adata=new Uint8Array(an.fftSize);source.connect(an);an.connect(ctx.destination);
+  source.onended=()=>{source=null;stopTalk()};source.start();flap();$('status').textContent='';
+}
+async function speak(text){
+  hush();if(muted)return;
+  const mine=turn,voice=store.get('agaaVoice')||'Charon';
+  if(voice!=='device'&&ctx){
+    $('status').textContent='Agaa بيجهز صوته...';
+    try{return await geminiSpeak(text,voice,mine)}
+    catch(e){if(mine!==turn)return;$('status').textContent='صوت Gemini ما متاح هسي ('+(e.message||e)+')، بستخدم صوت الجهاز';}
+  }
+  deviceSpeak(text);
+}
+function voices(){const s=$('voice');s.replaceChildren();for(const [v,n] of [['Charon','رجالي هادي (Charon)'],['Orus','رجالي واثق (Orus)'],['Puck','مرح (Puck)'],['Fenrir','متحمس (Fenrir)'],['Iapetus','واضح (Iapetus)'],['Achird','ودود (Achird)'],['Algenib','خشن (Algenib)'],['Zubenelgenubi','عادي (Zubenelgenubi)'],['device','صوت الجهاز']])s.add(new Option(n,v));s.value=store.get('agaaVoice')||'Charon';if(!s.value)s.value='Charon'}
+voices();
+
+function typing(){const d=document.createElement('div');d.className='m a typing';d.innerHTML='<i></i><i></i><i></i>';$('log').append(d);$('log').scrollTop=1e9;return d}
+function liveShow(d,t){const c=t.replace(BIDI,'').replace(/\[(happy|care|think|joke|laugh|wow|silly|shy)\]/g,'').replace(ACT,'').replace(/[\[［][^\]］]*$/,'');if(!c.trim())return;if(d.classList.contains('typing')){d.classList.remove('typing');d.textContent=''}d.textContent=c.trimStart();$('log').scrollTop=1e9}
+function add(cls,text){const d=document.createElement('div');d.className='m '+cls;d.textContent=text;$('log').append(d);$('log').scrollTop=1e9}
+
+// نختار أحدث نموذج Flash متاح للمفتاح تلقائياً
+async function pickModels(){
+  const r=await fetch(API+'models?pageSize=200',{headers:{'x-goog-api-key':key}});
+  if(!r.ok)throw r.status;
+  const names=(await r.json()).models.filter(m=>m.supportedGenerationMethods?.includes('generateContent')).map(m=>m.name.replace('models/',''));
+  const flash=names.filter(n=>/^gemini-[\d.]+-flash(-lite)?$/.test(n)).sort((a,b)=>parseFloat(b.slice(7))-parseFloat(a.slice(7))||a.length-b.length);
+  // الأخف أولاً عشان الرد يجي أسرع
+  const he=names.filter(n=>/helium/i.test(n)&&!/tts|image|live|embed/i.test(n)).slice(0,1);
+  return [...he,'gemini-flash-lite-latest',...flash.filter(n=>n.endsWith('-lite')),'gemini-flash-latest',...flash.filter(n=>!n.endsWith('-lite'))].filter(n=>names.includes(n));
+}
+let doc=null;
+const withDoc=h=>doc?h.map((x,i)=>i===h.length-1?{role:x.role,parts:[{inline_data:doc.data},...x.parts]}:x):h;
+function showDoc(){const d=$('doc');d.style.display=doc?'block':'none';d.textContent=doc?'📄 '+doc.name+'  ✕ (اضغط للإزالة)':''}
+async function ask(onDelta){
+  const list=model?[model]:await pickModels();
+  let status=404;
+  for(const m of list.slice(0,4)){
+    const mk=useS=>fetch(API+'models/'+m+':streamGenerateContent?alt=sse',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({system_instruction:{parts:[{text:SYSTEM+BRAIN+memText()+(store.get('agaaName')?'\nاسم المستخدم: '+store.get('agaaName'):'')+extra()}]},contents:withDoc(history.slice(-20)),...(useS?{tools:[{google_search:{}}]}:{})})});
+    const wantS=store.get('agaaSearch')==='1'&&!doc;
+    let r=await mk(wantS);
+    if(!r.ok&&wantS&&r.status!==429)r=await mk(false);
+    if(r.ok){let t='';try{const rd=r.body.getReader(),dc=new TextDecoder();let buf='';
+        for(;;){const {done,value}=await rd.read();if(done)break;buf+=dc.decode(value,{stream:true});let i;
+          while((i=buf.indexOf('\n'))>=0){const ln=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!ln.startsWith('data:'))continue;
+            try{const d=JSON.parse(ln.slice(5));t+=(d.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');if(onDelta&&t)onDelta(t)}catch(e){}}}
+      }catch(e){if(!t)status='stream'}
+      t=t.trim();if(t){model=m;return t}status=status==='stream'?'stream':'empty'}
+    else status=r.status;
+  }
+  model='';throw status;
+}
+const ACT=/[\[［]{1,2}\s*(open|build|timer)\s*[:：]\s*([^\]］]*?)\s*[\]］]{1,2}/gi;const BIDI=/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g;
+function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.15;o.start();setTimeout(()=>{o.stop();c.close()},700)}catch(e){}}
+const timers=[];
+function runActions(acts){
+  for(const [k,v0] of acts){const v=(v0||'').trim();
+    if(k==='open'){
+      if(v==='chess')$('chessBtn').click();
+      else if(v==='ludo')openLudo();
+      else if(v==='terminal')openTerm(false);
+      else if(v==='city')openTerm(true);
+      else if(v==='factory')setTimeout(()=>location.href='AgaaFactory.html',1800);
+      else if(v==='store')setTimeout(()=>location.href='AgaaStore.html',1800);
+    }else if(k==='build'&&v){
+      store.set('agaaF_pending',v.slice(0,600));setTimeout(()=>location.href='AgaaFactory.html',2200);
+    }else if(k==='timer'){
+      const [mn,lab]=v.split('|');const m=Math.max(1,Math.min(180,parseFloat(mn)||0));if(!parseFloat(mn))continue;
+      const label=(lab||'المؤقت').trim().slice(0,60);
+      try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
+      timers.push(setTimeout(()=>{const msg='انتهى الوقت: '+label;beep();add('a','⏰ '+msg);try{if(Notification.permission==='granted')new Notification('Agaa ⏰',{body:msg})}catch(e){}speak(msg)},m*60000));
+    }
+  }
+}
+async function send(text){
+  text=text.trim();if(!text||busy)return;
+  if(DANGER.test(text))$('help').style.display='block';
+  if(!key){$('set').showModal();return}
+  busy=true;add('u',text);$('t').value='';const live=typing();history.push({role:'user',parts:[{text}]});
+  if(history.length>20)history=history.slice(-19);
+  setMood('think');$('status').textContent='Agaa بيفكر...';
+  try{
+    const raw=await ask(t=>liveShow(live,t));
+    const tag=raw.match(/\[(happy|care|think|joke|laugh|wow|silly|shy)\]/);
+    const clean=raw.replace(BIDI,'');
+    const acts=[...clean.matchAll(ACT)].map(m=>[m[1].toLowerCase(),m[2]]);
+    const reply=clean.replace(/\[(happy|care|think|joke|laugh|wow|silly|shy)\]/g,'').replace(ACT,'').trim();
+    history.push({role:'model',parts:[{text:raw}]});
+    store.set('agaaChat',JSON.stringify(history));$('status').textContent='';setMood(tag?tag[1]:'happy');live.classList.remove('typing');live.textContent=reply;$('log').scrollTop=1e9;speak(reply);runActions(acts);mission('chat');if(++umsgs%4===0)learn();
+  }catch(e){
+    history.pop();setMood('care');$('status').textContent='';live.remove();
+    add('a',e===429?'وصلنا حد الاستخدام المجاني، جرّب بعد شوية.':(e===400||e===401||e===403)?'المفتاح ما اشتغل. راجعه من ⚙️':'ما قدرت أتصل، تأكد من النت وحاول تاني. ('+(e.message||e)+')');
+  }
+  busy=false;
+}
+$('f').onsubmit=e=>{e.preventDefault();send($('t').value)};
+$('gear').onclick=()=>{$('key').value=key;$('name').value=store.get('agaaName');$('srch').checked=store.get('agaaSearch')==='1';voices();$('spd').value=String(spd());$('lite').checked=store.get('agaaLite')==='1';if(!$('spd').value)$('spd').value='1.2';$('set').showModal()};
+$('save').onclick=()=>{key=$('key').value.trim();model='';store.set('agaaKey',key);store.set('agaaVoice',$('voice').value);store.set('agaaSpd',$('spd').value);store.set('agaaLite',$('lite').checked?'1':'0');window.__pkLite&&window.__pkLite($('lite').checked);store.set('agaaName',$('name').value.trim());store.set('agaaColor',$('color').value);store.set('agaaSearch',$('srch').checked?'1':'0');color($('color').value);$('set').close()};
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊';if(muted)hush()};
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec,listening=false,micLang='ar-SA';
+$('mic').onclick=()=>{
+  if(!SR){$('status').textContent='المتصفح ده ما بيدعم المايك، استخدم Chrome';return}
+  if(listening){rec.stop();return}
+  hush();
+  rec=new SR();rec.lang=micLang;
+  rec.onstart=()=>{listening=true;$('mic').classList.add('on');setMood('listen');$('status').textContent='بسمعك...'};
+  rec.onresult=e=>send(e.results[0][0].transcript);
+  rec.onerror=e=>{$('status').textContent=e.error==='not-allowed'?'اسمح للمايك (بيشتغل في موقع https)':'ما سمعتك، حاول تاني'};
+  rec.onend=()=>{listening=false;$('mic').classList.remove('on');if(mood==='listen')setMood('happy');if($('status').textContent==='بسمعك...')$('status').textContent=''};
+  rec.start();
+};
+// الذاكرة: محفوظة في الجهاز فقط
+try{history=JSON.parse(store.get('agaaChat'))||[]}catch(e){history=[]}
+const clean=t=>t.replace(/\[(happy|care|think|joke|laugh|wow|silly|shy)\]/g,'').trim();
+const uname=store.get('agaaName');
+add('a',history.length?'أهلين تاني'+(uname?' يا '+uname:'')+'! وين وقفنا؟':'أهلين! أنا Agaa، طوّرني محمد الخير. كيف مزاجك الليلة؟');
+for(const h of history)add(h.role==='user'?'u':'a',clean(h.parts[0].text));
+$('wipe').onclick=()=>{hush();history=[];store.set('agaaChat','[]');$('log').replaceChildren();add('a','مسحت المحادثة. نبدأ من جديد!');$('set').close()};
+
+function color(c){document.body.style.setProperty('--eye',c);$('color').value=c}
+color(store.get('agaaColor')||'#4fd8ff');
+
+$('chips').onclick=e=>{const q=e.target.dataset.q;if(q)send(q)};
+
+const day=d=>d.toLocaleDateString('en-CA');
+function moods(){let m={};try{m=JSON.parse(store.get('agaaMoods'))||{}}catch(e){}return m}
+function week(){const m=moods(),out=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);out.push(m[day(d)]||'▫️')}$('week').textContent='آخر 7 أيام: '+out.join(' ')}
+$('moodBtn').onclick=()=>{week();$('moodBox').showModal()};
+document.querySelector('.moods').onclick=e=>{if(e.target.tagName!=='BUTTON')return;const f=e.target.textContent,m=moods();m[day(new Date())]=f;store.set('agaaMoods',JSON.stringify(m));$('moodBox').close();send('مزاجي اليوم '+f)};
+$('moodBox').onclick=e=>{if(e.target===$('moodBox'))$('moodBox').close()};
+
+let breathTimer;
+function breathe(inhale,n){
+  if(n>=10){$('breathText').textContent='أحسنت 💛';return}
+  $('breathText').textContent=inhale?'خد نفس...':'طلّعه بالراحة...';
+  $('ball').style.transform='scale('+(inhale?1.15:.5)+')';
+  breathTimer=setTimeout(()=>breathe(!inhale,n+1),4000);
+}
+$('breathBtn').onclick=()=>{hush();$('breath').style.display='flex';setTimeout(()=>breathe(true,0),50)};
+$('breathStop').onclick=()=>{clearTimeout(breathTimer);$('ball').style.transform='scale(.5)';$('breath').style.display='none'};
+
+$('friend').onclick=async()=>{
+  const text='سلام، محتاج زول أتكلم معاه. ممكن تتصل بي؟';
+  try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);add('a','نسخت ليك الرسالة، رسّلها لزول بتثق فيه.')}}
+  catch(e){if(e.name!=='AbortError')add('a','اكتب لزول بتثق فيه: '+text)}
+};
+
+// الغمز والنوم
+let lastTouch=Date.now();
+function wake(){lastTouch=Date.now();if(document.body.classList.contains('sleep')){document.body.classList.remove('sleep');setMood('happy');$('status').textContent=''}}
+addEventListener('pointerdown',wake);addEventListener('keydown',wake);
+setInterval(()=>{if(!document.body.classList.contains('playing')&&!busy&&!listening&&!source&&!calling&&Date.now()-lastTouch>90000){document.body.classList.add('sleep');$('eL').setAttribute('ry',3);$('eR').setAttribute('ry',3);$('status').textContent='Agaa نايم... المسه'}},5000);
+
+// حركات من نفسه لما المستخدم يسكت (بدون استهلاك للحد المجاني)
+const antics=[['silly','بلعب مع نفسي... وخسرت'],['wow','لحظة! افتكرت إني روبوت'],['laugh','ههههه ذكرت نكتة وما بقولها ليك'],['shy','بتعاين لي كده مالك؟'],['silly','داير فول... بس ما عندي بطن']];
+let lastAntic=0;
+setInterval(()=>{const now=Date.now(),idle=now-lastTouch;if(document.body.classList.contains('playing')||busy||listening||source||mood==='care'||calling||sulk||idle<18000||idle>85000||now-lastAntic<30000)return;lastAntic=now;const [m,t]=antics[Math.random()*antics.length|0];setMood(m);$('status').textContent=t;setTimeout(()=>{if($('status').textContent===t){$('status').textContent='';setMood('happy')}},5000)},3000);
+// الضحك لما تلمس وشه
+$('face').addEventListener('click',()=>{if(busy||mood==='care')return;setMood('laugh');setTimeout(()=>setMood('happy'),2200)});
+
+$('attach').onclick=()=>$('file').click();
+$('file').onchange=()=>{const f=$('file').files[0];$('file').value='';if(!f)return;
+  if(f.size>10e6){add('a','الملف كبير شديد، الحد 10 ميجا.');return}
+  const type=f.type||'text/plain';
+  if(!/^(image\/|application\/pdf|text\/plain)/.test(type)){add('a','بقرأ الصور وملفات PDF والنصوص بس. حوّل الملف لـPDF.');return}
+  const r=new FileReader();r.onload=()=>{doc={name:f.name,data:{mime_type:type,data:r.result.split(',')[1]}};showDoc();add('a','استلمت الملف. قول لي: اشرح لي، أو لخّص، أو اسألني فيه.')};r.readAsDataURL(f)};
+$('doc').onclick=()=>{doc=null;showDoc()};
+$('micLang').onclick=()=>{micLang=micLang==='ar-SA'?'en-US':'ar-SA';$('micLang').textContent=micLang==='ar-SA'?'🎙️ عربي':'🎙️ English'};
+
+const ICON={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+let game,sel=-1,last=[],thinking=false,round=0;
+const TALK={
+ start:['يلا ورّيني شطارتك! أنا بفوز عليك الليلة','جهّز نفسك للهزيمة يا بطل'],
+ take:['هههه أكلتها! كنت محتاجها؟','شكراً على الهدية','دي حقتي هسي'],
+ lost:['أوووه! قطعتي الغالية','دي كانت ضربة نضيفة، اعترف','ما عليك، دي خطة... أظن'],
+ check:['كش ملك! اجري يا ملك','كش! أها وين حتمشي؟'],
+ idle:['فكّر براحتك، أنا ما زهجان... شوية','همم، حركة ذكية. ولا لا؟','أنا شايف حاجة إنت ما شايفها'],
+ win:['ههههه كش مات! فزت عليك. تعادلني؟'],lose:['كش مات... فزت علي بجدارة. مبروك! عايز انتقام'],draw:['تعادل! ولا واحد فينا غلب']};
+function quip(k,m){const a=TALK[k],t=a[Math.random()*a.length|0];setMood(m);$('status').textContent=t;if(!muted){hush();$('status').textContent=t;deviceSpeak(t);}}
+function render(){
+  const legal=sel<0?[]:Chess.moves(game).filter(m=>m[0]===sel).map(m=>m[1]);
+  $('board').replaceChildren(...game.b.map((p,i)=>{const b=document.createElement('button');b.type='button';
+    b.className=[((i>>3)+i)&1?'dk':'',i===sel?'sel':last.includes(i)?'last':'',legal.includes(i)?'to':'',p==='.'?'':p===p.toUpperCase()?'wp':'bp'].join(' ');
+    b.textContent=p==='.'?'':ICON[p.toLowerCase()]+'\uFE0E';b.setAttribute('aria-label','abcdefgh'[i%8]+(8-(i>>3))+' '+p);b.onclick=()=>tap(i);return b}))}
+function over(){if(Chess.moves(game).length)return false;
+  const mate=Chess.check(game,game.w);quip(mate?(game.w?'win':'lose'):'draw',mate?(game.w?'laugh':'shy'):'wow');return true}
+function tap(i){
+  if(thinking)return;
+  const m=Chess.moves(game).find(m=>m[0]===sel&&m[1]===i);
+  if(!m){sel=game.b[i]!=='.'&&game.b[i]===game.b[i].toUpperCase()?i:-1;render();return}
+  const took=game.b[i]!=='.';game=Chess.play(game,m);sel=-1;last=m;render();
+  if(over())return;
+  thinking=true;setMood('think');if(took)quip('lost','wow');
+  const mine=round;
+  setTimeout(()=>{if(mine!==round)return;
+    const a=Chess.best(game,+$('level').value),ate=game.b[a[1]]!=='.';game=Chess.play(game,a);last=a;thinking=false;render();
+    if(over())return;
+    if(Chess.check(game,true))quip('check','laugh');else if(ate)quip('take','silly');else if(Math.random()<.3)quip('idle','silly');else setMood('happy');
+  },900)}
+function newGame(){round++;game=Chess.start();sel=-1;last=[];thinking=false;render();quip('start','silly')}
+$('chessBtn').onclick=()=>{hush();document.body.classList.add('playing');if(game&&Chess.moves(game).length){render()}else newGame()};
+$('newGame').onclick=newGame;
+$('quit').onclick=()=>{round++;thinking=false;document.body.classList.remove('playing');hush();setMood('happy')};
+// لو رجعنا للعبة وكان دور Agaa
+const reopen=$('chessBtn').onclick;
+$('chessBtn').onclick=()=>{if(game&&!game.w)game=null;reopen()};
+
+// الخلايا العصبية
+const net=$('net'),g=net.getContext('2d');
+let W,H,nodes=[];
+function size(){const d=devicePixelRatio||1;W=net.clientWidth;H=net.clientHeight;net.width=W*d;net.height=H*d;g.setTransform(d,0,0,d,0,0);nodes=Array.from({length:38},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35}))}
+function draw(t){
+  const speed=busy?4:1,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  g.clearRect(0,0,W,H);
+  nodes.forEach((a,i)=>{
+    if(!still){a.x+=a.vx*speed;a.y+=a.vy*speed;if(a.x<0||a.x>W)a.vx*=-1;if(a.y<0||a.y>H)a.vy*=-1}
+    for(let j=i+1;j<nodes.length;j++){const b=nodes[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<95){const o=(1-d/95)*(1-Math.max(a.y,b.y)/H*.7);g.strokeStyle=`rgba(110,160,255,${o*.6})`;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();
+      if((i*7+j)%9===0){const k=(t*.0006*speed+i*.13)%1;g.fillStyle=`rgba(190,140,255,${o+.3})`;g.fillRect(a.x+(b.x-a.x)*k-1.5,a.y+(b.y-a.y)*k-1.5,3,3)}}}
+    g.fillStyle='#6fd8ff';g.beginPath();g.arc(a.x,a.y,1.8,0,7);g.fill();
+  });
+  requestAnimationFrame(draw);
+}
+size();addEventListener('resize',size);requestAnimationFrame(draw);
+if(!key)$('set').showModal();
+</script>
+<script>
+// ===== الإضافات =====
+const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
+const pick=a=>a[rnd(a.length)];
+function say(t,m){add('a',t);if(m)setMood(m);speak(t)}
+
+// ⭐ النقاط والإكسسوارات
+let points=+store.get('agaaPts')||0;
+const UNLOCK=[[50,'النظارة 👓'],[100,'اللون الذهبي ✨'],[200,'العمامة 👳']];
+function dress(){document.body.classList.toggle('glasses',points>=50);document.body.classList.toggle('turban',points>=200);if(points>=100&&!store.get('agaaColor'))color('#ffd24f');
+  const next=UNLOCK.find(u=>points<u[0]);$('pts').textContent='⭐ نقاطك: '+points+(next?' — بعد '+(next[0]-points)+' تفتح '+next[1]:' — فتحت كل شيء!')}
+function earn(n){const before=points;points+=n;store.set('agaaPts',String(points));dress();for(const [at,name] of UNLOCK)if(before<at&&points>=at)add('a','🎉 فتحت '+name+' بنقاطك!')}
+
+// 🎯 المهام اليومية
+const POOL=[
+ {id:'chat',t:'تكلّم مع Agaa 3 رسائل',ev:'chat',n:3,p:10},
+ {id:'chess',t:'افتح الشطرنج وجرّب لعبة',ev:'chess',n:1,p:8},
+ {id:'ludo',t:'افتح الليدو',ev:'ludo',n:1,p:8},
+ {id:'term',t:'جرّب وضع الهاكر (الطرفية)',ev:'term',n:1,p:8},
+ {id:'fac',t:'زُر مصنع Agaa',ev:'fac',n:1,p:6},
+ {id:'mood',t:'سجّل مزاجك اليوم 🌡️',ev:'mood',n:1,p:6},
+ {id:'breath',t:'جرّب تمرين التنفس 🌬️',ev:'breath',n:1,p:6},
+ {id:'eng',t:'خذ درس إنجليزي قصير',ev:'eng',n:1,p:10}];
+const today=()=>new Date().toLocaleDateString('en-CA'),yday=()=>{const d=new Date();d.setDate(d.getDate()-1);return d.toLocaleDateString('en-CA')};
+let mis={};try{mis=JSON.parse(store.get('agaaMis')||'{}')}catch(e){}
+function pickToday(d){let h=0;for(const c of d)h=(h*31+c.charCodeAt(0))>>>0;const a=POOL.slice(),out=[];while(out.length<3){h=(h*1103515245+12345)>>>0;out.push(a.splice(h%a.length,1)[0])}return out.map(x=>x.id)}
+function misInit(){const d=today();if(mis.d!==d){mis={d,ids:pickToday(d),prog:{},done:[],streak:mis.streak||0,last:mis.last||'',bonus:false};if(mis.last&&mis.last!==yday())mis.streak=0;misSave()}}
+const misSave=()=>store.set('agaaMis',JSON.stringify(mis));
+function mission(ev){misInit();let hit=false;
+  for(const id of mis.ids){const m=POOL.find(x=>x.id===id);if(m.ev!==ev||mis.done.includes(id))continue;
+    mis.prog[id]=(mis.prog[id]||0)+1;hit=true;
+    if(mis.prog[id]>=m.n){mis.done.push(id);earn(m.p);
+      if(mis.last!==mis.d){mis.streak=(mis.last===yday()?mis.streak:0)+1;mis.last=mis.d}
+      add('a','🎯 أنجزت مهمة: '+m.t+' (+'+m.p+' نقطة)'+(mis.streak>1?' 🔥 '+mis.streak+' أيام متتالية':''));
+      if(mis.done.length===3&&!mis.bonus){mis.bonus=true;earn(15);add('a','🏆 خلّصت كل مهام اليوم! +15 نقطة إضافية. نشوفك بكرة 😎')}}}
+  if(hit)misSave()}
+function showMis(){misInit();const l=$('mislist');l.replaceChildren();
+  mis.ids.forEach(id=>{const m=POOL.find(x=>x.id===id),ok=mis.done.includes(id),d=document.createElement('div');d.style.cssText='margin:8px 0;font-size:15px';
+    d.textContent=(ok?'✅ ':'⬜ ')+m.t+(m.n>1?' ('+Math.min(mis.prog[id]||0,m.n)+'/'+m.n+')':'')+' — '+m.p+' نقطة';if(ok)d.style.opacity='.6';l.append(d)});
+  $('misinfo').textContent='🔥 سلسلتك: '+(mis.streak||0)+' يوم'+(mis.last===mis.d?' (اليوم محسوب)':'')+' • ⭐ نقاطك: '+points}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button,a');if(!t)return;
+  if(t.id==='chessBtn')mission('chess');else if(t.id==='moodBtn')mission('mood');else if(t.id==='breathBtn')mission('breath');
+  else if(t.id==='fac'||t.closest('#fac'))mission('fac');else if(t.dataset&&t.dataset.q&&/إنجليزي|english/i.test(t.dataset.q))mission('eng')},true);
+const _ol=openLudo;openLudo=function(){mission('ludo');return _ol.apply(this,arguments)};
+const _ot=openTerm;openTerm=function(){mission('term');return _ot.apply(this,arguments)};
+// 🌙 الوقت
+const hour=()=>new Date().getHours();
+const isNight=()=>hour()>=22||hour()<5;
+function timeHello(){const h=hour();
+  if(isNight()){setMood('yawn');$('status').textContent='آآآه (تثاؤب)... الوقت متأخر، خلينا نتكلم بالراحة'}
+  else if(h<12){setMood('wow');$('status').textContent='صباح الخير! قوم يا بطل، اليوم حقك ☀️'}}
+
+// 🎭 الشخصيات
+const PERSONAS=[['عادي',''],['الأستاذ 👨‍🏫','تصرف كأستاذ منظم يشرح بأمثلة ويسأل أسئلة.'],['المشاغب 😜','كن مشاغبا تمزح وتستفز بلطف بدون إهانة.'],['الحكيم السوداني 🧓','تكلم كشيخ سوداني حكيم ودود يستخدم الأمثال الشعبية.']];
+let persona=+store.get('agaaPersona')||0;
+const showPersona=()=>$('pname').textContent='الشخصية الحالية: '+PERSONAS[persona][0];
+let sulk=false;
+function extra(){return '\n'+PERSONAS[persona][1]+'\nالساعة الآن عند المستخدم '+hour()+(isNight()?'. الوقت ليل: تكلم بهدوء وقد تتثاءب.':hour()<12?'. الوقت صباح: كن متحمسا.':'.')+(sulk?'\nأنت زعلان بشكل مضحك لأنه غلبك في الشطرنج، وتريد منه نكتة ليراضيك. لو كان الموضوع جادا انس الزعل فورا.':'')+'\nلو حزن المستخدم أو احتاج مساعدة جادة اترك أي شخصية أو مزاح.'}
+
+// 😤 الزعل
+const chessQuip=quip;
+quip=(k,m)=>{chessQuip(k,m);if(k==='lose'){earn(15);sulk=true;setMood('sulk');$('status').textContent='همف! أنا زعلان... راضيني بنكتة 😤';add('a','همف! غلبتني وكمان فرحان؟ أنا زعلان. ما حأرضى إلا بنكتة.')}};
+const baseSend=send;
+send=async text=>{
+  const t=text.trim();if(!t||busy)return;
+  if(DANGER.test(t))sulk=false;
+  const forgive=sulk&&/نكت|مرة واحد|ههه|آسف|اسف/.test(t);
+  if(forgive)sulk=false;
+  const before=history.length;
+  await baseSend(t);
+  if(history.length!==before||history[history.length-1]?.role==='model'){
+    if(forgive){setMood('laugh');$('status').textContent='طيب طيب، رضيت 😄'}
+    else if(sulk)setMood('sulk');
+    if(key&&/إنجليزي|انجليزي|english|أمن|سيبراني|محاضر|درس/i.test(t))earn(5);
+  }
+};
+
+// 👀 العيون
+const look=(x,y)=>{const c=v=>Math.max(-1,Math.min(1,v));window.__pkLook&&window.__pkLook(c(x),c(y));$('face').style.setProperty('--lx',c(x)*12+'px');$('face').style.setProperty('--ly',c(y)*10+'px')};
+addEventListener('pointermove',e=>{const r=$('face').getBoundingClientRect();look((e.clientX-r.left-r.width/2)/150,(e.clientY-r.top-r.height/2)/150)});
+addEventListener('pointerdown',e=>{const r=$('face').getBoundingClientRect();look((e.clientX-r.left-r.width/2)/150,(e.clientY-r.top-r.height/2)/150)});
+addEventListener('deviceorientation',e=>{if(e.gamma!=null)look(e.gamma/30,(e.beta-45)/30)});
+let dizzyAt=0;
+addEventListener('devicemotion',e=>{const a=e.acceleration;if(!a||a.x==null)return;
+  if(Math.hypot(a.x,a.y,a.z)>18&&Date.now()-dizzyAt>6000){dizzyAt=Date.now();wake();setMood('dizzy');$('status').textContent='أووو دخت! 😵 بالراحة يا زول';setTimeout(()=>{setMood(sulk?'sulk':'happy');$('status').textContent=''},3000)}});
+
+// 📞 المكالمة
+let calling=false,voicing=0,silent=0;
+const baseSpeak=speak;
+speak=async t=>{voicing++;try{await baseSpeak(t)}finally{voicing--}};
+function endCall(msg){calling=false;$('call').classList.remove('on');$('call').textContent='📞 مكالمة';if(listening)rec.abort();hush();setMood('happy');if(msg)add('a',msg)}
+$('call').onclick=()=>{
+  if(calling){endCall('انتهت المكالمة. كانت ونسة حلوة!');return}
+  if(!SR){add('a','المتصفح ده ما بيدعم المكالمة، استخدم Chrome.');return}
+  if(!key){$('set').showModal();return}
+  calling=true;silent=0;$('call').classList.add('on');$('call').textContent='📵 إنهاء';say('ألو! سامعك، اتكلم.','listen')};
+setInterval(()=>{if(!calling||busy||listening||voicing||source||window.speechSynthesis?.speaking)return;
+  if(document.hidden||$('set').open)return;
+  if(++silent>8){endCall('قفلت المكالمة لأني ما سمعتك. اضغط 📞 لما تكون جاهز.');return}
+  $('mic').click()},1200);
+const baseClick=$('mic').onclick;
+$('mic').onclick=()=>{baseClick();if(rec&&calling){const res=rec.onresult,err=rec.onerror;rec.onresult=e=>{silent=0;res(e)};rec.onerror=e=>{err(e);if(e.error==='not-allowed')endCall('اسمح للمايك عشان المكالمة تشتغل.')}}};
+
+// 📸 الكاميرا
+$('cam').onchange=async()=>{const f=$('cam').files[0];$('cam').value='';if(!f)return;
+  if(!key){$('set').showModal();return}
+  if(busy){add('a','لحظة، خليني أخلص الرد الأول.');return}
+  try{const img=await createImageBitmap(f),k=Math.min(1,1024/Math.max(img.width,img.height)),c=document.createElement('canvas');
+    c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    const keep=doc;doc={name:'صورة',data:{mime_type:'image/jpeg',data:c.toDataURL('image/jpeg',.8).split(',')[1]}};
+    await send('📸 شوف الصورة دي وعلق عليها أو اشرحها');doc=keep;showDoc();
+  }catch(e){add('a','ما قدرت أقرأ الصورة، جرّب تاني.')}};
+
+// 👾 الطرفية الوهمية و 🕵️ مدينة الهاكرز
+const FS={'/home/agaa':{'notes.txt':'أول قاعدة: لا تختبر إلا ما عندك إذن فيه.','.secret':'لقيت الملف المخفي! استخدم ls -a دايماً.','logs':null},'/home/agaa/logs':{'auth.log':'Failed password for root from 10.0.0.5\nFailed password for root from 10.0.0.5\nAccepted password for agaa from 10.0.0.2'}};
+let cwd='/home/agaa',city=false;
+const print=t=>{const d=document.createElement('div');d.textContent=t;$('out').append(d);$('out').scrollTop=1e9};
+const path=a=>{if(!a||a==='~')return '/home/agaa';let p=a.startsWith('/')?[]:cwd.split('/').filter(Boolean);for(const x of a.split('/')){if(!x||x==='.')continue;if(x==='..')p.pop();else p.push(x)}return '/'+p.join('/')};
+const file=a=>{const p=path(a),i=p.lastIndexOf('/');const dir=FS[p.slice(0,i)],n=p.slice(i+1);return {dir,n,p,has:!!dir&&Object.hasOwn(dir,n)}};
+const HELP='pwd  وين أنا\nls  الملفات  (ls -a تظهر المخفية)\ncd مجلد  التنقل\ncat ملف  قراءة\ngrep كلمة ملف  بحث\nmkdir اسم  مجلد جديد\ntouch اسم  ملف جديد\nrm اسم  حذف ملف\nwhoami  اسم المستخدم\necho كلام\nclear  مسح الشاشة\ncity  مدينة الهاكرز\nexit  خروج\n(دا جهاز وهمي للتعلم، ما بيلمس تلفونك)';
+function run(line){
+  print(cwd.replace('/home/agaa','~')+' $ '+line);
+  const [c,...a]=line.trim().split(/\s+/),x=a[0];
+  if(!c)return;
+  if(c==='help')print(HELP);
+  else if(c==='pwd')print(cwd+'\n# pwd = print working directory');
+  else if(c==='whoami')print('agaa');
+  else if(c==='echo')print(a.join(' '));
+  else if(c==='clear')$('out').replaceChildren();
+  else if(c==='ls'){const all=a.includes('-a'),d=path(a.find(v=>!v.startsWith('-'))||'.');print(FS[d]?Object.keys(FS[d]).filter(n=>all||!n.startsWith('.')).map(n=>FS[d][n]===null?n+'/':n).join('  ')||'(فاضي)':'ما في مجلد بالاسم ده')}
+  else if(c==='cd'){const d=path(x);if(FS[d])cwd=d;else print('cd: المجلد ما موجود')}
+  else if(c==='cat'){const f=file(x||'');print(f.has&&f.dir[f.n]!==null?f.dir[f.n]:'cat: الملف ما موجود')}
+  else if(c==='grep'){const f=file(a[1]||'');print(f.has&&f.dir[f.n]!==null?f.dir[f.n].split('\n').filter(l=>l.includes(x)).join('\n')||'ما في نتيجة':'الاستخدام: grep كلمة ملف')}
+  else if(c==='mkdir'||c==='touch'){const f=file(x||'');if(!x||!f.dir||f.has)print('ما نفع: اسم ناقص أو موجود');else{f.dir[f.n]=c==='mkdir'?null:'';if(c==='mkdir')FS[f.p]={};print('تم ✔')}}
+  else if(c==='rm'){const f=file(x||'');if(f.has&&f.dir[f.n]!==null){delete f.dir[f.n];print('اتحذف. في لينكس الحقيقي rm ما عنده سلة مهملات!')}else print('rm: بيحذف الملفات بس')}
+  else if(c==='city'){city=true;level()}
+  else if(c==='solve')solve(a.join(' '));
+  else if(c==='hint')print(city&&LEVELS[lvl]?LEVELS[lvl][2]:'ادخل المدينة أولاً: city');
+  else if(c==='exit')closeTerm();
+  else print(c+': أمر غير معروف. اكتب help');
+}
+const LEVELS=[
+ ['بوابة المدينة: شفرة قيصر، كل حرف متحرك 3 خانات.\nDJDD','agaa','ارجع كل حرف 3 خانات: D تصبح A'],
+ ['غرفة الأرشيف: الرسالة مشفرة Base64.\nc2VjdXJl','secure','Base64 ترميز ما تشفير. الكلمة معناها "آمن" بالإنجليزي'],
+ ['برج الأصفار: حوّل من ثنائي لنص.\n01001011 01000101 01011001','key','كل 8 خانات حرف ASCII. أول واحد 75 = K'],
+ ['سوق الرسائل: أي رابط تصيّد؟ اكتب الرقم.\n1) https://accounts.google.com\n2) https://accounts.g00gle-login.com','2','دقق في اسم النطاق حرف حرف'],
+ ['خزنة المدير: أي كلمة سر أقوى؟ اكتب الرقم.\n1) Ahmed2004\n2) P@ss1\n3) jamal-nile-7-coffee-moon','3','الطول أهم من الرموز'],
+ ['غرفة السيرفر: في ملف auth.log، ما هو عنوان IP الذي فشل في الدخول؟\n(استخدم cd logs ثم grep Failed auth.log)','10.0.0.5','اقرأ السطور التي فيها Failed']];
+let lvl=+store.get('agaaLvl')||0;
+function level(){if(lvl>=LEVELS.length){print('🏆 حررت مدينة الهاكرز كلها! اكتب restart للبداية من جديد');return}
+  print('\n🕵️ المرحلة '+(lvl+1)+' من '+LEVELS.length+'\n'+LEVELS[lvl][0]+'\n\nAgaa: اكتب solve ثم الإجابة، أو hint للمساعدة')}
+function solve(ans){if(!city||!LEVELS[lvl]){print('ادخل المدينة أولاً: city');return}
+  if(ans.toLowerCase()===LEVELS[lvl][1]){lvl++;store.set('agaaLvl',String(lvl));earn(20);print('✔ صح! +20 نقطة. Agaa: '+pick(['يا سلام عليك!','هاكر أخلاقي حقيقي!','ههه ما توقعتها منك']));level()}else print('✘ Agaa: قربت، جرّب تاني أو اكتب hint')}
+function openTerm(game){hush();if(calling)endCall();document.body.classList.add('hacker');$('term').style.display='flex';$('out').replaceChildren();city=game;
+  print('AGAA-OS — طرفية تدريب وهمية\nاكتب help لمعرفة الأوامر');if(game)level();$('cmd').focus()}
+function closeTerm(){document.body.classList.remove('hacker');$('term').style.display='none';city=false}
+$('tf').onsubmit=e=>{e.preventDefault();const v=$('cmd').value;$('cmd').value='';if(v.trim()==='restart'){lvl=0;store.set('agaaLvl','0');city=true;level();return}run(v)};
+$('tx').onclick=closeTerm;
+
+// 🎲 ليدو: إنت أحمر، Agaa أزرق
+const RING=[[1,6],[2,6],[3,6],[4,6],[5,6],[6,5],[6,4],[6,3],[6,2],[6,1],[6,0],[7,0],[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[9,6],[10,6],[11,6],[12,6],[13,6],[14,6],[14,7],[14,8],[13,8],[12,8],[11,8],[10,8],[9,8],[8,9],[8,10],[8,11],[8,12],[8,13],[8,14],[7,14],[6,14],[6,13],[6,12],[6,11],[6,10],[6,9],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8],[0,7],[0,6]];
+const SAFE=[0,8,13,21,26,34,39,47],OFF=[0,26],COL=['#e5484d','#3b82f6'];
+const HOME=[[[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],[[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]];
+const BASE=[[[1.5,1.5],[3.5,1.5],[1.5,3.5],[3.5,3.5]],[[10.5,10.5],[12.5,10.5],[10.5,12.5],[12.5,12.5]]];
+let L,lround=0;
+const abs=(who,p)=>(p+OFF[who])%52;
+const canMove=(p,d)=>p<0?d===6:p+d<=56;
+const options=who=>L.t[who].map((p,i)=>canMove(p,L.die)?i:-1).filter(i=>i>=0);
+function move(who,i){
+  const t=L.t[who];t[i]=t[i]<0?0:t[i]+L.die;let ate=false;
+  if(t[i]<=50){const sq=abs(who,t[i]),other=1-who;if(!SAFE.includes(sq))L.t[other].forEach((p,j)=>{if(p>=0&&p<=50&&abs(other,p)===sq){L.t[other][j]=-1;ate=true}})}
+  return ate}
+function choose(){let best,top=-1e9;for(const i of options(1)){const p=L.t[1][i],n=p<0?0:p+L.die;let v=n;
+  if(p<0)v+=60;if(n===56)v+=200;if(n>50)v+=40;
+  if(n<=50){const sq=abs(1,n);if(!SAFE.includes(sq)){if(L.t[0].some(q=>q>=0&&q<=50&&abs(0,q)===sq))v+=150;else if(L.t[0].some(q=>q>=0&&q<=50&&((sq-abs(0,q)+52)%52)>0&&((sq-abs(0,q)+52)%52)<=6))v-=35}else v+=20}
+  if(v>top){top=v;best=i}}return best}
+function draw2(){
+  const cell=(x,y,f)=>`<rect x="${x}" y="${y}" width="1" height="1" fill="${f}" stroke="#334" stroke-width=".04"/>`;
+  let h=`<rect width="15" height="15" fill="#e9eefb"/><rect width="6" height="6" fill="${COL[0]}"/><rect x="9" y="9" width="6" height="6" fill="${COL[1]}"/><rect x="9" width="6" height="6" fill="#9aa"/><rect y="9" width="6" height="6" fill="#9aa"/>`;
+  RING.forEach(([x,y],i)=>h+=cell(x,y,i===0?COL[0]:i===26?COL[1]:SAFE.includes(i)?'#c9d3ea':'#fff'));
+  HOME.forEach((r,w)=>r.forEach(([x,y])=>h+=cell(x,y,COL[w])));
+  const seen={};
+  L.t.forEach((t,w)=>t.forEach((p,i)=>{let [x,y]=p<0?BASE[w][i]:p<=50?RING[abs(w,p)]:HOME[w][p-51];const k=x+','+y,n=seen[k]=(seen[k]||0)+1;x+=.5+(n-1)*.14;y+=.5-(n-1)*.14;
+    const hot=w===0&&L.turn===0&&L.die&&canMove(p,L.die);
+    h+=`<g data-i="${w===0?i:''}"><circle cx="${x}" cy="${y}" r=".62" fill="transparent"/><circle cx="${x}" cy="${y}" r=".38" fill="${COL[w]}" stroke="${hot?'#ffd400':'#fff'}" stroke-width="${hot?.18:.08}"/></g>`}));
+  $('lboard').innerHTML=h;
+  $('roll').disabled=L.turn!==0||!!L.die||L.done}
+function info(t){$('linfo').textContent=t}
+function react(t,m){setMood(m);$('status').textContent=t;if(!muted){hush();$('status').textContent=t;deviceSpeak(t)}}
+function won(who){if(!L.t[who].every(p=>p===56))return false;L.done=true;draw2();
+  if(who===0){earn(15);react('فزت علي في الليدو! محظوظ 😤','sulk');info('🏆 إنت الفائز')}else{react('ههههه فزت! النرد بيحبني','laugh');info('Agaa فاز')}return true}
+function after(who,ate){
+  if(ate)react(who===1?pick(['هههه رجّعتك البيت!','امشي ابدأ من الأول يا بطل']):pick(['أوووه قطعتي!','دي ما بنساها ليك']),who===1?'silly':'wow');
+  if(won(who))return;
+  const again=L.die===6;L.die=0;L.turn=again?who:1-who;draw2();
+  if(L.turn===1)botTurn();else info(again?'6! ارمي تاني':'دورك، ارمي النرد')}
+function botTurn(){const r=lround;info('دور Agaa...');setTimeout(()=>{if(r!==lround)return;L.die=1+rnd(6);draw2();info('Agaa رمى '+L.die);
+  setTimeout(()=>{if(r!==lround)return;if(!options(1).length){L.die=0;L.turn=0;draw2();info('Agaa رمى وما عنده حركة. دورك');return}after(1,move(1,choose()))},800)},800)}
+$('roll').onclick=()=>{if(L.turn!==0||L.die||L.done)return;L.die=1+rnd(6);draw2();info('رميت '+L.die+' — اختار قطعتك');
+  if(!options(0).length){const r=lround;info('رميت '+L.die+' وما في حركة');setTimeout(()=>{if(r!==lround)return;L.die=0;L.turn=1;draw2();botTurn()},900)}};
+$('lboard').onclick=e=>{const i=e.target.closest('g')?.dataset.i;if(!i||L.turn!==0||!L.die||!canMove(L.t[0][+i],L.die))return;after(0,move(0,+i))};
+function newLudo(){lround++;L={t:[[-1,-1,-1,-1],[-1,-1,-1,-1]],turn:0,die:0,done:false};draw2();info('إنت الأحمر. تحتاج 6 عشان تطلع');react('يلا ليدو! النرد عادل، لكن أنا أشطر','silly')}
+function openLudo(){if(calling)endCall();hush();document.body.classList.add('playing','ludo');if(!L||L.done)newLudo();else{draw2();if(L.turn===1){lround++;L.die=0;botTurn()}}}
+$('lnew').onclick=newLudo;
+$('lquit').onclick=()=>{lround++;document.body.classList.remove('playing','ludo');hush();setMood('happy')};
+
+$('memclr').onclick=()=>{mem=[];store.set('agaaMem','[]');showMem()};
+let theme=store.get('agaaTheme')||'holo';
+function applyTheme(){document.body.classList.remove('holo','neon');if(theme!=='classic')document.body.classList.add(theme);const pn=$('pname');if(pn)pn.textContent='المظهر: '+{holo:'هولوغرام',neon:'نيون',classic:'كلاسيك'}[theme]}
+applyTheme();
+// القائمة
+$('more').onclick=()=>{dress();showPersona();$('menu').showModal()};
+$('menu').onclick=e=>{const d=e.target.dataset.do;if(!d){if(e.target===$('menu'))$('menu').close();return}
+  if(d==='mis'){$('menu').close();showMis();$('misd').showModal();return}
+  if(d==='mem'){$('menu').close();showMem();$('memd').showModal();return}
+  if(d==='theme'){const T=['holo','neon','classic'];theme=T[(T.indexOf(theme)+1)%3];store.set('agaaTheme',theme);applyTheme();return}
+  if(d==='persona'){persona=(persona+1)%PERSONAS.length;store.set('agaaPersona',String(persona));showPersona();return}
+  $('menu').close();
+  if(d==='cam')$('cam').click();
+  if(d==='ludo')openLudo();
+  if(d==='term')openTerm(false);
+  if(d==='city')openTerm(true);
+  if(d==='debate')send('تحدي مناظرة: اختر موضوعا في إدارة الأعمال، خذ موقفا، وانتظر ردي، ثم قيّم حجتي من 10 مع نصيحة')};
+
+// ===== محرك حركة الروبوت الحي =====
+(function(){
+const F=$('face'),H=F.querySelector('.pk-head'),Bd=F.querySelector('.pk-body'),lids=[...F.querySelectorAll('.pk-lid')],mp=F.querySelector('.pk-mouth path'),lamps=[...F.querySelectorAll('.pk-lamp')];
+const imgs=[...F.querySelectorAll('img')];let bad=0;const fail=()=>{if(++bad>=1)document.body.classList.add('pk-fail')};
+imgs.forEach(i=>{i.addEventListener('error',fail);if(i.complete&&i.naturalWidth===0&&i.src)fail()});
+let lite=store.get('agaaLite')==='1';window.__pkLite=v=>{lite=v};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// مزاجات: lid top/bottom، شكل الفم (w عرض، c ابتسامة، o فتحة)، اتجاه النظر، ميلان، لون المصباح
+const M={happy:{t:0,b:0,w:30,c:7,o:0,lamp:'#4fd8ff'},care:{t:.18,b:0,w:14,c:0,o:0,tilt:-3,lamp:'#ffb347'},think:{t:.22,b:0,w:15,c:-1,o:0,x:-.6,y:-.6,tilt:-5,lamp:'#c59bff'},joke:{t:0,b:.1,w:32,c:8,o:5,lamp:'#7dff9b'},
+ listen:{t:0,b:0,w:26,c:5,o:2,y:-.15,lamp:'#ff5c75'},laugh:{t:.35,b:.45,w:36,c:9,o:15,lamp:'#ffe066'},wow:{t:0,b:0,w:11,c:0,o:19,y:-.2,lamp:'#ffffff'},silly:{t:.1,b:0,w:28,c:6,o:7,tilt:7,lamp:'#ff4fd8'},
+ shy:{t:.3,b:.1,w:12,c:2,o:0,x:.7,y:.5,tilt:5,lamp:'#ff9ec7'},sulk:{t:.5,b:0,w:22,c:-8,o:0,y:.7,tilt:3,lamp:'#ff6b6b'},yawn:{t:1,b:0,w:10,c:0,o:22,y:-.5,lamp:'#8aa'},dizzy:{t:.3,b:0,w:24,c:0,o:4,lamp:'#9fb0d8'}};
+let tx=0,ty=0,lx=0,ly=0,lastLook=0,sp=0,mh=0;
+window.__pkLook=(x,y)=>{tx=x;ty=y;lastLook=performance.now()};
+const _mouth=mouth;mouth=function(h){_mouth(h);mh=h||0};
+const P={w:30,c:7,o:0,t:0,b:0,tilt:0};let nextBlink=2500,bStart=-1,dbl=false,last=0,lastD='';let lampCol='';
+const lerp=(a,b,k)=>a+(b-a)*k;
+function frame(t){requestAnimationFrame(frame);
+  if(document.hidden)return;const step=lite?66:0;if(step&&t-last<step)return;const dt=Math.min(.05,(t-last)/1000||.016);last=t;
+  const m=M[mood]||M.happy,k=1-Math.exp(-dt*9),k2=1-Math.exp(-dt*14);
+  // هدف النظر: مؤشر المستخدم، وإلا تجول هادئ، والمزاج يفرض اتجاهاً أحياناً
+  let gx=tx,gy=ty;if(t-lastLook>3500){gx=Math.sin(t/2300)*.4+Math.sin(t/900)*.08;gy=Math.sin(t/3100+1)*.18}
+  if(m.x!==undefined){gx=m.x;gy=m.y}else if(m.y!==undefined)gy=m.y;
+  lx=lerp(lx,gx,k*.7);ly=lerp(ly,gy,k*.7);
+  // كلام: الراس يومئ مع الفم
+  sp=lerp(sp,mh,k2);
+  const br=Math.sin(t/1250),sw=Math.sin(t/3300);
+  let hz=lx*3+(m.tilt||0)*1+sw*.8,hy=ly*3.2+br*1.2+sp*.09,hx=lx*5,ry=lx*13,rx=-ly*9+sp*.12;
+  if(mood==='laugh'){hy+=Math.sin(t/55)*2.2;hz+=Math.sin(t/95)*2}
+  if(mood==='dizzy'){hz+=Math.sin(t/110)*7;hx+=Math.sin(t/140)*4}
+  if(mood==='silly'){hz+=Math.sin(t/300)*3}
+  if(mood==='listen'){rx+=3;hy+=1.5}
+  H.style.transform=`translate3d(${hx.toFixed(2)}px,${hy.toFixed(2)}px,0) rotateZ(${hz.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg)`;
+  // جسم: تنفّس + حركة عكسية خفيفة للعمق
+  Bd.style.transform=`translate3d(${(-lx*2.5+sw*1.2).toFixed(2)}px,${(br*1.1-sp*.03).toFixed(2)}px,0) rotateZ(${(-lx*.7+sw*.35).toFixed(2)}deg) scale(${(1+br*.004).toFixed(4)},${(1+br*.011).toFixed(4)})`;
+  // رمش
+  if(bStart<0&&t>nextBlink){bStart=t;dbl=Math.random()<.2}
+  let bl=0;if(bStart>=0){const e=(t-bStart)/150;if(e>=1){bStart=-1;nextBlink=t+(dbl?180:2200+Math.random()*3200);if(dbl)dbl=false}else bl=Math.sin(e*Math.PI)}
+  P.t=lerp(P.t,m.t||0,k);P.b=lerp(P.b,m.b||0,k);
+  const top=Math.max(bl,P.t),bot=P.b;
+  for(const l of lids){const v=l.classList.contains('t')?top:bot;const s=v<.01?0:v;if(l._v!==s){l._v=s;l.style.transform=s?`scaleY(${s.toFixed(3)})`:''}}
+  // فم
+  let tw=m.w,tc=m.c,to=m.o;if(mh>0){to=Math.max(to,mh*.62);tw=m.w*(1-Math.min(.4,mh/70));tc=Math.max(tc*.6,2)}
+  P.w=lerp(P.w,tw,k2);P.c=lerp(P.c,tc,k2);P.o=lerp(P.o,to,k2);
+  const y0=16,w=P.w,c=P.c,o=P.o,cy=y0-c,my=y0+c*1.6;
+  const d=`M${(50-w).toFixed(1)} ${cy.toFixed(1)}Q50 ${my.toFixed(1)} ${(50+w).toFixed(1)} ${cy.toFixed(1)}Q50 ${(my+o).toFixed(1)} ${(50-w).toFixed(1)} ${cy.toFixed(1)}Z`;
+  if(d!==lastD){lastD=d;mp.setAttribute('d',d)}
+  const lc=m.lamp;if(lc!==lampCol){lampCol=lc;F.style.setProperty('--lamp',lc)}
+}
+if(!reduce)requestAnimationFrame(frame);
+else{/* حركة أقل: نترك الصورة ثابتة مع فم يتبع الكلام */setInterval(()=>{mp.setAttribute('d',`M20 12Q50 ${28+mh*.3} 80 12Q50 ${28+mh*.9+4} 20 12Z`)},120)}
+})();
+
+dress();timeHello();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
