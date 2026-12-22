@@ -1,0 +1,40 @@
+// أضف هذه الكتل "داخل" القواعد الحالية، بين  match /databases/{database}/documents { ... }
+// لا تمسح القواعد القديمة (الخاصة بالمصنع والملاحظات)!
+
+    // ترتيب لعبة متاهة العرش: أعلى مرحلة
+    match /tleader/{uid} {
+      allow read: if true;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['n','lv'])
+        && request.resource.data.n is string && request.resource.data.n.size() <= 16
+        && request.resource.data.lv is int && request.resource.data.lv >= 0 && request.resource.data.lv <= 500;
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['n','lv'])
+        && request.resource.data.n is string && request.resource.data.n.size() <= 16
+        && request.resource.data.lv is int && request.resource.data.lv <= 500
+        && request.resource.data.lv >= resource.data.lv;
+    }
+
+    // ترتيب تحدي اليوم (أقل وقت)
+    match /tdaily/{day}/p/{uid} {
+      allow read: if true;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['n','t'])
+        && request.resource.data.n is string && request.resource.data.n.size() <= 16
+        && request.resource.data.t is int && request.resource.data.t >= 10 && request.resource.data.t <= 36000;
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['n','t'])
+        && request.resource.data.n is string && request.resource.data.n.size() <= 16
+        && request.resource.data.t is int && request.resource.data.t >= 10
+        && request.resource.data.t < resource.data.t;
+    }
+
+    // تقييمات المتجر (نجمة من 1 إلى 5 لكل مستخدم لكل تطبيق)
+    match /ratings/{id} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && id == request.auth.uid + '_' + request.resource.data.app
+        && request.resource.data.keys().hasOnly(['app','s'])
+        && request.resource.data.app is string
+        && request.resource.data.s is int && request.resource.data.s >= 1 && request.resource.data.s <= 5;
+    }
