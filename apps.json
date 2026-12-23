@@ -83,6 +83,28 @@
     "أكشن"
    ],
    "added": "2026-12-22"
+  },
+  {
+   "id": "zakherzip",
+   "name": "ذاكر صح",
+   "emoji": "❤️",
+   "tagline": "تعلم",
+   "cat": "تعليم",
+   "status": "متاح",
+   "desc": "تعلم البرمجة الرقمية",
+   "features": [
+    "كل سؤال ومعرفة",
+    "تعلم البرمجة بسهولة"
+   ],
+   "tags": [],
+   "url": "zakherzip.html",
+   "icon": "shot-zakherzip-icon.jpg",
+   "shots": [
+    "shot-zakherzip-1.jpg",
+    "shot-zakherzip-2.jpg",
+    "shot-zakherzip-3.jpg",
+    "shot-zakherzip-4.jpg"
+   ]
   }
  ]
 }
