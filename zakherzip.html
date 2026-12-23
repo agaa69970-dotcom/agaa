@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><script>window.Agaa=(function makeFB(cfg,appId,st){
+ const IT='https://identitytoolkit.googleapis.com/v1/accounts:',K='?key='+encodeURIComponent(cfg.apiKey);
+ const FS='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(cfg.projectId)+'/databases/(default)/documents/';
+ const MSG={EMAIL_EXISTS:'الإيميل مسجّل من قبل',INVALID_LOGIN_CREDENTIALS:'الإيميل أو كلمة السر غلط',INVALID_PASSWORD:'كلمة السر غلط',EMAIL_NOT_FOUND:'ما في حساب بهذا الإيميل',INVALID_EMAIL:'الإيميل غير صالح',MISSING_EMAIL:'اكتب الإيميل',MISSING_PASSWORD:'اكتب كلمة السر',WEAK_PASSWORD:'كلمة السر ضعيفة (6 أحرف على الأقل)',TOO_MANY_ATTEMPTS_TRY_LATER:'محاولات كثيرة. انتظر شوية',USER_DISABLED:'الحساب معطّل',OPERATION_NOT_ALLOWED:'تسجيل الدخول بالإيميل غير مفعّل'};
+ let S=null;try{S=JSON.parse(st.get()||'null')}catch(e){}
+ const ls=[];
+ const pub=()=>S?{uid:S.uid,email:S.email}:null;
+ const save=()=>{try{st.set(S?JSON.stringify(S):'')}catch(e){}const u=pub();ls.forEach(f=>{try{f(u)}catch(e){}})};
+ const err=async r=>{let m='';try{const j=await r.json();m=(j.error&&j.error.message)||''}catch(e){}const code=m.split(' ')[0].split(':')[0];throw new Error(MSG[code]||('خطأ '+r.status+(m?': '+m:'')))};
+ const sess=j=>{S={uid:j.localId,email:j.email,idToken:j.idToken,refresh:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000};save();return pub()};
+ const auth=async(ep,email,pw)=>{const r=await fetch(IT+ep+K,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:String(email||'').replace(/[\s\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').toLowerCase(),password:String(pw||''),returnSecureToken:true})});if(!r.ok)await err(r);return sess(await r.json())};
+ const token=async()=>{if(!S)throw new Error('سجّل الدخول أول');
+  if(S.exp-Date.now()<60000){const r=await fetch('https://securetoken.googleapis.com/v1/token'+K,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(S.refresh)});
+   if(!r.ok){S=null;save();throw new Error('انتهت الجلسة. سجّل الدخول من جديد')}const j=await r.json();S.idToken=j.id_token;S.refresh=j.refresh_token;S.exp=Date.now()+(+j.expires_in||3600)*1000;save()}
+  return S.idToken};
+ const toFS=v=>{if(v===null||v===undefined)return{nullValue:null};if(typeof v==='boolean')return{booleanValue:v};if(typeof v==='number')return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};if(typeof v==='string')return{stringValue:v};
+  if(Array.isArray(v))return{arrayValue:{values:v.map(toFS)}};if(typeof v==='object'){const f={};for(const k in v)if(v[k]!==undefined)f[k]=toFS(v[k]);return{mapValue:{fields:f}}}return{stringValue:String(v)}};
+ const fromFS=v=>{if('nullValue' in v)return null;if('booleanValue' in v)return v.booleanValue;if('integerValue' in v)return Number(v.integerValue);if('doubleValue' in v)return v.doubleValue;if('stringValue' in v)return v.stringValue;if('timestampValue' in v)return v.timestampValue;
+  if('arrayValue' in v)return(v.arrayValue.values||[]).map(fromFS);if('mapValue' in v){const o={},f=v.mapValue.fields||{};for(const k in f)o[k]=fromFS(f[k]);return o}return null};
+ const unwrap=d=>{const o=fromFS({mapValue:{fields:d.fields||{}}});o.id=d.name.split('/').pop();return o};
+ const okName=n=>{if(!/^[\w-]{1,100}$/.test(String(n)))throw new Error('اسم غير صالح (حروف وأرقام و - و _ فقط): '+n);return String(n)};
+ const fr=async(method,path,body,q)=>{const t=await token();const r=await fetch(FS+path+(q||''),{method,headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  if(r.status===404&&method==='GET')return null;if(r.status===403)throw new Error('ممنوع: ما عندك صلاحية');if(!r.ok)await err(r);return method==='DELETE'?{}:r.json()};
+ const ns=kind=>{const colPath=c=>{okName(c);if(!S)throw new Error('سجّل الدخول أول');return kind==='shared'?'apps/'+appId+'/shared/'+c+'/items':'apps/'+appId+'/users/'+S.uid+'/'+c};
+  const set=async(c,id,data)=>{const p=colPath(c)+'/'+okName(id);const o={...(data||{})};delete o.id;if(kind==='shared')o.uid=S.uid;await fr('PATCH',p,{fields:toFS(o).mapValue.fields});o.id=String(id);return o};
+  return{set,
+   get:async(c,id)=>{const d=await fr('GET',colPath(c)+'/'+okName(id));return d?unwrap(d):null},
+   list:async(c,limit)=>{const d=await fr('GET',colPath(c),null,'?pageSize='+Math.min(300,Math.max(1,+limit||100)));return(d&&d.documents||[]).map(unwrap)},
+   add:(c,data)=>set(c,Date.now().toString(36)+Math.random().toString(36).slice(2,7),data),
+   remove:async(c,id)=>{await fr('DELETE',colPath(c)+'/'+okName(id));return true}}};
+ return{auth:{signUp:(e,p)=>auth('signUp',e,p),signIn:(e,p)=>auth('signInWithPassword',e,p),signOut:async()=>{S=null;save();return true},resetPassword:async e=>{const r=await fetch(IT+'sendOobCode'+K,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requestType:'PASSWORD_RESET',email:String(e||'').replace(/[\s\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').toLowerCase()})});if(!r.ok)await err(r);return true},user:pub,onChange:f=>{ls.push(f);try{f(pub())}catch(e){}}},db:ns('db'),shared:ns('shared')}})({"apiKey":"AIzaSyC6AhPtWD7auwIS9UGqeiOBl_1VBu2nUBw","projectId":"agaa-factory"},"jxmtgzx",{get:function(){try{return localStorage.getItem("agaaFB")}catch(e){return null}},set:function(v){try{localStorage.setItem("agaaFB",v)}catch(e){}}});</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>منصة المذاكرة الذكية | Flashcards & Quizzes</title>
+  
+  <!-- ==== SECTION: CSS Styles ==== -->
+  <style>
+    :root {
+      --bg-main: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-hover: #334155;
+      --primary: #8b5cf6;
+      --primary-hover: #7c3aed;
+      --secondary: #06b6d4;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --radius: 16px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* App Header & Navbar */
+    .header {
+      background: rgba(30, 41, 59, 0.8);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1.25rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #c084fc, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-icon {
+      font-size: 1.6rem;
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+
+    /* Navigation Bar */
+    .nav-tabs {
+      display: flex;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: #1e293b80;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.6rem 1.2rem;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+    }
+
+    /* Main Container */
+    .main-content {
+      flex: 1;
+      padding: 1.5rem;
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .view-panel {
+      display: none;
+      animation: fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Utility UI Components */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.4rem;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: rgba(255, 255, 255, 0.08); color: var(--text-main); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.15); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-accent { background: var(--accent); color: #000; font-weight: 700; }
+    .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.85rem; border-radius: 8px; }
+
+    .input-field, .select-field, .textarea-field {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-field:focus, .select-field:focus, .textarea-field:focus {
+      border-color: var(--primary);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    /* Deck Card Item */
+    .deck-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.25s ease;
+    }
+
+    .deck-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary);
+    }
+
+    .deck-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .deck-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.3rem;
+    }
+
+    .deck-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .deck-badge {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.15);
+      color: #c084fc;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .deck-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    /* 3D Flashcard Study View */
+    .flashcard-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    .flip-card {
+      width: 100%;
+      max-width: 550px;
+      height: 320px;
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: var(--radius);
+      border: 2px solid var(--border);
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+      user-select: none;
+    }
+
+    .flip-card-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(145deg, #2e1065, #1e293b);
+      border-color: var(--primary);
+    }
+
+    .card-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      position: absolute;
+      top: 1rem;
+      right: 1.25rem;
+    }
+
+    .card-text {
+      font-size: 1.4rem;
+      font-weight: 700;
+      line-height: 1.5;
+      color: var(--text-main);
+    }
+
+    .card-hint {
+      font-size: 0.85rem;
+      color: var(--accent);
+      margin-top: 1rem;
+    }
+
+    .study-controls {
+      display: flex;
+      gap: 0.75rem;
+      width: 100%;
+      max-width: 550px;
+      justify-content: center;
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      max-width: 550px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Quiz Mode UI */
+    .quiz-container {
+      max-width: 650px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: var(--shadow);
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    .quiz-opt-btn {
+      padding: 1rem 1.25rem;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text-main);
+      font-size: 1rem;
+      font-weight: 600;
+      text-align: right;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .quiz-opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: rgba(139, 92, 246, 0.1);
+    }
+
+    .quiz-opt-btn.correct {
+      background: rgba(16, 185, 129, 0.2) !important;
+      border-color: var(--success) !important;
+      color: var(--success);
+    }
+
+    .quiz-opt-btn.wrong {
+      background: rgba(239, 68, 68, 0.2) !important;
+      border-color: var(--danger) !important;
+      color: var(--danger);
+    }
+
+    /* Matching Game Grid */
+    .match-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 1rem;
+      max-width: 800px;
+      margin: 1.5rem auto 0 auto;
+    }
+
+    .match-tile {
+      height: 110px;
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+
+    .match-tile:hover { border-color: var(--secondary); transform: scale(1.02); }
+    .match-tile.selected { border-color: var(--accent); background: rgba(245, 158, 11, 0.15); }
+    .match-tile.matched { opacity: 0.2; pointer-events: none; border-color: var(--success); }
+
+    /* Stats Dashboard */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 0.3rem 0;
+    }
+
+    .stat-lbl {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      padding: 1rem;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 500px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      transform: translateY(20px);
+      transition: transform 0.25s ease;
+    }
+
+    .modal-overlay.active .modal-box {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .modal-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    /* Auth Banner / Box */
+    .auth-banner {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(6, 182, 212, 0.15));
+      border: 1px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #334155;
+      color: #fff;
+      padding: 0.75rem 1.5rem;
+      border-radius: 999px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+      font-weight: 600;
+      z-index: 300;
+      transition: transform 0.3s ease;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-muted);
+    }
+    .empty-icon { font-size: 3.5rem; margin-bottom: 1rem; opacity: 0.7; }
+  </style>
+</head>
+<body>
+
+  <!-- ==== SECTION: HTML Header & Nav ==== -->
+  <header class="header">
+    <div class="brand">
+      <span class="brand-icon">⚡</span>
+      <span>ذاكِر صح | FlashQuiz</span>
+    </div>
+    <div id="authPill" class="user-pill">
+      <span id="userStatus">زائر (مخزن محلي)</span>
+      <button id="authActionBtn" class="btn btn-sm btn-primary">تسجيل الدخول</button>
+    </div>
+  </header>
+
+  <nav class="nav-tabs">
+    <button class="tab-btn active" data-tab="tabDecks">📚 مجموعاتي</button>
+    <button class="tab-btn" data-tab="tabStudy">🎴 بطاقات الذاكرة</button>
+    <button class="tab-btn" data-tab="tabQuiz">📝 اختبار خيارات</button>
+    <button class="tab-btn" data-tab="tabMatch">🧩 لعبة التوصيل</button>
+    <button class="tab-btn" data-tab="tabCommunity">🌐 مجموعات المشاركة</button>
+    <button class="tab-btn" data-tab="tabStats">📊 إحصائياتي</button>
+  </nav>
+
+  <!-- ==== SECTION: HTML Main Views ==== -->
+  <main class="main-content">
+
+    <!-- Auth Cloud Status Banner -->
+    <div id="authBanner" class="auth-banner" style="display:none;">
+      <div>
+        <strong>سجّل دخولك الآن ☁️</strong>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">لحفظ مجموعاتك سحابياً ومشاركتها مع أصدقائك والوصول لها من أي جهاز.</p>
+      </div>
+      <button onclick="openAuthModal()" class="btn btn-primary btn-sm">إنشاء حساب / دخول</button>
+    </div>
+
+    <!-- VIEW 1: Decks List & Management -->
+    <section id="tabDecks" class="view-panel active">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <div>
+          <h2>مجموعات البطاقات</h2>
+          <p style="color: var(--text-muted); font-size:0.9rem;">اختر مجموعة للدراسة أو أنشئ مجموعة جديدة</p>
+        </div>
+        <button class="btn btn-primary" onclick="openDeckModal()">
+          <span>+ مجموعة جديدة</span>
+        </button>
+      </div>
+
+      <div id="deckGrid" class="card-grid">
+        <!-- Decks rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- VIEW 2: Flashcard Study Mode -->
+    <section id="tabStudy" class="view-panel">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <button class="btn btn-secondary btn-sm" onclick="switchTab('tabDecks')">⬅ العودة للمجموعات</button>
+        <span id="studyDeckTitle" style="font-weight: 700; color: var(--accent);">اختر مجموعة</span>
+      </div>
+
+      <div class="flashcard-stage">
+        <div class="progress-bar-container">
+          <div id="studyProgressBar" class="progress-bar-fill"></div>
+        </div>
+        
+        <div style="font-size: 0.85rem; color: var(--text-muted);">
+          بطاقة <span id="currentCardIdx">0</span> من <span id="totalCardsIdx">0</span>
+        </div>
+
+        <div id="flipCard" class="flip-card">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <span class="card-label">السؤال (اضغط للقلب)</span>
+              <div id="cardFrontText" class="card-text">يرجى اختيار مجموعة أولاً</div>
+              <span id="cardHintText" class="card-hint"></span>
+            </div>
+            <div class="flip-card-back">
+              <span class="card-label">الجواب</span>
+              <div id="cardBackText" class="card-text">الإجابة تظهر هنا</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="study-controls">
+          <button class="btn btn-secondary" onclick="prevCard()">السابق</button>
+          <button class="btn btn-accent" onclick="toggleCardFlip()">🔄 قلب البطاقة</button>
+          <button class="btn btn-primary" onclick="nextCard()">التالي</button>
+        </div>
+
+        <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+          <button class="btn btn-sm btn-danger" onclick="markCardMastery(false)">❌ احتاج مراجعة</button>
+          <button class="btn btn-sm btn-success" onclick="markCardMastery(true)">✅ أتقنتها</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: Multiple Choice Quiz -->
+    <section id="tabQuiz" class="view-panel">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <button class="btn btn-secondary btn-sm" onclick="switchTab('tabDecks')">⬅ المجموعات</button>
+        <span id="quizDeckTitle" style="font-weight: 700; color: var(--secondary);">اختبار خاطف</span>
+      </div>
+
+      <div id="quizContent" class="quiz-container">
+        <!-- Quiz active dynamic state -->
+      </div>
+    </section>
+
+    <!-- VIEW 4: Match Game -->
+    <section id="tabMatch" class="view-panel">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <button class="btn btn-secondary btn-sm" onclick="switchTab('tabDecks')">⬅ المجموعات</button>
+        <div style="display:flex; gap:1rem; align-items:center;">
+          <span style="color:var(--accent); font-weight:700;">⏱️ <span id="matchTimer">00:00</span></span>
+          <button class="btn btn-primary btn-sm" onclick="startMatchGame()">إعادة البداية</button>
+        </div>
+      </div>
+
+      <p style="text-align: center; color: var(--text-muted); margin-bottom: 0.5rem;">
+        طابق كل مصطلح (السؤال) بالتعريف الصحيح (الجواب)!
+      </p>
+
+      <div id="matchGrid" class="match-grid">
+        <!-- Match tiles dynamically -->
+      </div>
+    </section>
+
+    <!-- VIEW 5: Community & Shared Decks -->
+    <section id="tabCommunity" class="view-panel">
+      <div style="margin-bottom: 1rem;">
+        <h2>🌐 مكتبة المجتمع العامة</h2>
+        <p style="color: var(--text-muted); font-size:0.9rem;">استكشف وحمّل مجموعات البطاقات المبنية بواسطة مستخدمين آخرين عبر منصة Agaa</p>
+      </div>
+
+      <div id="communityGrid" class="card-grid">
+        <!-- Shared decks -->
+      </div>
+    </section>
+
+    <!-- VIEW 6: Stats & Progress -->
+    <section id="tabStats" class="view-panel">
+      <h2>📊 إحصائيات الأداء والمذاكرة</h2>
+      <p style="color: var(--text-muted); font-size:0.9rem;">تابع تقدمك وحفظك للبطاقات أولاً بأول</p>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-lbl">إجمالي المجموعات</div>
+          <div id="statTotalDecks" class="stat-val">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-lbl">إجمالي البطاقات</div>
+          <div id="statTotalCards" class="stat-val">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-lbl">البطاقات المتقنة</div>
+          <div id="statMasteredCards" class="stat-val" style="color: var(--success);">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-lbl">دقة الاختبارات</div>
+          <div id="statQuizAccuracy" class="stat-val" style="color: var(--secondary);">0%</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==== SECTION: Modals ==== -->
+
+  <!-- Deck Creation / Edit Modal -->
+  <div id="deckModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="deckModalTitle" class="modal-title">مجموعة جديدة</h3>
+        <button class="close-btn" onclick="closeModal('deckModal')">&times;</button>
+      </div>
+      <form id="deckForm" onsubmit="saveDeck(event)">
+        <input type="hidden" id="deckEditId" value="">
+        <div style="margin-bottom: 1rem;">
+          <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:0.4rem;">اسم المجموعة</label>
+          <input type="text" id="deckTitleInput" class="input-field" required placeholder="مثال: مصطلحات البرمجة، لغات العالم...">
+        </div>
+        <div style="margin-bottom: 1rem;">
+          <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:0.4rem;">الوصف (اختياري)</label>
+          <input type="text" id="deckDescInput" class="input-field" placeholder="نبذة مختصرة عن محتوى البطاقات">
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:1.5rem;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('deckModal')">إلغاء</button>
+          <button type="submit" class="btn btn-primary">حفظ المجموعة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Cards List & Creation Modal -->
+  <div id="cardsManageModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 650px; max-height: 85vh; display: flex; flex-direction: column;">
+      <div class="modal-header">
+        <h3 id="cardsManageTitle" class="modal-title">إدارة البطاقات</h3>
+        <button class="close-btn" onclick="closeModal('cardsManageModal')">&times;</button>
+      </div>
+      
+      <!-- New card form -->
+      <form id="cardAddForm" onsubmit="saveCard(event)" style="background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 12px; margin-bottom: 1rem;">
+        <input type="hidden" id="cardEditIdx" value="-1">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+          <div>
+            <label style="font-size:0.8rem; color:var(--text-muted);">الوجه الأول (السؤال/المصطلح)</label>
+            <input type="text" id="cardFrontInput" class="input-field" required placeholder="مثال: HTML">
+          </div>
+          <div>
+            <label style="font-size:0.8rem; color:var(--text-muted);">الوجه الثاني (الجواب/التعريف)</label>
+            <input type="text" id="cardBackInput" class="input-field" required placeholder="مثال: لغة ترميز النص الفائق">
+          </div>
+        </div>
+        <div style="margin-bottom: 0.75rem;">
+          <input type="text" id="cardHintInput" class="input-field" placeholder="تلميح إضافي (اختياري)">
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+          <button type="button" id="cardCancelEditBtn" class="btn btn-secondary btn-sm" style="display:none;" onclick="resetCardForm()">إلغاء التعديل</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="cardSubmitBtn">+ إضافة بطاقة</button>
+        </div>
+      </form>
+
+      <!-- Existing cards list -->
+      <div id="modalCardsList" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 0.6rem;">
+        <!-- Card items -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal (Login / Sign Up) -->
+  <div id="authModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="authModalTitle" class="modal-title">تسجيل الدخول / حساب جديد</h3>
+        <button class="close-btn" onclick="closeModal('authModal')">&times;</button>
+      </div>
+      <form id="authForm" onsubmit="handleAuth(event)">
+        <div style="margin-bottom: 1rem;">
+          <label style="font-size:0.85rem; color:var(--text-muted);">البريد الإلكتروني</label>
+          <input type="email" id="authEmail" class="input-field" required placeholder="name@example.com">
+        </div>
+        <div style="margin-bottom: 1rem;">
+          <label style="font-size:0.85rem; color:var(--text-muted);">كلمة المرور</label>
+          <input type="password" id="authPassword" class="input-field" required placeholder="••••••••">
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; margin-bottom: 1.25rem;">
+          <a href="#" onclick="handlePasswordReset(event)" style="color: var(--secondary); text-decoration: none;">نسيت كلمة السر؟</a>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:0.5rem;">
+          <button type="submit" id="authLoginBtn" class="btn btn-primary">تسجيل الدخول</button>
+          <button type="button" onclick="handleSignUp()" class="btn btn-secondary">إنشاء حساب جديد</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">إشعار</div>
+
+  <!-- ==== SECTION: JavaScript App Engine ==== -->
+  <script>
+    // ==== SECTION: State & Variables ====
+    const STORAGE_KEY = 'flashcards_app_data_v1';
+    
+    let appState = {
+      decks: [],
+      stats: {
+        totalQuizzes: 0,
+        correctAnswers: 0,
+        totalAnswers: 0
+      },
+      currentDeckId: null,
+      currentCardIndex: 0,
+      masteredCardIds: new Set()
+    };
+
+    let activeMatchState = {
+      tiles: [],
+      selectedTileIdx: null,
+      matchedPairs: 0,
+      totalPairs: 0,
+      timerInterval: null,
+      seconds: 0
+    };
+
+    let activeQuizState = {
+      cards: [],
+      currentIndex: 0,
+      score: 0,
+      total: 0
+    };
+
+    // Default Sample Data for first-time usage
+    const DEFAULT_DECKS = [
+      {
+        id: 'deck_demo_1',
+        title: '💻 مصطلحات البرمجة والويب',
+        description: 'مفاهيم وتقنيات تطوير البرمجيات الأساسية',
+        cards: [
+          { id: 'c1', front: 'API', back: 'واجهة برمجة التطبيقات للتواصل بين الأنظمة', hint: 'Application Programming Interface' },
+          { id: 'c2', front: 'DOM', back: 'تمثيل برلمجي لشجرة مستند الـ HTML في المتصفح', hint: 'Document Object Model' },
+          { id: 'c3', front: 'CSS', back: 'لغة تنسيق وتصميم صفحات الويب', hint: 'Cascading Style Sheets' },
+          { id: 'c4', front: 'Async / Await', back: 'طريقة حديثة للتعامل مع العمليات غير المتزامنة في JavaScript', hint: 'Promise syntax' },
+          { id: 'c5', front: 'SQL', back: 'لغة الاستعلام عن قواعد البيانات العلاقاتية', hint: 'Structured Query Language' }
+        ]
+      },
+      {
+        id: 'deck_demo_2',
+        title: '🌍 دول وعواصم العالم',
+        description: 'اختبر معلوماتك الجغرافية حول عواصم العالم',
+        cards: [
+          { id: 'c10', front: 'اليابان', back: 'طوكيو', hint: 'أكبر مدينة في العالم من حيث السكان' },
+          { id: 'c11', front: 'أستراليا', back: 'كانبرا', hint: 'ليست سيدني أو ملبورن!' },
+          { id: 'c12', front: 'كندا', back: 'أوتاوا', hint: 'ليست تورونتو' },
+          { id: 'c13', front: 'مصر', back: 'القاهرة', hint: 'مدينة الألف مئذنة' },
+          { id: 'c14', front: 'البرازيل', back: 'برازيليا', hint: 'ليست ريو دي جانيرو' }
+        ]
+      }
+    ];
+
+    // ==== SECTION: Helpers & Safe DOM Utilities ====
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('active');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // ==== SECTION: Local Storage & Data Sync ====
+    function loadLocalData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState.decks = parsed.decks || [];
+          appState.stats = parsed.stats || appState.stats;
+          appState.masteredCardIds = new Set(parsed.masteredCardIds || []);
+        } else {
+          appState.decks = DEFAULT_DECKS;
+          saveLocalData();
+        }
+      } catch (e) {
+        console.error('Failed to load local storage:', e);
+        appState.decks = DEFAULT_DECKS;
+      }
+    }
+
+    function saveLocalData() {
+      try {
+        const toSave = {
+          decks: appState.decks,
+          stats: appState.stats,
+          masteredCardIds: Array.from(appState.masteredCardIds)
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      } catch (e) {
+        console.error('Failed to save to localStorage:', e);
+      }
+    }
+
+    // ==== SECTION: Agaa Auth & Cloud Integration ====
+    function initAuthListener() {
+      if (typeof Agaa !== 'undefined' && Agaa.auth) {
+        Agaa.auth.onChange(user => {
+          const statusEl = document.getElementById('userStatus');
+          const btnEl = document.getElementById('authActionBtn');
+          const bannerEl = document.getElementById('authBanner');
+
+          if (user) {
+            statusEl.textContent = `👤 ${user.email}`;
+            btnEl.textContent = 'خروج';
+            btnEl.onclick = handleSignOut;
+            bannerEl.style.display = 'none';
+            syncUserCloudData();
+          } else {
+            statusEl.textContent = 'زائر (مخزن محلي)';
+            btnEl.textContent = 'تسجيل الدخول';
+            btnEl.onclick = openAuthModal;
+            bannerEl.style.display = 'flex';
+          }
+        });
+      }
+    }
+
+    async function syncUserCloudData() {
+      if (typeof Agaa === 'undefined' || !Agaa.auth.user()) return;
+      try {
+        const cloudDecks = await Agaa.db.list('decks', 50);
+        if (cloudDecks && cloudDecks.length > 0) {
+          // Merge or replace
+          appState.decks = cloudDecks;
+          saveLocalData();
+          renderDecks();
+          showToast('تمت مزامنة مجموعاتك السحابية نجاحاً ☁️');
+        }
+      } catch (err) {
+        console.error('Cloud load error:', err);
+      }
+    }
+
+    function openAuthModal() {
+      openModal('authModal');
+    }
+
+    async function handleAuth(e) {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value;
+      const pass = document.getElementById('authPassword').value;
+
+      try {
+        await Agaa.auth.signIn(email, pass);
+        closeModal('authModal');
+        showToast('تم تسجيل الدخول بنجاح! 👋');
+      } catch (err) {
+        alert(err.message || 'خطأ في تسجيل الدخول');
+      }
+    }
+
+    async function handleSignUp() {
+      const email = document.getElementById('authEmail').value;
+      const pass = document.getElementById('authPassword').value;
+
+      if (!email || !pass) {
+        alert('يرجى ملء البريد وكلمة السر');
+        return;
+      }
+
+      try {
+        await Agaa.auth.signUp(email, pass);
+        closeModal('authModal');
+        showToast('تم إنشاء الحساب بنجاح! 🎉');
+      } catch (err) {
+        alert(err.message || 'خطأ في إنشاء الحساب');
+      }
+    }
+
+    async function handleSignOut() {
+      try {
+        await Agaa.auth.signOut();
+        showToast('تم تسجيل الخروج');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function handlePasswordReset(e) {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value;
+      if (!email) {
+        alert('أدخل بريدك الإلكتروني أولاً في الخانة بالاعلى');
+        return;
+      }
+      try {
+        await Agaa.auth.resetPassword(email);
+        alert('تم إرسال رابط إعادة تعيين كلمة السر إلى بريدك الإلكتروني.');
+      } catch (err) {
+        alert(err.message || 'تعذر إرسال الرابط');
+      }
+    }
+
+    // ==== SECTION: UI Navigation & Tabs ====
+    function setupTabNavigation() {
+      const tabs = document.querySelectorAll('.tab-btn');
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const target = tab.dataset.tab;
+          switchTab(target);
+        });
+      });
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(t => {
+        t.classList.toggle('active', t.dataset.tab === tabId);
+      });
+
+      document.querySelectorAll('.view-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === tabId);
+      });
+
+      // Hook tab initializers
+      if (tabId === 'tabStudy') initStudyMode();
+      if (tabId === 'tabQuiz') startQuizMode();
+      if (tabId === 'tabMatch') startMatchGame();
+      if (tabId === 'tabCommunity') loadCommunityDecks();
+      if (tabId === 'tabStats') updateStatsUI();
+    }
+
+    // ==== SECTION: Decks Management UI ====
+    function renderDecks() {
+      const grid = document.getElementById('deckGrid');
+      grid.innerHTML = '';
+
+      if (appState.decks.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <div class="empty-icon">🎴</div>
+            <h3>لا توجد مجموعات بعد</h3>
+            <p>أنشئ مجموعتك الأولى أو استورد المجموعات العامة للبدء!</p>
+          </div>
+        `;
+        return;
+      }
+
+      appState.decks.forEach(deck => {
+        const cardCount = deck.cards ? deck.cards.length : 0;
+        const cardEl = document.createElement('div');
+        cardEl.className = 'deck-card';
+        cardEl.innerHTML = `
+          <div>
+            <div class="deck-header">
+              <span class="deck-title">${escapeHTML(deck.title)}</span>
+              <span class="deck-badge">${cardCount} بطاقة</span>
+            </div>
+            <p class="deck-desc">${escapeHTML(deck.description || 'بدون وصف')}</p>
+          </div>
+
+          <div class="deck-actions">
+            <button class="btn btn-primary btn-sm" onclick="selectDeckAndStudy('${deck.id}')">🎴 دراسة</button>
+            <button class="btn btn-secondary btn-sm" onclick="openCardsManager('${deck.id}')">✏️ البطاقات</button>
+            <button class="btn btn-secondary btn-sm" onclick="publishDeckToCloud('${deck.id}')" title="مشاركة مع المجتمع">🌐 مشاركة</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteDeck('${deck.id}')" style="margin-right:auto;">🗑️</button>
+          </div>
+        `;
+        grid.appendChild(cardEl);
+      });
+    }
+
+    function openDeckModal(deckId = null) {
+      document.getElementById('deckEditId').value = deckId || '';
+      document.getElementById('deckTitleInput').value = '';
+      document.getElementById('deckDescInput').value = '';
+
+      if (deckId) {
+        const d = appState.decks.find(item => item.id === deckId);
+        if (d) {
+          document.getElementById('deckModalTitle').textContent = 'تعديل المجموعة';
+          document.getElementById('deckTitleInput').value = d.title;
+          document.getElementById('deckDescInput').value = d.description || '';
+        }
+      } else {
+        document.getElementById('deckModalTitle').textContent = 'مجموعة جديدة';
+      }
+      openModal('deckModal');
+    }
+
+    async function saveDeck(e) {
+      e.preventDefault();
+      const id = document.getElementById('deckEditId').value;
+      const title = document.getElementById('deckTitleInput').value.trim();
+      const desc = document.getElementById('deckDescInput').value.trim();
+
+      if (!title) return;
+
+      if (id) {
+        const d = appState.decks.find(x => x.id === id);
+        if (d) {
+          d.title = title;
+          d.description = desc;
+        }
+      } else {
+        const newDeck = {
+          id: 'deck_' + Date.now(),
+          title: title,
+          description: desc,
+          cards: []
+        };
+        appState.decks.push(newDeck);
+        if (!appState.currentDeckId) appState.currentDeckId = newDeck.id;
+      }
+
+      saveLocalData();
+      renderDecks();
+      closeModal('deckModal');
+      showToast('تم حفظ المجموعة بنجاح! ✨');
+
+      // Sync to cloud if user is logged in
+      if (typeof Agaa !== 'undefined' && Agaa.auth.user()) {
+        const deckToSync = id ? appState.decks.find(x => x.id === id) : appState.decks[appState.decks.length - 1];
+        try {
+          await Agaa.db.set('decks', deckToSync.id, deckToSync);
+        } catch (err) {
+          console.error('Failed to sync deck:', err);
+        }
+      }
+    }
+
+    async function deleteDeck(deckId) {
+      if (!confirm('هل أنت تأكد من حذف هذه المجموعة وكل بطاقاتها؟')) return;
+
+      appState.decks = appState.decks.filter(d => d.id !== deckId);
+      if (appState.currentDeckId === deckId) {
+        appState.currentDeckId = appState.decks.length > 0 ? appState.decks[0].id : null;
+      }
+      saveLocalData();
+      renderDecks();
+      showToast('تم حذف المجموعة.');
+
+      if (typeof Agaa !== 'undefined' && Agaa.auth.user()) {
+        try {
+          await Agaa.db.remove('decks', deckId);
+        } catch (err) {
+          console.error(err);
+        }
+      }
+    }
+
+    // ==== SECTION: Cards Manager Inside Modal ====
+    let editingDeckId = null;
+
+    function openCardsManager(deckId) {
+      editingDeckId = deckId;
+      const deck = appState.decks.find(d => d.id === deckId);
+      if (!deck) return;
+
+      document.getElementById('cardsManageTitle').textContent = `إدارة بطاقات: ${deck.title}`;
+      resetCardForm();
+      renderCardsManagerList();
+      openModal('cardsManageModal');
+    }
+
+    function resetCardForm() {
+      document.getElementById('cardEditIdx').value = "-1";
+      document.getElementById('cardFrontInput').value = "";
+      document.getElementById('cardBackInput').value = "";
+      document.getElementById('cardHintInput').value = "";
+      document.getElementById('cardSubmitBtn').textContent = "+ إضافة بطاقة";
+      document.getElementById('cardCancelEditBtn').style.display = "none";
+    }
+
+    function renderCardsManagerList() {
+      const deck = appState.decks.find(d => d.id === editingDeckId);
+      const listEl = document.getElementById('modalCardsList');
+      listEl.innerHTML = '';
+
+      if (!deck || !deck.cards || deck.cards.length === 0) {
+        listEl.innerHTML = '<div style="text-align:center; padding:1.5rem; color:var(--text-muted);">لا توجد بطاقات في هذه المجموعة بعد.</div>';
+        return;
+      }
+
+      deck.cards.forEach((card, idx) => {
+        const item = document.createElement('div');
+        item.style.cssText = 'background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:8px; padding:0.6rem 0.8rem; display:flex; justify-content:space-between; align-items:center;';
+        item.innerHTML = `
+          <div>
+            <strong style="color:var(--text-main);">${escapeHTML(card.front)}</strong>
+            <span style="color:var(--text-muted); margin:0 0.4rem;">➔</span>
+            <span style="color:var(--secondary);">${escapeHTML(card.back)}</span>
+          </div>
+          <div style="display:flex; gap:0.4rem;">
+            <button class="btn btn-secondary btn-sm" onclick="editCardInline(${idx})">✏️</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteCardInline(${idx})">🗑️</button>
+          </div>
+        `;
+        listEl.appendChild(item);
+      });
+    }
+
+    function editCardInline(idx) {
+      const deck = appState.decks.find(d => d.id === editingDeckId);
+      if (!deck || !deck.cards[idx]) return;
+      const card = deck.cards[idx];
+
+      document.getElementById('cardEditIdx').value = idx;
+      document.getElementById('cardFrontInput').value = card.front;
+      document.getElementById('cardBackInput').value = card.back;
+      document.getElementById('cardHintInput').value = card.hint || "";
+      document.getElementById('cardSubmitBtn').textContent = "تعديل البطاقة";
+      document.getElementById('cardCancelEditBtn').style.display = "inline-flex";
+    }
+
+    function saveCard(e) {
+      e.preventDefault();
+      const deck = appState.decks.find(d => d.id === editingDeckId);
+      if (!deck) return;
+
+      const idx = parseInt(document.getElementById('cardEditIdx').value, 10);
+      const front = document.getElementById('cardFrontInput').value.trim();
+      const back = document.getElementById('cardBackInput').value.trim();
+      const hint = document.getElementById('cardHintInput').value.trim();
+
+      if (!front || !back) return;
+
+      if (idx >= 0 && deck.cards[idx]) {
+        deck.cards[idx].front = front;
+        deck.cards[idx].back = back;
+        deck.cards[idx].hint = hint;
+      } else {
+        deck.cards.push({
+          id: 'c_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+          front: front,
+          back: back,
+          hint: hint
+        });
+      }
+
+      saveLocalData();
+      resetCardForm();
+      renderCardsManagerList();
+      renderDecks();
+      showToast('تم حفظ البطاقة');
+
+      if (typeof Agaa !== 'undefined' && Agaa.auth.user()) {
+        Agaa.db.set('decks', deck.id, deck).catch(console.error);
+      }
+    }
+
+    function deleteCardInline(idx) {
+      const deck = appState.decks.find(d => d.id === editingDeckId);
+      if (!deck) return;
+      deck.cards.splice(idx, 1);
+      saveLocalData();
+      renderCardsManagerList();
+      renderDecks();
+    }
+
+    function selectDeckAndStudy(deckId) {
+      appState.currentDeckId = deckId;
+      appState.currentCardIndex = 0;
+      switchTab('tabStudy');
+    }
+
+    // ==== SECTION: Study Mode (Flashcards) ====
+    function initStudyMode() {
+      const deck = appState.decks.find(d => d.id === appState.currentDeckId) || appState.decks[0];
+      const titleEl = document.getElementById('studyDeckTitle');
+
+      if (!deck || !deck.cards || deck.cards.length === 0) {
+        titleEl.textContent = 'لا توجد بطاقات برمجية للمعاينة';
+        document.getElementById('cardFrontText').textContent = 'المجموعة فارغة!';
+        document.getElementById('cardBackText').textContent = 'أضف بطاقات للبدء بالمذاكرة.';
+        document.getElementById('cardHintText').textContent = '';
+        document.getElementById('currentCardIdx').textContent = '0';
+        document.getElementById('totalCardsIdx').textContent = '0';
+        document.getElementById('studyProgressBar').style.width = '0%';
+        return;
+      }
+
+      appState.currentDeckId = deck.id;
+      titleEl.textContent = deck.title;
+      if (appState.currentCardIndex >= deck.cards.length) {
+        appState.currentCardIndex = 0;
+      }
+      renderCurrentCard();
+    }
+
+    function renderCurrentCard() {
+      const deck = appState.decks.find(d => d.id === appState.currentDeckId);
+      if (!deck || !deck.cards[appState.currentCardIndex]) return;
+
+      const card = deck.cards[appState.currentCardIndex];
+      const flipCardEl = document.getElementById('flipCard');
+      
+      // Unflip card visually first
+      flipCardEl.classList.remove('flipped');
+
+      setTimeout(() => {
+        document.getElementById('cardFrontText').textContent = card.front;
+        document.getElementById('cardBackText').textContent = card.back;
+        document.getElementById('cardHintText').textContent = card.hint ? `💡 تلميح: ${card.hint}` : '';
+        
+        const current = appState.currentCardIndex + 1;
+        const total = deck.cards.length;
+        document.getElementById('currentCardIdx').textContent = current;
+        document.getElementById('totalCardsIdx').textContent = total;
+        document.getElementById('studyProgressBar').style.width = `${(current / total) * 100}%`;
+      }, 150);
+    }
+
+    function toggleCardFlip() {
+      document.getElementById('flipCard').classList.toggle('flipped');
+    }
+
+    function nextCard() {
+      const deck = appState.decks.find(d => d.id === appState.currentDeckId);
+      if (!deck || deck.cards.length === 0) return;
+
+      if (appState.currentCardIndex < deck.cards.length - 1) {
+        appState.currentCardIndex++;
+      } else {
+        appState.currentCardIndex = 0; // Loop back
+        showToast('🔄 وصلت لنهاية المجموعة، البدء من الجديد');
+      }
+      renderCurrentCard();
+    }
+
+    function prevCard() {
+      const deck = appState.decks.find(d => d.id === appState.currentDeckId);
+      if (!deck || deck.cards.length === 0) return;
+
+      if (appState.currentCardIndex > 0) {
+        appState.currentCardIndex--;
+      } else {
+        appState.currentCardIndex = deck.cards.length - 1;
+      }
+      renderCurrentCard();
+    }
+
+    function markCardMastery(isMastered) {
+      const deck = appState.decks.find(d => d.id === appState.currentDeckId);
+      if (!deck || !deck.cards[appState.currentCardIndex]) return;
+
+      const cardId = deck.cards[appState.currentCardIndex].id;
+      if (isMastered) {
+        appState.masteredCardIds.add(cardId);
+        showToast('🌟 أتقنت هذه البطاقة!');
+      } else {
+        appState.masteredCardIds.delete(cardId);
+        showToast('🎯 ستحتاج مراجعتها مجدداً.');
+      }
+      saveLocalData();
+      nextCard();
+    }
+
+    // ==== SECTION: Quiz Engine ====
+    function startQuizMode() {
+      const deck = appState.decks.find(d => d.id === appState.currentDeckId) || appState.decks[0];
+      const container = document.getElementById('quizContent');
+      const titleEl = document.getElementById('quizDeckTitle');
+
+      if (!deck || !deck.cards || deck.cards.length < 2) {
+        titleEl.textContent = 'اختبار';
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">📝</div>
+            <h3>لا توجد بطاقات كافية للاختبار</h3>
+            <p>تحتاج على الأقل بطاقتين في المجموعة لإجراء اختبار الخيارات المتعددة.</p>
+          </div>
+        `;
+        return;
+      }
+
+      titleEl.textContent = `اختبار: ${deck.title}`;
+      activeQuizState.cards = [...deck.cards].sort(() => Math.random() - 0.5);
+      activeQuizState.currentIndex = 0;
+      activeQuizState.score = 0;
+      activeQuizState.total = activeQuizState.cards.length;
+
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const container = document.getElementById('quizContent');
+      const qIndex = activeQuizState.currentIndex;
+      
+      if (qIndex >= activeQuizState.total) {
+        // Quiz finished
+        const percentage = Math.round((activeQuizState.score / activeQuizState.total) * 100);
+        appState.stats.totalQuizzes++;
+        appState.stats.correctAnswers += activeQuizState.score;
+        appState.stats.totalAnswers += activeQuizState.total;
+        saveLocalData();
+
+        container.innerHTML = `
+          <div style="text-align: center; padding: 1.5rem 0;">
+            <div style="font-size: 4rem; margin-bottom: 0.5rem;">🎯</div>
+            <h2>إنتهى الاختبار!</h2>
+            <p style="color:var(--text-muted); margin: 0.5rem 0 1.5rem 0;">نتيجتك النهائية</p>
+            
+            <div style="font-size: 3rem; font-weight: 800; color: var(--primary); margin-bottom: 1rem;">
+              ${activeQuizState.score} / ${activeQuizState.total} (${percentage}%)
+            </div>
+
+            <div style="display: flex; gap: 0.75rem; justify-content: center;">
+              <button class="btn btn-primary" onclick="startQuizMode()">🔄 إعادة الاختبار</button>
+              <button class="btn btn-secondary" onclick="switchTab('tabDecks')">📚 المجموعات</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const currentCard = activeQuizState.cards[qIndex];
+      const allDeckCards = appState.decks.find(d => d.id === appState.currentDeckId).cards;
+      
+      // Generate options (1 correct + distractors)
+      let distractors = allDeckCards
+        .filter(c => c.back !== currentCard.back)
+        .map(c => c.back)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
+
+      const options = [currentCard.back, ...distractors].sort(() => Math.random() - 0.5);
+
+      container.innerHTML = `
+        <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+          <span>السؤال ${qIndex + 1} من ${activeQuizState.total}</span>
+          <span>النقاط: ${activeQuizState.score}</span>
+        </div>
+
+        <h3 style="font-size: 1.3rem; line-height: 1.5; color: var(--text-main); margin-bottom: 1.5rem;">
+          ما هو التعريف أو الجواب المناسب لـ: <br>
+          <strong style="color: var(--primary); font-size: 1.5rem;">"${escapeHTML(currentCard.front)}"</strong>؟
+        </h3>
+
+        <div class="quiz-options" id="quizOptionsBox">
+          ${options.map(opt => `
+            <button class="quiz-opt-btn" onclick="submitQuizAnswer(this, '${escapeHTML(opt).replace(/'/g, "\\'")}', '${escapeHTML(currentCard.back).replace(/'/g, "\\'")}')">
+              ${escapeHTML(opt)}
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function submitQuizAnswer(btnEl, selected, correct) {
+      const allBtns = document.querySelectorAll('.quiz-opt-btn');
+      allBtns.forEach(b => b.disabled = true);
+
+      if (selected === correct) {
+        btnEl.classList.add('correct');
+        activeQuizState.score++;
+      } else {
+        btnEl.classList.add('wrong');
+        allBtns.forEach(b => {
+          if (b.textContent.trim() === correct) b.classList.add('correct');
+        });
+      }
+
+      setTimeout(() => {
+        activeQuizState.currentIndex++;
+        renderQuizQuestion();
+      }, 1200);
+    }
+
+    // ==== SECTION: Matching Game Engine ====
+    function startMatchGame() {
+      const deck = appState.decks.find(d => d.id === appState.currentDeckId) || appState.decks[0];
+      const grid = document.getElementById('matchGrid');
+      
+      if (!deck || !deck.cards || deck.cards.length < 3) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <div class="empty-icon">🧩</div>
+            <h3>تحتاج 3 بطاقات على الأقل</h3>
+            <p>اختر مجموعة تحتوي على 3 بطاقات أو أكثر لبدء لعبة التوصيل.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Pick max 6 pairs
+      const selectedCards = [...deck.cards].sort(() => Math.random() - 0.5).slice(0, 6);
+      
+      let tiles = [];
+      selectedCards.forEach((c, i) => {
+        tiles.push({ id: `p_${i}`, text: c.front, type: 'front', pairId: i });
+        tiles.push({ id: `b_${i}`, text: c.back, type: 'back', pairId: i });
+      });
+
+      tiles.sort(() => Math.random() - 0.5);
+
+      activeMatchState = {
+        tiles: tiles,
+        selectedTileIdx: null,
+        matchedPairs: 0,
+        totalPairs: selectedCards.length,
+        timerInterval: clearInterval(activeMatchState.timerInterval),
+        seconds: 0
+      };
+
+      // Start Timer
+      document.getElementById('matchTimer').textContent = '00:00';
+      activeMatchState.timerInterval = setInterval(() => {
+        activeMatchState.seconds++;
+        const mins = String(Math.floor(activeMatchState.seconds / 60)).padStart(2, '0');
+        const secs = String(activeMatchState.seconds % 60).padStart(2, '0');
+        document.getElementById('matchTimer').textContent = `${mins}:${secs}`;
+      }, 1000);
+
+      renderMatchGrid();
+    }
+
+    function renderMatchGrid() {
+      const grid = document.getElementById('matchGrid');
+      grid.innerHTML = '';
+
+      activeMatchState.tiles.forEach((tile, idx) => {
+        const el = document.createElement('div');
+        el.className = 'match-tile';
+        if (tile.isMatched) el.classList.add('matched');
+        if (activeMatchState.selectedTileIdx === idx) el.classList.add('selected');
+        
+        el.textContent = tile.text;
+        el.onclick = () => handleMatchTileClick(idx);
+        grid.appendChild(el);
+      });
+    }
+
+    function handleMatchTileClick(idx) {
+      const tile = activeMatchState.tiles[idx];
+      if (tile.isMatched || activeMatchState.selectedTileIdx === idx) return;
+
+      if (activeMatchState.selectedTileIdx === null) {
+        activeMatchState.selectedTileIdx = idx;
+        renderMatchGrid();
+      } else {
+        const prevIdx = activeMatchState.selectedTileIdx;
+        const prevTile = activeMatchState.tiles[prevIdx];
+
+        if (prevTile.pairId === tile.pairId && prevTile.type !== tile.type) {
+          // Correct Match!
+          prevTile.isMatched = true;
+          tile.isMatched = true;
+          activeMatchState.matchedPairs++;
+          activeMatchState.selectedTileIdx = null;
+          renderMatchGrid();
+
+          if (activeMatchState.matchedPairs === activeMatchState.totalPairs) {
+            clearInterval(activeMatchState.timerInterval);
+            setTimeout(() => {
+              alert(`🎉 ممتاز جداً! أنهيت المطابقة بنجاح في ${document.getElementById('matchTimer').textContent}`);
+            }, 300);
+          }
+        } else {
+          // Wrong Match!
+          activeMatchState.selectedTileIdx = idx;
+          renderMatchGrid();
+          setTimeout(() => {
+            activeMatchState.selectedTileIdx = null;
+            renderMatchGrid();
+          }, 600);
+        }
+      }
+    }
+
+    // ==== SECTION: Community & Shared Decks ====
+    async function loadCommunityDecks() {
+      const grid = document.getElementById('communityGrid');
+      grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 2rem;">جاري تحميل المجموعات المشاركة... ⏳</div>';
+
+      if (typeof Agaa === 'undefined' || !Agaa.shared) {
+        grid.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">خدمات AGAA غير متوفرة حالياً.</div>';
+        return;
+      }
+
+      try {
+        const sharedDecks = await Agaa.shared.list('shared_decks', 30);
+        grid.innerHTML = '';
+
+        if (!sharedDecks || sharedDecks.length === 0) {
+          grid.innerHTML = `
+            <div class="empty-state" style="grid-column: 1 / -1;">
+              <div class="empty-icon">🌐</div>
+              <h3>لا توجد مجموعات عامة بعد</h3>
+              <p>كن أول من يشارك مجموعته مع الجميع!</p>
+            </div>
+          `;
+          return;
+        }
+
+        sharedDecks.forEach(deck => {
+          const cardEl = document.createElement('div');
+          cardEl.className = 'deck-card';
+          cardEl.innerHTML = `
+            <div>
+              <div class="deck-header">
+                <span class="deck-title">${escapeHTML(deck.title)}</span>
+                <span class="deck-badge">${deck.cards ? deck.cards.length : 0} بطاقة</span>
+              </div>
+              <p class="deck-desc">${escapeHTML(deck.description || 'مجموعة مشاركة')}</p>
+            </div>
+            <div class="deck-actions">
+              <button class="btn btn-primary btn-sm" onclick="importSharedDeck('${deck.id}')">📥 إضافة لمجموعاتي</button>
+            </div>
+          `;
+          grid.appendChild(cardEl);
+        });
+      } catch (err) {
+        grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; color: var(--danger);">تعذر تحميل المجموعات: ${err.message}</div>`;
+      }
+    }
+
+    async function publishDeckToCloud(deckId) {
+      if (typeof Agaa === 'undefined' || !Agaa.auth.user()) {
+        openAuthModal();
+        showToast('يرجى تسجيل الدخول أولاً لمشاركة المجموعات');
+        return;
+      }
+
+      const deck = appState.decks.find(d => d.id === deckId);
+      if (!deck) return;
+
+      try {
+        await Agaa.shared.set('shared_decks', 'pub_' + deck.id, {
+          title: deck.title,
+          description: deck.description,
+          cards: deck.cards,
+          publishedAt: Date.now()
+        });
+        showToast('🚀 تم نشر المجموعة في المكتبة العامة بنجاح!');
+      } catch (err) {
+        alert(err.message || 'خطأ في النشر');
+      }
+    }
+
+    async function importSharedDeck(sharedId) {
+      try {
+        const sharedDeck = await Agaa.shared.get('shared_decks', sharedId);
+        if (sharedDeck) {
+          const newLocalDeck = {
+            id: 'deck_' + Date.now(),
+            title: sharedDeck.title + ' (مستورد)',
+            description: sharedDeck.description,
+            cards: sharedDeck.cards || []
+          };
+          appState.decks.push(newLocalDeck);
+          saveLocalData();
+          renderDecks();
+          showToast('📥 تم استيراد المجموعة إلى قائمتك!');
+        }
+      } catch (err) {
+        alert(err.message || 'خطأ في الاستيراد');
+      }
+    }
+
+    // ==== SECTION: Stats Dashboard ====
+    function updateStatsUI() {
+      let totalCards = 0;
+      appState.decks.forEach(d => {
+        if (d.cards) totalCards += d.cards.length;
+      });
+
+      document.getElementById('statTotalDecks').textContent = appState.decks.length;
+      document.getElementById('statTotalCards').textContent = totalCards;
+      document.getElementById('statMasteredCards').textContent = appState.masteredCardIds.size;
+
+      const accuracy = appState.stats.totalAnswers > 0
+        ? Math.round((appState.stats.correctAnswers / appState.stats.totalAnswers) * 100)
+        : 0;
+      document.getElementById('statQuizAccuracy').textContent = `${accuracy}%`;
+    }
+
+    // ==== SECTION: App Initialization ====
+    document.addEventListener('DOMContentLoaded', () => {
+      loadLocalData();
+      renderDecks();
+      setupTabNavigation();
+      initAuthListener();
+
+      // Flip card click listener
+      document.getElementById('flipCard').addEventListener('click', toggleCardFlip);
+    });
+  </script>
+<div id="agaa-sig" style="clear:both;text-align:center;padding:16px 10px 20px;font:12px/1.6 system-ui,Segoe UI,Tahoma,sans-serif;opacity:.72;direction:rtl;color:inherit"><a href="https://agaa69970-dotcom.github.io/agaa/" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">✦ صُنع بواسطة محمد الخير الطيب (Agaa) ✦</a></div><div style="text-align:center;font:12px sans-serif;opacity:.65;padding:14px">يحفظ هذا التطبيق بريدك الإلكتروني وبياناتك التي تدخلها في خدمة Firebase. لا تُدخل معلومات حساسة.</div></body>
+</html>
