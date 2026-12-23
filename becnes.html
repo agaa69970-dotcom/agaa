@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>أكاديمية ريادة وإدارة الأعمال</title>
+  <style>
+    :root {
+      --bg-main: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-hover: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --secondary: #10b981;
+      --accent: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
+      --radius: 12px;
+      --font-stack: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-stack);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding-bottom: 70px;
+    }
+
+    /* Header */
+    header {
+      background: rgba(30, 41, 59, 0.9);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .user-stats {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .stat-badge {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .progress-bar-container {
+      width: 100px;
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Layout Containers */
+    main {
+      flex: 1;
+      max-width: 1000px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 15px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0;
+      z-index: 100;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      width: 25%;
+      transition: color 0.2s;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .nav-btn .icon {
+      font-size: 1.3rem;
+    }
+
+    /* Common Card Styles */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    /* Learning Path Timeline */
+    .module-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .module-card:hover {
+      border-color: var(--primary);
+    }
+
+    .module-header {
+      padding: 16px 20px;
+      background: rgba(255, 255, 255, 0.02);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .module-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .module-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+
+    .topic-list {
+      padding: 10px 20px 15px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .topic-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .topic-item:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .topic-status {
+      font-size: 0.8rem;
+      padding: 3px 8px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .topic-status.completed {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--secondary);
+    }
+
+    /* Modal / Lesson Reader */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(5px);
+      z-index: 1000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+    }
+
+    .modal-content {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 800px;
+      max-height: 90vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      background: var(--bg-card);
+      z-index: 10;
+    }
+
+    .modal-body {
+      padding: 20px;
+      line-height: 1.7;
+      color: #e2e8f0;
+    }
+
+    .modal-body h3 {
+      color: #fff;
+      margin: 18px 0 10px 0;
+    }
+
+    .modal-body p {
+      margin-bottom: 12px;
+    }
+
+    .modal-footer {
+      padding: 15px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-card);
+    }
+
+    .btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-success {
+      background: var(--secondary);
+    }
+
+    .btn-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    /* Visual Diagram Containers */
+    .diagram-box {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 15px;
+      margin: 15px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: auto;
+    }
+
+    .diagram-box svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Tools Sections */
+    .tool-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .tab-btn {
+      padding: 8px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: #fff;
+      font-size: 0.95rem;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    textarea.form-control {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    /* BMC Grid */
+    .bmc-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    @media (max-width: 768px) {
+      .bmc-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bmc-box {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .bmc-box h4 {
+      font-size: 0.85rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    /* SWOT Grid */
+    .swot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 15px;
+    }
+
+    @media (max-width: 600px) {
+      .swot-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .swot-card {
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .swot-s { background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3); }
+    .swot-w { background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.3); }
+    .swot-o { background: rgba(99, 102, 241, 0.1); border-color: rgba(99, 102, 241, 0.3); }
+    .swot-t { background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.3); }
+
+    /* Quiz Options */
+    .quiz-option {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .quiz-option:hover {
+      border-color: var(--primary);
+    }
+
+    .quiz-option.selected {
+      border-color: var(--primary);
+      background: rgba(99, 102, 241, 0.15);
+    }
+
+    .quiz-option.correct {
+      border-color: var(--secondary);
+      background: rgba(16, 185, 129, 0.2);
+    }
+
+    .quiz-option.wrong {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.2);
+    }
+
+    /* Badges Display */
+    .badge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .badge-item {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      opacity: 0.4;
+    }
+
+    .badge-item.unlocked {
+      opacity: 1;
+      border-color: var(--accent);
+    }
+
+    .badge-icon {
+      font-size: 2rem;
+      margin-bottom: 6px;
+    }
+
+    .badge-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    /* Tips Box */
+    .tip-box {
+      background: rgba(245, 158, 11, 0.1);
+      border-right: 4px solid var(--accent);
+      padding: 12px;
+      border-radius: 4px;
+      margin: 12px 0;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">📈</div>
+      <span>روّاد الأعمال</span>
+    </div>
+    <div class="user-stats">
+      <div class="stat-badge">
+        <span>⭐</span>
+        <span id="user-xp">0 XP</span>
+      </div>
+      <div class="stat-badge">
+        <div class="progress-bar-container">
+          <div id="overall-progress" class="progress-bar-fill"></div>
+        </div>
+        <span id="progress-text" style="margin-right: 4px;">0%</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Views Container -->
+  <main>
+
+    <!-- VIEW 1: PATH (Learning Modules) -->
+    <section id="view-path" class="view">
+      <div class="card" style="background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(16,185,129,0.1)); border-color: var(--primary);">
+        <h2 style="font-size: 1.3rem; margin-bottom: 6px;">🎯 رحلتك من الفكرة إلى المشروع</h2>
+        <p style="font-size: 0.9rem; color: var(--text-muted);">تعلم أساسيات وتطبيقات إدارة الأعمال خطوة بخطوة مع شروحات عملية وأدوات تطبيقية.</p>
+      </div>
+
+      <div id="modules-container"></div>
+    </section>
+
+    <!-- VIEW 2: PRACTICAL TOOLS -->
+    <section id="view-tools" class="view hidden">
+      <div class="tool-tabs">
+        <button class="tab-btn active" onclick="switchToolTab('breakeven')">🧮 نقطة التعادل والربحية</button>
+        <button class="tab-btn" onclick="switchToolTab('bmc')">📋 نموذج العمل التجاري</button>
+        <button class="tab-btn" onclick="switchToolTab('swot')">🔍 تحليل SWOT</button>
+      </div>
+
+      <!-- Tool 1: Break-even Calculator -->
+      <div id="tool-breakeven" class="tool-content card">
+        <h3 class="card-title">حاسبة نقطة التعادل والربحية (Break-even Analysis)</h3>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;">احسب العدد المطلوب بيعه لتمويل كافة التكاليف وابدأ في تحقيق الأرباح.</p>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+          <div class="form-group">
+            <label>التكاليف الثابتة الشهرية (SAR/$)</label>
+            <input type="number" id="calc-fixed-cost" class="form-control" value="10000" oninput="calculateBreakEven()">
+          </div>
+          <div class="form-group">
+            <label>سعر بيع الوحدة الواحدة</label>
+            <input type="number" id="calc-unit-price" class="form-control" value="150" oninput="calculateBreakEven()">
+          </div>
+          <div class="form-group">
+            <label>التكلفة المتغيرة للوحدة</label>
+            <input type="number" id="calc-unit-cost" class="form-control" value="50" oninput="calculateBreakEven()">
+          </div>
+        </div>
+
+        <div class="diagram-box" id="breakeven-results" style="margin-top: 15px; text-align: center;">
+          <!-- Generated via JS -->
+        </div>
+      </div>
+
+      <!-- Tool 2: BMC Generator -->
+      <div id="tool-bmc" class="tool-content card hidden">
+        <div class="card-header">
+          <h3 class="card-title">مخطط نموذج العمل التجاري (Business Model Canvas)</h3>
+          <button class="btn btn-secondary" style="font-size: 0.8rem; padding: 6px 12px;" onclick="saveBMC()">💾 حفظ النموذج</button>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">قم بتوثيق مكونات نموذج عملك واستراتيجيتك بسهولة:</p>
+
+        <div class="bmc-grid">
+          <div class="bmc-box">
+            <h4>1. الشركاء الرئيسيون</h4>
+            <textarea id="bmc-partners" class="form-control" placeholder="من هم الموردون والشركاء؟"></textarea>
+          </div>
+          <div class="bmc-box">
+            <h4>2. الأنشطة الرئيسية</h4>
+            <textarea id="bmc-activities" class="form-control" placeholder="ما الأنشطة المطلوبة لتقديم قيمتك؟"></textarea>
+          </div>
+          <div class="bmc-box">
+            <h4>3. القيمة المقترحة</h4>
+            <textarea id="bmc-value" class="form-control" placeholder="ما المشكلة التي تحلها لعملائك؟"></textarea>
+          </div>
+          <div class="bmc-box">
+            <h4>4. علاقات العملاء</h4>
+            <textarea id="bmc-relations" class="form-control" placeholder="كيف تتفاعل مع عملائك؟"></textarea>
+          </div>
+          <div class="bmc-box">
+            <h4>5. شرائح العملاء</h4>
+            <textarea id="bmc-segments" class="form-control" placeholder="من هم عملائك المستهدفون؟"></textarea>
+          </div>
+          <div class="bmc-box">
+            <h4>6. الموارد الرئيسية</h4>
+            <textarea id="bmc-resources" class="form-control" placeholder="ما الأصول والموارد المطلوبة؟"></textarea>
+          </div>
+          <div class="bmc-box">
+            <h4>7. القنوات</h4>
+            <textarea id="bmc-channels" class="form-control" placeholder="كيف تصل إلى عملائك؟"></textarea>
+          </div>
+          <div class="bmc-box" style="grid-column: span 2;">
+            <h4>8. هيكل التكاليف</h4>
+            <textarea id="bmc-costs" class="form-control" placeholder="ما هي التكاليف الأكثر أهمية؟"></textarea>
+          </div>
+          <div class="bmc-box" style="grid-column: span 3;">
+            <h4>9. مصادر الإيرادات</h4>
+            <textarea id="bmc-revenues" class="form-control" placeholder="كيف يحقق مشروعك الدخل؟"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tool 3: SWOT Analysis -->
+      <div id="tool-swot" class="tool-content card hidden">
+        <div class="card-header">
+          <h3 class="card-title">تحليل SWOT للمشروع</h3>
+          <button class="btn btn-secondary" style="font-size: 0.8rem; padding: 6px 12px;" onclick="saveSWOT()">💾 حفظ التحليل</button>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">حدد نقاط القوة والضعف الداخلية والفرص والتهديدات الخارجية.</p>
+
+        <div class="swot-grid">
+          <div class="swot-card swot-s">
+            <h4 style="color: var(--secondary);">💪 نقاط القوة (Strengths)</h4>
+            <textarea id="swot-s" class="form-control" style="margin-top: 8px;" placeholder="ما الميزات التنافسية لشركتك؟"></textarea>
+          </div>
+          <div class="swot-card swot-w">
+            <h4 style="color: var(--danger);">⚠️ نقاط الضعف (Weaknesses)</h4>
+            <textarea id="swot-w" class="form-control" style="margin-top: 8px;" placeholder="ما المجالات التي تحتاج تحسين؟"></textarea>
+          </div>
+          <div class="swot-card swot-o">
+            <h4 style="color: var(--primary);">🚀 الفرص (Opportunities)</h4>
+            <textarea id="swot-o" class="form-control" style="margin-top: 8px;" placeholder="ما الفرص المتاحة في السوق؟"></textarea>
+          </div>
+          <div class="swot-card swot-t">
+            <h4 style="color: var(--accent);">🛡️ التهديدات (Threats)</h4>
+            <textarea id="swot-t" class="form-control" style="margin-top: 8px;" placeholder="ما التحديات والتقلبات الخارجية؟"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: QUIZZES -->
+    <section id="view-quizzes" class="view hidden">
+      <div class="card">
+        <h2 class="card-title">📝 اختبارات تقييم المفاهيم</h2>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;">اختبر معارفك واكسب نقاط XP لترقية مستواك الريادي.</p>
+        <div id="quizzes-container"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: PROGRESS & BADGES -->
+    <section id="view-progress" class="view hidden">
+      <div class="card">
+        <h3 class="card-title">📊 مستواك وإنجازاتك</h3>
+        <div style="display: flex; align-items: center; gap: 20px; margin: 20px 0;">
+          <div style="font-size: 3rem; background: rgba(99,102,241,0.2); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center;" id="user-avatar">
+            🎓
+          </div>
+          <div>
+            <h3 id="user-rank" style="color: var(--secondary);">رائد أعمال مبتدئ</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;" id="stats-summary">إجمالي الدروس المكتملة: 0 / 12</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">🏆 الأوسمة والشارات</h3>
+        <div class="badge-grid" id="badges-container"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Lesson Reader Modal -->
+  <div id="lesson-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-lesson-title" style="font-size: 1.1rem; color: #fff;">عنوان الدرس</h3>
+        <button class="btn-close" onclick="closeLessonModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-lesson-body">
+        <!-- Lesson Content Rendered Here -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeLessonModal()"> إغلاق</button>
+        <button id="modal-complete-btn" class="btn btn-success" onclick="markCurrentTopicComplete()">
+          ✓ إكمال الدرس (+50 XP)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchView('path', this)">
+      <span class="icon">📚</span>
+      <span>المسار</span>
+    </button>
+    <button class="nav-btn" onclick="switchView('tools', this)">
+      <span class="icon">🛠️</span>
+      <span>الأدوات</span>
+    </button>
+    <button class="nav-btn" onclick="switchView('quizzes', this)">
+      <span class="icon">❓</span>
+      <span>الاختبارات</span>
+    </button>
+    <button class="nav-btn" onclick="switchView('progress', this)">
+      <span class="icon">📊</span>
+      <span>الإنجازات</span>
+    </button>
+  </nav>
+
+  <script>
+    // DATA SOURCE: Complete Curriculum with SVG Diagrams & Lessons
+    const CURRICULUM = [
+      {
+        id: "m1",
+        title: "الوحدة الأولى: الفكرة والدراسة السوقية",
+        icon: "💡",
+        topics: [
+          {
+            id: "t1_1",
+            title: "توليد الأفكار والتحقق من المشكلة",
+            content: `
+              <h3>1. كيف تبدأ بفكرة عمل ناجحة؟</h3>
+              <p>مشروعات الأعمال الناجحة لا تبدأ بالحلول، بل تبدأ بـ <strong>المشكلات الحقيقية</strong> التي تعاني منها فئة معينة من الناس المستعدين للدفع مقابل حلها.</p>
+              
+              <div class="tip-box">
+                💡 <strong>قاعدة ذهبية:</strong> "احبب المشكلة، ولا تعشق الحل". الحل يمكن تغييره وتطويره (Pivot)، لكن وجود المشكلة هو الأهم.
+              </div>
+
+              <h3>2. خطوات التحقق المبكر (Validation):</h3>
+              <p>قبل إنفاق الريال الأول على مشروعك، قم بما يلي:</p>
+              <ul>
+                <li>إجراء مقابلات عميقة مع العملاء المحتملين (Customer Interviews).</li>
+                <li>ملاحظة الحلول البديلة المستعملة حالياً وسلبياتها.</li>
+                <li>بناء نموذج أولي بسيط جداً (MVP) لاختبار الطلب.</li>
+              </ul>
+            `,
+            svg: `
+              <svg viewBox="0 0 400 180" width="100%">
+                <rect x="10" y="20" width="110" height="120" rx="8" fill="#334155" stroke="#6366f1" stroke-width="2"/>
+                <text x="65" y="70" fill="#fff" text-anchor="middle" font-weight="bold" font-size="14">1. المشكلة</text>
+                <text x="65" y="95" fill="#94a3b8" text-anchor="middle" font-size="11">احتياج حقيقي</text>
+                
+                <path d="M 125 80 L 150 80" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+                
+                <rect x="155" y="20" width="110" height="120" rx="8" fill="#334155" stroke="#10b981" stroke-width="2"/>
+                <text x="210" y="70" fill="#fff" text-anchor="middle" font-weight="bold" font-size="14">2. الاختبار (MVP)</text>
+                <text x="210" y="95" fill="#94a3b8" text-anchor="middle" font-size="11">تجربة سريعة</text>
+                
+                <path d="M 270 80 L 295 80" stroke="#f59e0b" stroke-width="3"/>
+                
+                <rect x="300" y="20" width="90" height="120" rx="8" fill="#334155" stroke="#f59e0b" stroke-width="2"/>
+                <text x="345" y="70" fill="#fff" text-anchor="middle" font-weight="bold" font-size="14">3. المنتج</text>
+                <text x="345" y="95" fill="#94a3b8" text-anchor="middle" font-size="11">تطوير مستمر</text>
+              </svg>
+            `
+          },
+          {
+            id: "t1_2",
+            title: "تحليل السوق والمنافسين (Market Research)",
+            content: `
+              <h3>أحجام السوق الثلاثة (TAM, SAM, SOM)</h3>
+              <p>عند دراسة السوق، يُقسم الحجم إلى ثلاثة مستويات حاسمة لتقييم الفرصة الاستثمارية:</p>
+              <ul>
+                <li><strong>TAM (Total Addressable Market):</strong> إجمالي السوق الكلي الممكن في العالم أو الدولة.</li>
+                <li><strong>SAM (Serviceable Addressable Market):</strong> السوق المتاح الخدمي الذي تستهدفه بنموذجك.</li>
+                <li><strong>SOM (Serviceable Obtainable Market):</strong> حصتك السوقية الواقعية التي تستطيع الوصول لها أولاً.</li>
+              </ul>
+            `,
+            svg: `
+              <svg viewBox="0 0 300 200" width="100%">
+                <circle cx="150" cy="100" r="90" fill="none" stroke="#6366f1" stroke-width="2" stroke-dasharray="4"/>
+                <text x="150" y="30" fill="#6366f1" text-anchor="middle" font-size="12">TAM (إجمالي السوق)</text>
+                
+                <circle cx="150" cy="110" r="60" fill="none" stroke="#f59e0b" stroke-width="2"/>
+                <text x="150" y="70" fill="#f59e0b" text-anchor="middle" font-size="12">SAM (السوق المتاح)</text>
+
+                <circle cx="150" cy="125" r="30" fill="#10b981" fill-opacity="0.3" stroke="#10b981" stroke-width="2"/>
+                <text x="150" y="130" fill="#fff" text-anchor="middle" font-weight="bold" font-size="11">SOM (هدفنا)</text>
+              </svg>
+            `
+          }
+        ]
+      },
+      {
+        id: "m2",
+        title: "الوحدة الثانية: بناء نموذج العمل التجاري (BMC)",
+        icon: "📋",
+        topics: [
+          {
+            id: "t2_1",
+            title: "عناصر مخطط نموذج العمل التسعة",
+            content: `
+              <h3>ما هو نموذج العمل التجاري (Business Model Canvas)؟</h3>
+              <p>هو أداة استراتيجية تتكون من صفحة واحدة تتيح لك وصف وتصميم واختبار كيفية خلق مشروعك للقيمة وتوصيلها للعميل والاستفادة منها مالياً.</p>
+              
+              <h3>المكونات الـ 9 الرئيسية:</h3>
+              <ol>
+                <li><strong>القيمة المقترحة (Value Proposition):</strong> الميزة والمنافع الفريدة التي تقدمها.</li>
+                <li><strong>شرائح العملاء (Customer Segments):</strong> الفئات المستهدفة بدقة.</li>
+                <li><strong>القنوات (Channels):</strong> وسائل التوصيل والتواصل.</li>
+                <li><strong>علاقات العملاء (Customer Relationships):</strong> كسبهم والاحتفاظ بهم.</li>
+                <li><strong>مصادر الإيرادات (Revenue Streams):</strong> طرق جني المال.</li>
+                <li><strong>الموارد الرئيسية (Key Resources):</strong> الأصول والمهارات الحاسمة.</li>
+                <li><strong>الأنشطة الرئيسية (Key Activities):</strong> الأعمال اليومية لإنتاج القيمة.</li>
+                <li><strong>الشراكات الرئيسية (Key Partners):</strong> التحالفات والموردين.</li>
+                <li><strong>هيكل التكاليف (Cost Structure):</strong> أضخم مصاريف التشغيل.</li>
+              </ol>
+            `,
+            svg: `
+              <svg viewBox="0 0 320 160" width="100%">
+                <rect x="5" y="5" width="310" height="150" fill="#1e293b" stroke="#334155" rx="6"/>
+                <rect x="15" y="15" width="55" height="80" fill="#334155" rx="4"/>
+                <rect x="75" y="15" width="55" height="38" fill="#334155" rx="4"/>
+                <rect x="75" y="57" width="55" height="38" fill="#334155" rx="4"/>
+                <rect x="135" y="15" width="55" height="80" fill="#6366f1" rx="4"/>
+                <rect x="195" y="15" width="55" height="38" fill="#334155" rx="4"/>
+                <rect x="195" y="57" width="55" height="38" fill="#334155" rx="4"/>
+                <rect x="255" y="15" width="55" height="80" fill="#334155" rx="4"/>
+                <rect x="15" y="100" width="142" height="45" fill="#334155" rx="4"/>
+                <rect x="163" y="100" width="147" height="45" fill="#10b981" fill-opacity="0.4" rx="4"/>
+                <text x="162" y="60" fill="#fff" text-anchor="middle" font-size="10" font-weight="bold">القيمة المقترحة</text>
+                <text x="236" y="127" fill="#fff" text-anchor="middle" font-size="10" font-weight="bold">الإيرادات (+)</text>
+              </svg>
+            `
+          }
+        ]
+      },
+      {
+        id: "m3",
+        title: "الوحدة الثالثة: التخطيط المالي والربحية",
+        icon: "💰",
+        topics: [
+          {
+            id: "t3_1",
+            title: "حساب نقطة التعادل والتكاليف",
+            content: `
+              <h3>1. الفرق بين التكاليف الثابتة والمتغيرة</h3>
+              <ul>
+                <li><strong>التكاليف الثابتة (Fixed Costs):</strong> مصاريف تدفعها بغض النظر عن حجم المبيعات (مثل الإيجار، الرواتب الأساسية، الاشتراكات).</li>
+                <li><strong>التكاليف المتغيرة (Variable Costs):</strong> مصاريف تتغير مباشرة مع كل وحدة تُباع (مثل المواد الخام، التغليف، عمولة الشحن).</li>
+              </ul>
+
+              <h3>2. معادلة نقطة التعادل (Break-even Point):</h3>
+              <p>نقطة التعادل هي المبيعات المطلوبة لتغطية كافة مصاريفك دون ربح أو خسارة:</p>
+              <div class="tip-box">
+                <strong>حجم التعادل (بالوحدات) = التكاليف الثابتة ÷ (سعر بيع الوحدة - التكلفة المتغيرة للوحدة)</strong>
+              </div>
+            `,
+            svg: `
+              <svg viewBox="0 0 350 180" width="100%">
+                <!-- Axes -->
+                <line x1="40" y1="150" x2="320" y2="150" stroke="#94a3b8" stroke-width="2"/>
+                <line x1="40" y1="20" x2="40" y2="150" stroke="#94a3b8" stroke-width="2"/>
+                
+                <!-- Fixed cost line -->
+                <line x1="40" y1="110" x2="320" y2="110" stroke="#ef4444" stroke-width="2" stroke-dasharray="4"/>
+                <text x="325" y="115" fill="#ef4444" font-size="10">تكلفة ثابتة</text>
+
+                <!-- Total cost line -->
+                <line x1="40" y1="110" x2="300" y2="40" stroke="#f59e0b" stroke-width="2"/>
+                
+                <!-- Revenue line -->
+                <line x1="40" y1="150" x2="300" y2="20" stroke="#10b981" stroke-width="2"/>
+                
+                <!-- Break even point -->
+                <circle cx="190" cy="74" r="6" fill="#6366f1"/>
+                <text x="190" y="60" fill="#fff" text-anchor="middle" font-weight="bold" font-size="11">نقطة التعادل</text>
+              </svg>
+            `
+          }
+        ]
+      },
+      {
+        id: "m4",
+        title: "الوحدة الرابعة: التسويق والمبيعات",
+        icon: "📣",
+        topics: [
+          {
+            id: "t4_1",
+            title: "قمع المبيعات وتكلفة الاستحواذ (CAC)",
+            content: `
+              <h3>1. قمع التسويق والمبيعات (Sales Funnel)</h3>
+              <p>يمر العملاء بمراحل قبل الشراء:</p>
+              <ol>
+                <li><strong>الوعي (Awareness):</strong> معرفة وجود علامتك التجارية.</li>
+                <li><strong>الاهتمام (Interest):</strong> التفاعل مع محتواك وحلولك.</li>
+                <li><strong>القرار (Decision):</strong> المقارنة وتقييم العرض.</li>
+                <li><strong>الشراء (Action):</strong> إتمام العمل المشترك والتحول لعميل.</li>
+              </ol>
+
+              <h3>2. مقياس تكلفة الاستحواذ على العميل (CAC):</h3>
+              <p>احسب كم تنفق لتجلب عميلاً واحداً:</p>
+              <div class="tip-box">
+                <strong>CAC = إجمالي ميزانية التسويق والمبيعات ÷ عدد العملاء الجدد المكتسبين</strong>
+              </div>
+            `,
+            svg: `
+              <svg viewBox="0 0 300 160" width="100%">
+                <polygon points="30,10 270,10 210,45 90,45" fill="#6366f1"/>
+                <text x="150" y="32" fill="#fff" text-anchor="middle" font-size="11">الوعي (Awareness)</text>
+
+                <polygon points="90,48 210,48 180,85 120,85" fill="#4f46e5"/>
+                <text x="150" y="70" fill="#fff" text-anchor="middle" font-size="11">الاهتمام (Interest)</text>
+
+                <polygon points="120,88 180,88 160,125 140,125" fill="#f59e0b"/>
+                <text x="150" y="110" fill="#fff" text-anchor="middle" font-size="10">القرار</text>
+
+                <polygon points="140,128 160,128 155,150 145,150" fill="#10b981"/>
+                <text x="150" y="144" fill="#fff" text-anchor="middle" font-size="9">الشراء</text>
+              </svg>
+            `
+          }
+        ]
+      },
+      {
+        id: "m5",
+        title: "الوحدة الخامسة: الإدارة والعمليات",
+        icon: "⚙️",
+        topics: [
+          {
+            id: "t5_1",
+            title: "إدارة مؤشرات الأداء KPIs والفرق",
+            content: `
+              <h3>مؤشرات الأداء الرئيسية (KPIs)</h3>
+              <p>تساعدك الـ KPIs على قياس صحة المشروع بوضوح بدلاً من الاعتماد على الانطباعات الشخصية.</p>
+              <ul>
+                <li><strong>معدل الاحتفاظ بالعملاء (Retention Rate):</strong> نسبة العملاء الذين يستمرون في استخدام خدمتك.</li>
+                <li><strong>القيمة الدائمة للعميل (LTV):</strong> إجمالي الأرباح المتوقعة من العميل طوال فترة تعامله معك.</li>
+                <li><strong>القاعدة الذهبية:</strong> يجب أن تكون نسبة (LTV ÷ CAC) أكبر من 3 لضمان نمو صحي.</li>
+              </ul>
+            `
+          }
+        ]
+      },
+      {
+        id: "m6",
+        title: "الوحدة السادسة: التوسع والتمويل",
+        icon: "🚀",
+        topics: [
+          {
+            id: "t6_1",
+            title: "عرض المشروع على المستثمرين (Pitch Deck)",
+            content: `
+              <h3>مكونات العرض الاستثماري الناجح:</h3>
+              <p>يتكون العرض الاستثماري الجذاب عادة من 10-12 شريحة تركز على:</p>
+              <ul>
+                <li>المشكلة والحل التنافسي.</li>
+                <li>حجم السوق والدلائل على النمو (Traction).</li>
+                <li>نموذج العمل والفريق القيادي.</li>
+                <li>المبلغ المطلوب وكيفية استثماره لزيادة قيمة الشركة.</li>
+              </ul>
+            `
+          }
+        ]
+      }
+    ];
+
+    const QUIZZES = [
+      {
+        id: "q1",
+        question: "ما هي أول خطوة صحيحة لتأسيس مشروع تجاري ريادي؟",
+        options: [
+          "تأجير مقر فخم ومكتب للشركة",
+          "تحديد مشكلة حقيقية والتحقق من وجود عملاء لها",
+          "طباعة أوراق وأكياس التغليف مباشرة",
+          "توظيف عدد كبير من الموظفين"
+        ],
+        correct: 1,
+        xp: 30
+      },
+      {
+        id: "q2",
+        question: "ما المقصود بـ 'التكاليف الثابتة' في المشروع؟",
+        options: [
+          "التكاليف التي تتغير مع كل قطعة يتم بيعها",
+          "المصاريف التي تدفعها بغض النظر عن حجم المبيعات كالإيجار",
+          "أرباح الصندوق المستقبلي",
+          "عمولات الشحن السريع"
+        ],
+        correct: 1,
+        xp: 30
+      },
+      {
+        id: "q3",
+        question: "ماذا تعني نقطة التعادل (Break-even Point)؟",
+        options: [
+          "المرحلة التي تتضاعف فيها الأرباح",
+          "المرحلة التي تغطي فيها الإيرادات إجمالي التكاليف بدون ربح أو خسارة",
+          "لحظة الإفلاس التام",
+          "تاريخ إغلاق الشركة للبيع"
+        ],
+        correct: 1,
+        xp: 30
+      }
+    ];
+
+    const BADGES = [
+      { id: "b1", title: "مستكشف الأفكار", icon: "💡", requiredXP: 50 },
+      { id: "b2", title: "مخطط مالي", icon: "🧮", requiredXP: 120 },
+      { id: "b3", title: "استراتيجي الأعمال", icon: "👑", requiredXP: 250 },
+      { id: "b4", title: "خبير ريادة الأعمال", icon: "🏆", requiredXP: 400 }
+    ];
+
+    // STATE MANAGEMENT WITH LOCALSTORAGE
+    let appState = {
+      xp: 0,
+      completedTopics: [],
+      solvedQuizzes: [],
+      bmcData: {},
+      swotData: {}
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('agaa_business_app_data');
+        if (saved) {
+          appState = Object.assign(appState, JSON.parse(saved));
+        }
+      } catch (e) {
+        console.error("Failed to load state", e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('agaa_business_app_data', JSON.stringify(appState));
+      } catch (e) {
+        console.error("Failed to save state", e);
+      }
+      updateUIHeader();
+    }
+
+    // INITIALIZATION & UI RENDERING
+    let currentModalTopicId = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderCurriculum();
+      renderQuizzes();
+      renderBadges();
+      calculateBreakEven();
+      loadToolData();
+      updateUIHeader();
+    });
+
+    function updateUIHeader() {
+      // Calculate total topics
+      let totalTopics = 0;
+      CURRICULUM.forEach(m => totalTopics += m.topics.length);
+      const completedCount = appState.completedTopics.length;
+
+      const pct = totalTopics > 0 ? Math.round((completedCount / totalTopics) * 100) : 0;
+      document.getElementById('overall-progress').style.width = `${pct}%`;
+      document.getElementById('progress-text').textContent = `${pct}%`;
+      document.getElementById('user-xp').textContent = `${appState.xp} XP`;
+      document.getElementById('stats-summary').textContent = `إجمالي الدروس المكتملة: ${completedCount} / ${totalTopics}`;
+
+      // Rank Title
+      let rank = "رائد أعمال مبتدئ";
+      if (appState.xp >= 400) rank = "خبير ومتحدث ريادي";
+      else if (appState.xp >= 250) rank = "مدير استراتيجي";
+      else if (appState.xp >= 100) rank = "مؤسس مشروع نشط";
+      document.getElementById('user-rank').textContent = rank;
+
+      renderBadges();
+    }
+
+    function renderCurriculum() {
+      const container = document.getElementById('modules-container');
+      container.innerHTML = '';
+
+      CURRICULUM.forEach((mod) => {
+        const modCard = document.createElement('div');
+        modCard.className = 'module-card';
+
+        const topicsHtml = mod.topics.map(topic => {
+          const isDone = appState.completedTopics.includes(topic.id);
+          return `
+            <div class="topic-item" onclick="openTopicModal('${topic.id}')">
+              <span style="font-size: 0.95rem; font-weight: 600;">${topic.title}</span>
+              <span class="topic-status ${isDone ? 'completed' : ''}">
+                ${isDone ? '✓ مكتمل' : 'قراءة 📖'}
+              </span>
+            </div>
+          `;
+        }).join('');
+
+        modCard.innerHTML = `
+          <div class="module-header" onclick="toggleModuleExpand('${mod.id}')">
+            <div class="module-info">
+              <div class="module-num">${mod.icon}</div>
+              <div>
+                <h3 style="font-size: 1rem; color: #fff;">${mod.title}</h3>
+                <span style="font-size: 0.8rem; color: var(--text-muted);">${mod.topics.length} دروس تعليمية</span>
+              </div>
+            </div>
+            <span id="arrow-${mod.id}" style="color: var(--text-muted);">▼</span>
+          </div>
+          <div id="topics-box-${mod.id}" class="topic-list">
+            ${topicsHtml}
+          </div>
+        `;
+
+        container.appendChild(modCard);
+      });
+    }
+
+    function toggleModuleExpand(id) {
+      const box = document.getElementById(`topics-box-${id}`);
+      const arrow = document.getElementById(`arrow-${id}`);
+      if (box.classList.contains('hidden')) {
+        box.classList.remove('hidden');
+        arrow.textContent = '▼';
+      } else {
+        box.classList.add('hidden');
+        arrow.textContent = '◀';
+      }
+    }
+
+    // TOPIC READER MODAL
+    function openTopicModal(topicId) {
+      currentModalTopicId = topicId;
+      let topicObj = null;
+      CURRICULUM.forEach(m => {
+        const found = m.topics.find(t => t.id === topicId);
+        if (found) topicObj = found;
+      });
+
+      if (!topicObj) return;
+
+      document.getElementById('modal-lesson-title').textContent = topicObj.title;
+      
+      const body = document.getElementById('modal-lesson-body');
+      body.innerHTML = topicObj.content;
+
+      if (topicObj.svg) {
+        const diag = document.createElement('div');
+        diag.className = 'diagram-box';
+        diag.innerHTML = topicObj.svg;
+        body.appendChild(diag);
+      }
+
+      const isCompleted = appState.completedTopics.includes(topicId);
+      const completeBtn = document.getElementById('modal-complete-btn');
+      if (isCompleted) {
+        completeBtn.textContent = '✓ مكتمل سابقاً';
+        completeBtn.style.opacity = '0.6';
+      } else {
+        completeBtn.textContent = '✓ إكمال الدرس (+50 XP)';
+        completeBtn.style.opacity = '1';
+      }
+
+      document.getElementById('lesson-modal').classList.remove('hidden');
+    }
+
+    function closeLessonModal() {
+      document.getElementById('lesson-modal').classList.add('hidden');
+      currentModalTopicId = null;
+    }
+
+    function markCurrentTopicComplete() {
+      if (!currentModalTopicId) return;
+      if (!appState.completedTopics.includes(currentModalTopicId)) {
+        appState.completedTopics.push(currentModalTopicId);
+        appState.xp += 50;
+        saveState();
+        renderCurriculum();
+      }
+      closeLessonModal();
+    }
+
+    // VIEW SWITCHING
+    function switchView(viewName, btnEl) {
+      document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+      
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+    }
+
+    function switchToolTab(toolName) {
+      document.querySelectorAll('.tool-content').forEach(t => t.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+      document.getElementById(`tool-${toolName}`).classList.remove('hidden');
+      event.target.classList.add('active');
+    }
+
+    // TOOL 1: BREAK EVEN CALCULATOR
+    function calculateBreakEven() {
+      const fixed = parseFloat(document.getElementById('calc-fixed-cost').value) || 0;
+      const price = parseFloat(document.getElementById('calc-unit-price').value) || 0;
+      const cost = parseFloat(document.getElementById('calc-unit-cost').value) || 0;
+
+      const margin = price - cost;
+      const resultsDiv = document.getElementById('breakeven-results');
+
+      if (margin <= 0) {
+        resultsDiv.innerHTML = `<p style="color: var(--danger);">⚠️ يجب أن يكون سعر البيع أكبر من التكلفة المتغيرة للوحدة لتحقيق أرباح!</p>`;
+        return;
+      }
+
+      const breakEvenUnits = Math.ceil(fixed / margin);
+      const breakEvenRevenue = breakEvenUnits * price;
+
+      resultsDiv.innerHTML = `
+        <div style="display: flex; justify-content: space-around; width: 100%; margin-bottom: 15px;">
+          <div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">وحدات التعادل المطلوب بيعها</div>
+            <div style="font-size: 1.6rem; font-weight: bold; color: var(--secondary);">${breakEvenUnits.toLocaleString()} وحدة</div>
+          </div>
+          <div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">إجمالي قيمة مبيعات التعادل</div>
+            <div style="font-size: 1.6rem; font-weight: bold; color: var(--primary);">${breakEvenRevenue.toLocaleString()} SAR/$</div>
+          </div>
+        </div>
+        
+        <svg viewBox="0 0 360 140" width="100%">
+          <rect x="0" y="0" width="360" height="140" fill="#0f172a" rx="6"/>
+          <!-- Axis -->
+          <line x1="40" y1="120" x2="340" y2="120" stroke="#475569" stroke-width="2"/>
+          <line x1="40" y1="20" x2="40" y2="120" stroke="#475569" stroke-width="2"/>
+          
+          <!-- Fixed Cost -->
+          <line x1="40" y1="80" x2="320" y2="80" stroke="#ef4444" stroke-width="2" stroke-dasharray="4"/>
+          <!-- Total Cost -->
+          <line x1="40" y1="80" x2="300" y2="30" stroke="#f59e0b" stroke-width="2"/>
+          <!-- Revenue -->
+          <line x1="40" y1="120" x2="300" y2="20" stroke="#10b981" stroke-width="2.5"/>
+
+          <circle cx="205" cy="48" r="5" fill="#6366f1"/>
+          <text x="205" y="38" fill="#fff" text-anchor="middle" font-size="10" font-weight="bold">نقطة التعادل</text>
+        </svg>
+      `;
+    }
+
+    // TOOL 2 & 3: BMC & SWOT SAVING
+    function saveBMC() {
+      const keys = ['partners', 'activities', 'value', 'relations', 'segments', 'resources', 'channels', 'costs', 'revenues'];
+      appState.bmcData = {};
+      keys.forEach(k => {
+        const el = document.getElementById(`bmc-${k}`);
+        if (el) appState.bmcData[k] = el.value;
+      });
+      saveState();
+      alert('✅ تم حفظ نموذج العمل التجاري بنجاح!');
+    }
+
+    function saveSWOT() {
+      const keys = ['s', 'w', 'o', 't'];
+      appState.swotData = {};
+      keys.forEach(k => {
+        const el = document.getElementById(`swot-${k}`);
+        if (el) appState.swotData[k] = el.value;
+      });
+      saveState();
+      alert('✅ تم حفظ تحليل SWOT بنجاح!');
+    }
+
+    function loadToolData() {
+      if (appState.bmcData) {
+        Object.keys(appState.bmcData).forEach(k => {
+          const el = document.getElementById(`bmc-${k}`);
+          if (el) el.value = appState.bmcData[k];
+        });
+      }
+      if (appState.swotData) {
+        Object.keys(appState.swotData).forEach(k => {
+          const el = document.getElementById(`swot-${k}`);
+          if (el) el.value = appState.swotData[k];
+        });
+      }
+    }
+
+    // QUIZZES ENGINE
+    function renderQuizzes() {
+      const container = document.getElementById('quizzes-container');
+      container.innerHTML = '';
+
+      QUIZZES.forEach((q, idx) => {
+        const qCard = document.createElement('div');
+        qCard.className = 'card';
+        qCard.style.background = 'var(--bg-main)';
+        
+        const isSolved = appState.solvedQuizzes.includes(q.id);
+
+        const optionsHtml = q.options.map((opt, oIdx) => `
+          <div class="quiz-option ${isSolved && oIdx === q.correct ? 'correct' : ''}" 
+               onclick="submitQuiz('${q.id}', ${oIdx}, this)">
+            ${opt}
+          </div>
+        `).join('');
+
+        qCard.innerHTML = `
+          <div class="card-header">
+            <h4 style="font-size: 1rem; color: #fff;">السؤال ${idx + 1}: ${q.question}</h4>
+            <span style="font-size: 0.8rem; color: var(--accent);">+${q.xp} XP</span>
+          </div>
+          <div>${optionsHtml}</div>
+          <div id="quiz-msg-${q.id}" style="margin-top: 10px; font-size: 0.85rem; font-weight: 600;"></div>
+        `;
+        container.appendChild(qCard);
+      });
+    }
+
+    function submitQuiz(quizId, selectedIdx, optionEl) {
+      if (appState.solvedQuizzes.includes(quizId)) return;
+
+      const quiz = QUIZZES.find(q => q.id === quizId);
+      const msgEl = document.getElementById(`quiz-msg-${quizId}`);
+
+      if (selectedIdx === quiz.correct) {
+        optionEl.classList.add('correct');
+        msgEl.style.color = 'var(--secondary)';
+        msgEl.textContent = '🎉 إجابة صحيحة! أحسنت.';
+        appState.solvedQuizzes.push(quizId);
+        appState.xp += quiz.xp;
+        saveState();
+      } else {
+        optionEl.classList.add('wrong');
+        msgEl.style.color = 'var(--danger)';
+        msgEl.textContent = '❌ إجابة خاطئة، حاول مرة أخرى.';
+      }
+    }
+
+    // BADGES RENDERER
+    function renderBadges() {
+      const container = document.getElementById('badges-container');
+      container.innerHTML = '';
+
+      BADGES.forEach(badge => {
+        const isUnlocked = appState.xp >= badge.requiredXP;
+        const bEl = document.createElement('div');
+        bEl.className = `badge-item ${isUnlocked ? 'unlocked' : ''}`;
+        bEl.innerHTML = `
+          <div class="badge-icon">${badge.icon}</div>
+          <div class="badge-title">${badge.title}</div>
+          <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 4px;">${badge.requiredXP} XP</div>
+        `;
+        container.appendChild(bEl);
+      });
+    }
+  </script>
+</body>
+</html>
