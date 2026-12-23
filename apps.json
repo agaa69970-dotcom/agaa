@@ -127,6 +127,26 @@
     "shot-becnes-3.jpg",
     "shot-becnes-4.jpg"
    ]
+  },
+  {
+   "id": "hkaey",
+   "name": "رؤى وحكايات",
+   "emoji": "❤️",
+   "tagline": "استمتع",
+   "cat": "شعر",
+   "status": "متاح",
+   "desc": "قصص عربية",
+   "features": [
+    "استمع لاقدم القصص العربيه",
+    "استمع بالصوت"
+   ],
+   "tags": [],
+   "url": "hkaey.html",
+   "icon": "shot-hkaey-icon.jpg",
+   "shots": [
+    "shot-hkaey-1.jpg",
+    "shot-hkaey-2.jpg"
+   ]
   }
  ]
 }
