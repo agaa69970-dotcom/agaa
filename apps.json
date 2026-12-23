@@ -105,6 +105,28 @@
     "shot-zakherzip-3.jpg",
     "shot-zakherzip-4.jpg"
    ]
+  },
+  {
+   "id": "becnes",
+   "name": "رواد الأعمال",
+   "emoji": "❤️",
+   "tagline": "تعلم اسس الادارة الشاملة",
+   "cat": "تعليم",
+   "status": "متاح",
+   "desc": "ضوابط الادارة الأعمال",
+   "features": [
+    "في تطبيق رواد الأعمال انت في مختبر يومي",
+    "تعلم الادارة وكيف تديير اعمالك"
+   ],
+   "tags": [],
+   "url": "becnes.html",
+   "icon": "shot-becnes-icon.jpg",
+   "shots": [
+    "shot-becnes-1.jpg",
+    "shot-becnes-2.jpg",
+    "shot-becnes-3.jpg",
+    "shot-becnes-4.jpg"
+   ]
   }
  ]
 }
