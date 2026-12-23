@@ -1,0 +1,2271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>راوي الحكايات - قصص عربية مصورة وناطقة</title>
+<style>
+  :root {
+    --bg-main: #0d1117;
+    --bg-card: #161b22;
+    --bg-elevated: #21262d;
+    --accent-gold: #f59e0b;
+    --accent-gold-glow: rgba(245, 158, 11, 0.25);
+    --accent-amber: #d97706;
+    --accent-cyan: #06b6d4;
+    --accent-emerald: #10b981;
+    --accent-rose: #f43f5e;
+    --text-primary: #f0f6fc;
+    --text-secondary: #8b949e;
+    --border-soft: rgba(240, 246, 252, 0.1);
+    --border-glow: rgba(245, 158, 11, 0.4);
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 22px;
+    --font-reading: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  }
+
+  /* Reading theme variations */
+  body.theme-sepia {
+    --bg-main: #fbf0d9;
+    --bg-card: #f4e4c1;
+    --bg-elevated: #ebd7ae;
+    --text-primary: #3d2b1f;
+    --text-secondary: #6e5440;
+    --border-soft: rgba(61, 43, 31, 0.15);
+    --accent-gold: #b45309;
+    --accent-gold-glow: rgba(180, 83, 9, 0.2);
+  }
+
+  body.theme-light {
+    --bg-main: #f8fafc;
+    --bg-card: #ffffff;
+    --bg-elevated: #f1f5f9;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --border-soft: rgba(15, 23, 42, 0.1);
+    --accent-gold: #d97706;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-reading);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    padding-bottom: 70px;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-main); }
+  ::-webkit-scrollbar-thumb { background: var(--border-soft); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent-gold); }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(13, 17, 23, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border-soft);
+  }
+  body.theme-sepia header { background: rgba(251, 240, 217, 0.92); }
+  body.theme-light header { background: rgba(255, 255, 255, 0.92); }
+
+  .header-wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .brand-logo-ico {
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, #f59e0b, #ef4444);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 0 15px var(--accent-gold-glow);
+  }
+
+  .brand-title h1 {
+    font-size: 19px;
+    font-weight: 900;
+    line-height: 1.1;
+    background: linear-gradient(90deg, #f59e0b, #fbbf24, #f43f5e);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  body.theme-sepia .brand-title h1, body.theme-light .brand-title h1 {
+    background: none;
+    -webkit-text-fill-color: initial;
+    color: var(--accent-gold);
+  }
+
+  .brand-title span {
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .icon-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    color: var(--text-primary);
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+  }
+  .icon-btn:hover {
+    border-color: var(--accent-gold);
+    box-shadow: 0 0 10px var(--accent-gold-glow);
+    transform: translateY(-1px);
+  }
+  .icon-btn.primary {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #fff;
+    border: none;
+  }
+
+  /* Main Container */
+  main {
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 16px;
+    flex: 1;
+  }
+
+  /* Hero Section */
+  .hero-box {
+    background: radial-gradient(circle at 85% 15%, rgba(245, 158, 11, 0.2), transparent 45%),
+                radial-gradient(circle at 15% 85%, rgba(6, 182, 212, 0.15), transparent 45%),
+                linear-gradient(135deg, var(--bg-card) 0%, var(--bg-elevated) 100%);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-badge {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: var(--accent-gold);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+
+  .hero-headline {
+    font-size: 24px;
+    font-weight: 900;
+    line-height: 1.3;
+  }
+  @media(min-width: 768px) {
+    .hero-headline { font-size: 30px; }
+  }
+
+  .hero-sub {
+    color: var(--text-secondary);
+    font-size: 14px;
+    max-width: 650px;
+    line-height: 1.6;
+  }
+
+  /* Filters & Tabs */
+  .catalog-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .filter-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .tab-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    color: var(--text-secondary);
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tab-btn:hover {
+    color: var(--text-primary);
+    border-color: var(--accent-gold);
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 4px 14px var(--accent-gold-glow);
+  }
+
+  .search-box {
+    position: relative;
+    min-width: 240px;
+    flex: 1;
+    max-width: 340px;
+  }
+
+  .search-input {
+    width: 100%;
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: 24px;
+    padding: 8px 36px 8px 14px;
+    color: var(--text-primary);
+    font-size: 13px;
+    outline: none;
+    transition: 0.2s;
+  }
+  .search-input:focus {
+    border-color: var(--accent-gold);
+  }
+  .search-ico {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+    font-size: 13px;
+    pointer-events: none;
+  }
+
+  /* Stories Grid */
+  .stories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .story-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .story-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--border-glow);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+  }
+
+  .card-banner {
+    height: 170px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.1), rgba(0,0,0,0.5)), var(--bg-elevated);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-category-tag {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(0,0,0,0.65);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--border-soft);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    z-index: 2;
+  }
+
+  .card-fav-btn {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--border-soft);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    cursor: pointer;
+    color: #fff;
+    z-index: 3;
+    transition: transform 0.2s;
+  }
+  .card-fav-btn:hover { transform: scale(1.15); }
+  .card-fav-btn.active { color: #f43f5e; }
+
+  .card-character-preview {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s;
+  }
+  .story-card:hover .card-character-preview {
+    transform: scale(1.06);
+  }
+
+  .card-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 8px;
+  }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1.4;
+  }
+
+  .card-desc {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-footer {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .card-btn-read {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-soft);
+    color: var(--accent-gold);
+    font-weight: 800;
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s;
+  }
+  .story-card:hover .card-btn-read {
+    background: var(--accent-gold);
+    color: #fff;
+    border-color: var(--accent-gold);
+  }
+
+  /* Story Reader View (Overlay / Modal Fullscreen) */
+  .reader-view {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: var(--bg-main);
+    display: none;
+    flex-direction: column;
+    overflow-y: auto;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .reader-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(13, 17, 23, 0.94);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border-soft);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  body.theme-sepia .reader-header { background: rgba(251, 240, 217, 0.94); }
+  body.theme-light .reader-header { background: rgba(255, 255, 255, 0.94); }
+
+  .reader-title-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .reader-title {
+    font-size: 16px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .reader-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .reader-body {
+    max-width: 900px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    flex: 1;
+  }
+
+  /* Comic Scene Container */
+  .comic-panel-wrapper {
+    background: var(--bg-card);
+    border: 2px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: border-color 0.3s;
+  }
+
+  .comic-art-frame {
+    width: 100%;
+    height: 320px;
+    background: radial-gradient(circle at center, #242c38 0%, #11151c 100%);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-bottom: 2px solid var(--border-soft);
+  }
+  body.theme-sepia .comic-art-frame {
+    background: radial-gradient(circle at center, #ead5a8 0%, #d8be8d 100%);
+  }
+  body.theme-light .comic-art-frame {
+    background: radial-gradient(circle at center, #e2e8f0 0%, #cbd5e1 100%);
+  }
+
+  /* Speech Dialog Bubble on Comic */
+  .speech-bubble {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    max-width: 500px;
+    margin: 0 auto;
+    background: rgba(13, 17, 23, 0.92);
+    border: 2px solid var(--accent-gold);
+    border-radius: var(--radius-md);
+    padding: 12px 18px;
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    font-size: 14px;
+    line-height: 1.5;
+    animation: popBubble 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 5;
+  }
+  body.theme-sepia .speech-bubble {
+    background: rgba(255, 250, 240, 0.95);
+    color: #332211;
+  }
+  body.theme-light .speech-bubble {
+    background: rgba(255, 255, 255, 0.95);
+    color: #111;
+  }
+
+  .speech-character-tag {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--accent-gold);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  @keyframes popBubble {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  /* Story Text Box (Narrator Text) */
+  .narrator-box {
+    padding: 20px 24px;
+    background: var(--bg-card);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .narrator-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--accent-gold);
+  }
+
+  .narrator-text {
+    font-size: 18px;
+    line-height: 1.8;
+    color: var(--text-primary);
+    text-align: justify;
+    transition: font-size 0.2s;
+  }
+
+  .narrator-text span.speaking-word {
+    background: var(--accent-gold-glow);
+    color: var(--accent-gold);
+    padding: 2px 4px;
+    border-radius: 4px;
+  }
+
+  /* Audio Narrator Bar Controls */
+  .audio-controller-bar {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-md);
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .audio-main-ctrls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .audio-play-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    border: none;
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 15px var(--accent-gold-glow);
+    transition: transform 0.2s;
+  }
+  .audio-play-btn:hover { transform: scale(1.08); }
+
+  .audio-state-text {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Audio Sound Waves Animation */
+  .sound-waves {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 16px;
+  }
+  .wave-bar {
+    width: 3px;
+    background: var(--accent-gold);
+    border-radius: 3px;
+    animation: waveBounce 1s infinite ease-in-out;
+  }
+  .wave-bar:nth-child(1) { height: 8px; animation-delay: 0.1s; }
+  .wave-bar:nth-child(2) { height: 16px; animation-delay: 0.3s; }
+  .wave-bar:nth-child(3) { height: 10px; animation-delay: 0.2s; }
+  .wave-bar:nth-child(4) { height: 14px; animation-delay: 0.4s; }
+
+  @keyframes waveBounce {
+    0%, 100% { transform: scaleY(0.4); }
+    50% { transform: scaleY(1); }
+  }
+
+  .audio-settings-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .speed-selector {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    color: var(--text-primary);
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  /* Slide Pagination & Navigation Controls */
+  .scene-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+  }
+
+  .nav-scene-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    color: var(--text-primary);
+    padding: 10px 20px;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: 0.2s;
+  }
+  .nav-scene-btn:hover:not(:disabled) {
+    border-color: var(--accent-gold);
+    color: var(--accent-gold);
+  }
+  .nav-scene-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .scene-indicators {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .scene-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--border-soft);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .scene-dot.active {
+    width: 24px;
+    border-radius: 10px;
+    background: var(--accent-gold);
+  }
+
+  /* Story Moral & Quiz Interactive Box */
+  .story-conclusion-box {
+    display: none;
+    background: var(--bg-card);
+    border: 2px dashed var(--accent-gold);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .moral-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--accent-emerald);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+
+  .moral-title {
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    color: var(--text-primary);
+  }
+
+  .moral-content {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 18px;
+  }
+
+  .quiz-section {
+    background: var(--bg-elevated);
+    padding: 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-soft);
+  }
+
+  .quiz-question {
+    font-size: 14px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    color: var(--text-primary);
+  }
+
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .quiz-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    color: var(--text-primary);
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: right;
+    transition: all 0.2s;
+  }
+  .quiz-btn:hover { border-color: var(--accent-gold); }
+  .quiz-btn.correct { background: rgba(16, 185, 129, 0.2); border-color: var(--accent-emerald); color: var(--accent-emerald); }
+  .quiz-btn.wrong { background: rgba(244, 63, 94, 0.2); border-color: var(--accent-rose); color: var(--accent-rose); }
+
+  /* Story Creator / Custom Story Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 250;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .modal-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 580px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+  }
+
+  .modal-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-title {
+    font-size: 17px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .close-modal {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 20px;
+    cursor: pointer;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-secondary);
+  }
+
+  .form-input, .form-textarea, .form-select {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    color: var(--text-primary);
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus, .form-textarea:focus, .form-select:focus {
+    border-color: var(--accent-gold);
+  }
+
+  /* Bottom Navigation for Mobile */
+  .mobile-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(13, 17, 23, 0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border-soft);
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 12px;
+    z-index: 90;
+  }
+  body.theme-sepia .mobile-bottom-nav { background: rgba(251, 240, 217, 0.96); }
+  body.theme-light .mobile-bottom-nav { background: rgba(255, 255, 255, 0.96); }
+
+  .bnav-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .bnav-btn.active { color: var(--accent-gold); }
+  .bnav-btn span:first-child { font-size: 18px; }
+
+  /* Toast Notification */
+  #toast {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--bg-elevated);
+    border: 1px solid var(--accent-gold);
+    color: var(--text-primary);
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Confetti Canvas */
+  #confetti-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 300;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<!-- Header -->
+<header>
+  <div class="header-wrap">
+    <div class="brand" onclick="closeReader()">
+      <div class="brand-logo-ico">📜</div>
+      <div class="brand-title">
+        <h1>راوي الحكايات</h1>
+        <span>قصص عربية مصورة وناطقة</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button class="icon-btn" onclick="toggleTheme()" title="تبديل وضع القراءة">
+        <span id="theme-icon">🌙</span>
+        <span id="theme-text" style="display:none;">الوضع</span>
+      </button>
+
+      <button class="icon-btn primary" onclick="openStoryCreator()">
+        <span>✍️</span>
+        <span class="btn-text">ألّف قصة</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Main Story Library View -->
+<main id="library-view">
+  <!-- Hero Section -->
+  <section class="hero-box">
+    <div class="hero-badge">✨ مسرح الأدب والنوادر العربي</div>
+    <h2 class="hero-headline">اكتشف أروع الحكايات التاريخية ونوادر العرب المصورة بالصوت المعبر</h2>
+    <p class="hero-sub">انغمس في عالم البطولات التاريخية كفروسية عنترة وكرم حاتم الطائي، أو استمتع بضحكات وطرائف جحا وأشعب الذكية، مع تجربة قراءة تفاعلية ورسومات شخصيات متقنة.</p>
+  </section>
+
+  <!-- Filter & Search Controls -->
+  <div class="catalog-bar">
+    <div class="filter-tabs" id="filter-tabs">
+      <button class="tab-btn active" onclick="setCategory('all')">🌟 جميع القصص</button>
+      <button class="tab-btn" onclick="setCategory('تاريخي')">⚔️ تاريخية وبطولية</button>
+      <button class="tab-btn" onclick="setCategory('مضحك')">😂 طرائف ونوادر</button>
+      <button class="tab-btn" onclick="setCategory('favorites')">❤️ المفضلة</button>
+      <button class="tab-btn" onclick="setCategory('custom')">✍️ مؤلفاتي</button>
+    </div>
+
+    <div class="search-box">
+      <span class="search-ico">🔍</span>
+      <input type="text" class="search-input" id="search-input" placeholder="ابحث باسم القصة أو الشخصية..." oninput="handleSearch(this.value)">
+    </div>
+  </div>
+
+  <!-- Stories Grid -->
+  <div class="stories-grid" id="stories-container"></div>
+</main>
+
+<!-- Story Reader View (Interactive Comic & Audio) -->
+<section class="reader-view" id="reader-view">
+  <div class="reader-header">
+    <div class="reader-title-box">
+      <button class="icon-btn" onclick="closeReader()" title="إغلاق والرجوع للمكتبة">
+        <span>⬅️</span>
+        <span>رجوع</span>
+      </button>
+      <h3 class="reader-title" id="reader-story-title">عنوان القصة</h3>
+    </div>
+
+    <div class="reader-tools">
+      <button class="icon-btn" onclick="adjustFontSize(-1)" title="تصغير الخط">A-</button>
+      <button class="icon-btn" onclick="adjustFontSize(1)" title="تكبير الخط">A+</button>
+      <button class="icon-btn" id="reader-fav-btn" onclick="toggleCurrentFavorite()">❤️</button>
+    </div>
+  </div>
+
+  <div class="reader-body">
+    <!-- Visual Comic Panel Frame -->
+    <div class="comic-panel-wrapper">
+      <div class="comic-art-frame" id="comic-art-frame">
+        <!-- SVG Character & Scene Injected Here -->
+      </div>
+      <div class="speech-bubble" id="speech-bubble" style="display:none;">
+        <div class="speech-character-tag" id="speech-character">🗣️ المتحدث:</div>
+        <div id="speech-dialog">حوار الشخصية...</div>
+      </div>
+    </div>
+
+    <!-- Audio Narrator Control Bar -->
+    <div class="audio-controller-bar">
+      <div class="audio-main-ctrls">
+        <button class="audio-play-btn" id="audio-play-btn" onclick="toggleAudioNarration()" title="استماع للراوي">
+          <span id="play-btn-icon">🔊</span>
+        </button>
+        <div class="audio-state-text">
+          <span id="audio-status-label">الراوي الصوتي جاهز</span>
+          <div class="sound-waves" id="sound-waves" style="display:none;">
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="audio-settings-group">
+        <span>السرعة:</span>
+        <select class="speed-selector" id="speed-select" onchange="changeSpeechRate(this.value)">
+          <option value="0.85">0.85x (هادئ)</option>
+          <option value="1" selected>1.0x (طبيعي)</option>
+          <option value="1.2">1.2x (سريع)</option>
+        </select>
+        <button class="icon-btn" style="padding: 4px 8px; font-size: 11px;" onclick="replayAudio()" title="إعادة تشغيل الصوت">🔄 إعادة</button>
+      </div>
+    </div>
+
+    <!-- Narrator Text Box -->
+    <div class="narrator-box">
+      <div class="narrator-indicator">
+        <span id="scene-counter-badge">المشهد 1 من 4</span>
+        <span id="story-category-label">تاريخي</span>
+      </div>
+      <p class="narrator-text" id="narrator-text-content">نص السرد القصصي المشوق...</p>
+    </div>
+
+    <!-- Navigation between scenes -->
+    <div class="scene-navigation">
+      <button class="nav-scene-btn" id="prev-scene-btn" onclick="prevScene()">
+        <span>➡️</span> المشهد السابق
+      </button>
+
+      <div class="scene-indicators" id="scene-indicators"></div>
+
+      <button class="nav-scene-btn" id="next-scene-btn" onclick="nextScene()">
+        المشهد التالي <span>⬅️</span>
+      </button>
+    </div>
+
+    <!-- Story Conclusion & Quiz (Shows on last scene) -->
+    <div class="story-conclusion-box" id="story-conclusion-box">
+      <div class="moral-badge">💡 العبرة والحكمة المستفادة</div>
+      <h4 class="moral-title" id="conclusion-moral-title">الدرس العظيم</h4>
+      <p class="moral-content" id="conclusion-moral-desc">وصف العبرة المستخلصة من هذه القصة...</p>
+
+      <div class="quiz-section">
+        <div class="quiz-question" id="quiz-question-text">سؤال الذكاء حول القصة:</div>
+        <div class="quiz-options" id="quiz-options-container"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Story Creator Modal -->
+<div class="modal-overlay" id="creator-modal">
+  <div class="modal-box">
+    <div class="modal-top">
+      <h3 class="modal-title"><span>✍️</span> تأليف قصة عربية مصورة جديدة</h3>
+      <button class="close-modal" onclick="closeModal('creator-modal')">✕</button>
+    </div>
+
+    <form onsubmit="handleCreateStory(event)" style="display: flex; flex-direction: column; gap: 12px;">
+      <div class="form-group">
+        <label class="form-label">عنوان القصة *</label>
+        <input type="text" class="form-input" id="new-story-title" required placeholder="مثال: ذكاء القاضي إياس">
+      </div>
+
+      <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="form-group">
+          <label class="form-label">نوع القصة *</label>
+          <select class="form-select" id="new-story-category" required>
+            <option value="تاريخي">⚔️ تاريخي وبطولي</option>
+            <option value="مضحك">😂 مضحك ونوادر</option>
+            <option value="حكمة">📖 حكمة وعبرة</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">الشخصية الرئيسية *</label>
+          <select class="form-select" id="new-story-character" required>
+            <option value="juha">👳‍♂️ جحا الحكيم والمضحك</option>
+            <option value="antarah">🛡️ فارس وبطل عربي</option>
+            <option value="hatim">⛺ كريم العرب والبادية</option>
+            <option value="ashab">🍗 أشعب الطريف</option>
+            <option value="king">👑 الملك العادل</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">نبذة ملخصة *</label>
+        <input type="text" class="form-input" id="new-story-desc" required placeholder="سطر يلخص فكرة القصة الممتعة...">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">نص المشهد الأول (السرد) *</label>
+        <textarea class="form-textarea" id="new-scene-1-narration" rows="2" required placeholder="في يوم من الأيام كان البطل يتجول في السوق..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">حوار المشهد الأول (اختياري)</label>
+        <input type="text" class="form-input" id="new-scene-1-dialog" placeholder="مثال: يا قوم، اسمعوا وعوا!">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">نص المشهد الثاني (الحبكة) *</label>
+        <textarea class="form-textarea" id="new-scene-2-narration" rows="2" required placeholder="وفجأة وقع حدث طريف وغير متوقع..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">العبرة المستفادة *</label>
+        <input type="text" class="form-input" id="new-story-moral" required placeholder="الحكمة خير سلاح للإنسان في كل حين.">
+      </div>
+
+      <button type="submit" class="icon-btn primary" style="padding: 12px; justify-content: center; font-size: 14px; margin-top: 6px;">
+        ✨ نشر القصة في مكتبتي
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Mobile Bottom Bar -->
+<nav class="mobile-bottom-nav">
+  <button class="bnav-btn active" id="bnav-home" onclick="setCategory('all'); closeReader();">
+    <span>📚</span>
+    <span>المكتبة</span>
+  </button>
+  <button class="bnav-btn" onclick="setCategory('تاريخي')">
+    <span>⚔️</span>
+    <span>تاريخية</span>
+  </button>
+  <button class="bnav-btn" onclick="setCategory('مضحك')">
+    <span>😂</span>
+    <span>نوادر</span>
+  </button>
+  <button class="bnav-btn" onclick="setCategory('favorites')">
+    <span>❤️</span>
+    <span>المفضلة</span>
+  </button>
+  <button class="bnav-btn" onclick="openStoryCreator()">
+    <span>✍️</span>
+    <span>تأليف</span>
+  </button>
+</nav>
+
+<!-- Notification Toast -->
+<div id="toast">
+  <span id="toast-icon">✨</span>
+  <span id="toast-msg">رسالة إشعار</span>
+</div>
+
+<script>
+/* ==========================================================================
+   RAWI AL-HIKAYAT: CORE DATA & SVG CHARACTER GENERATOR
+   ========================================================================== */
+
+const STORAGE_KEYS = {
+  FAVORITES: 'rawi_favorites',
+  CUSTOM_STORIES: 'rawi_custom_stories',
+  THEME: 'rawi_theme'
+};
+
+// SVG Character Avatars Engine (Generates dynamic expressive character artwork)
+function getCharacterSVG(type, expression = 'normal') {
+  if (type === 'juha') {
+    return `
+      <svg viewBox="0 0 200 200" width="100%" height="100%">
+        <!-- Background Glow -->
+        <circle cx="100" cy="100" r="85" fill="#fef3c7" opacity="0.15" />
+        <!-- Body / Robe -->
+        <path d="M 50 185 Q 100 145 150 185 Z" fill="#0d9488" stroke="#115e59" stroke-width="3"/>
+        <path d="M 85 155 L 100 185 L 115 155 Z" fill="#f8fafc" />
+        <!-- Head -->
+        <ellipse cx="100" cy="105" rx="36" ry="42" fill="#fed7aa" stroke="#ea580c" stroke-width="2"/>
+        <!-- Eyes -->
+        <circle cx="86" cy="100" r="5" fill="#1e293b"/>
+        <circle cx="114" cy="100" r="5" fill="#1e293b"/>
+        <circle cx="88" cy="98" r="1.5" fill="#fff"/>
+        <circle cx="116" cy="98" r="1.5" fill="#fff"/>
+        <!-- Big Juha Nose -->
+        <ellipse cx="100" cy="110" rx="8" ry="12" fill="#fb923c"/>
+        <!-- Mustache & Beard -->
+        <path d="M 80 120 Q 100 128 120 120 Q 100 138 80 120" fill="#475569"/>
+        <path d="M 88 130 Q 100 148 112 130 Z" fill="#cbd5e1" opacity="0.8"/>
+        <!-- Cheerful Smile -->
+        <path d="M 90 126 Q 100 135 110 126" stroke="#991b1b" stroke-width="2" fill="none"/>
+        <!-- Turban (Big round Arabic Turban) -->
+        <ellipse cx="100" cy="70" rx="48" ry="30" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>
+        <path d="M 60 70 Q 100 50 140 70 Q 100 88 60 70" fill="#f1f5f9"/>
+        <circle cx="100" cy="62" r="10" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+        <path d="M 135 70 Q 150 95 142 120" stroke="#f8fafc" stroke-width="7" stroke-linecap="round" fill="none"/>
+      </svg>
+    `;
+  } else if (type === 'antarah') {
+    return `
+      <svg viewBox="0 0 200 200" width="100%" height="100%">
+        <!-- Shield Background -->
+        <circle cx="100" cy="100" r="82" fill="#78350f" stroke="#f59e0b" stroke-width="4" stroke-dasharray="8 4"/>
+        <!-- Warrior Chest Armor -->
+        <path d="M 50 185 Q 100 135 150 185 Z" fill="#1e293b" stroke="#334155" stroke-width="3"/>
+        <line x1="85" y1="150" x2="115" y2="185" stroke="#f59e0b" stroke-width="3"/>
+        <line x1="115" y1="150" x2="85" y2="185" stroke="#f59e0b" stroke-width="3"/>
+        <!-- Fierce Head & Dark skin -->
+        <ellipse cx="100" cy="102" rx="34" ry="40" fill="#78350f" stroke="#451a03" stroke-width="2"/>
+        <!-- Piercing Warrior Eyes -->
+        <path d="M 78 94 Q 88 88 95 94" stroke="#000" stroke-width="3.5" fill="none"/>
+        <path d="M 105 94 Q 112 88 122 94" stroke="#000" stroke-width="3.5" fill="none"/>
+        <circle cx="87" cy="98" r="4.5" fill="#f8fafc"/>
+        <circle cx="113" cy="98" r="4.5" fill="#f8fafc"/>
+        <circle cx="87" cy="98" r="2.5" fill="#000"/>
+        <circle cx="113" cy="98" r="2.5" fill="#000"/>
+        <!-- Rugged Beard -->
+        <path d="M 72 105 Q 100 152 128 105 Z" fill="#09090b"/>
+        <!-- Helmet with Red Plume -->
+        <path d="M 68 85 Q 100 50 132 85 Z" fill="#64748b" stroke="#94a3b8" stroke-width="2"/>
+        <path d="M 95 55 Q 100 25 105 55 Z" fill="#ef4444"/>
+        <circle cx="100" cy="52" r="5" fill="#f59e0b"/>
+        <!-- Spear on side -->
+        <line x1="155" y1="20" x2="155" y2="190" stroke="#ca8a04" stroke-width="4"/>
+        <polygon points="155,5 148,25 162,25" fill="#e2e8f0"/>
+      </svg>
+    `;
+  } else if (type === 'hatim') {
+    return `
+      <svg viewBox="0 0 200 200" width="100%" height="100%">
+        <!-- Desert Campfire Glow -->
+        <circle cx="100" cy="100" r="85" fill="#f97316" opacity="0.2"/>
+        <!-- Generous Sheikh Cloak -->
+        <path d="M 45 185 Q 100 130 155 185 Z" fill="#4338ca" stroke="#312e81" stroke-width="3"/>
+        <path d="M 90 145 L 100 185 L 110 145 Z" fill="#fbbf24"/>
+        <!-- Head -->
+        <ellipse cx="100" cy="102" rx="35" ry="38" fill="#fbd5b5"/>
+        <!-- Kind Welcoming Eyes -->
+        <path d="M 82 96 Q 90 92 94 96" stroke="#451a03" stroke-width="2.5" fill="none"/>
+        <path d="M 106 96 Q 110 92 118 96" stroke="#451a03" stroke-width="2.5" fill="none"/>
+        <circle cx="88" cy="100" r="3.5" fill="#1e1b4b"/>
+        <circle cx="112" cy="100" r="3.5" fill="#1e1b4b"/>
+        <!-- Generous Smile & Majestic Graying Beard -->
+        <path d="M 88 116 Q 100 126 112 116" stroke="#b91c1c" stroke-width="2" fill="none"/>
+        <path d="M 75 110 Q 100 156 125 110 Z" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5"/>
+        <!-- Keffiyeh / Shemagh & Agal -->
+        <path d="M 60 75 Q 100 55 140 75 L 150 145 L 135 155 L 125 105 L 75 105 L 65 155 L 50 145 Z" fill="#ef4444" opacity="0.9"/>
+        <ellipse cx="100" cy="72" rx="38" ry="8" fill="#000" stroke="#f59e0b" stroke-width="2"/>
+        <!-- Arabic Coffee Dallah Silhouette -->
+        <path d="M 148 150 L 156 175 L 140 175 Z" fill="#f59e0b"/>
+      </svg>
+    `;
+  } else if (type === 'ashab') {
+    return `
+      <svg viewBox="0 0 200 200" width="100%" height="100%">
+        <!-- Funny Food Circle Glow -->
+        <circle cx="100" cy="100" r="85" fill="#10b981" opacity="0.15"/>
+        <!-- Plump Body -->
+        <path d="M 40 185 Q 100 120 160 185 Z" fill="#ea580c"/>
+        <!-- Round Cheerful Face -->
+        <circle cx="100" cy="105" r="42" fill="#fed7aa"/>
+        <!-- Wide Greedy Funny Eyes looking at food -->
+        <ellipse cx="85" cy="98" rx="8" ry="11" fill="#fff" stroke="#000" stroke-width="1.5"/>
+        <ellipse cx="115" cy="98" rx="8" ry="11" fill="#fff" stroke="#000" stroke-width="1.5"/>
+        <circle cx="89" cy="101" r="4" fill="#000"/>
+        <circle cx="119" cy="101" r="4" fill="#000"/>
+        <!-- Big Smiling Mouth expecting a feast -->
+        <path d="M 82 122 Q 100 148 118 122 Z" fill="#991b1b" stroke="#7f1d1d" stroke-width="2"/>
+        <path d="M 94 135 Q 100 140 106 135" stroke="#f43f5e" stroke-width="4" stroke-linecap="round"/>
+        <!-- Small Cap / Taqiyah -->
+        <ellipse cx="100" cy="68" rx="32" ry="12" fill="#0284c7" stroke="#0369a1" stroke-width="2"/>
+        <!-- Drumstick Chicken in Hand -->
+        <ellipse cx="150" cy="140" rx="12" ry="8" fill="#d97706" transform="rotate(-30 150 140)"/>
+        <line x1="158" y1="145" x2="168" y2="155" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+    `;
+  } else {
+    // Wise King / Judge
+    return `
+      <svg viewBox="0 0 200 200" width="100%" height="100%">
+        <circle cx="100" cy="100" r="85" fill="#8b5cf6" opacity="0.18"/>
+        <!-- Royal Robe -->
+        <path d="M 45 185 Q 100 135 155 185 Z" fill="#6d28d9" stroke="#4c1d95" stroke-width="3"/>
+        <path d="M 85 140 L 100 185 L 115 140 Z" fill="#fbbf24"/>
+        <!-- Head -->
+        <ellipse cx="100" cy="104" rx="34" ry="40" fill="#fcd34d"/>
+        <!-- Calm Wise Eyes -->
+        <ellipse cx="88" cy="98" rx="4" ry="3" fill="#1e1b4b"/>
+        <ellipse cx="112" cy="98" rx="4" ry="3" fill="#1e1b4b"/>
+        <!-- Majestic White Beard -->
+        <path d="M 75 110 Q 100 160 125 110 Z" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+        <!-- Golden Crown of Wisdom -->
+        <polygon points="70,72 82,50 100,65 118,50 130,72" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+        <circle cx="100" cy="64" r="3.5" fill="#ef4444"/>
+        <circle cx="82" cy="52" r="2.5" fill="#06b6d4"/>
+        <circle cx="118" cy="52" r="2.5" fill="#10b981"/>
+      </svg>
+    `;
+  }
+}
+
+// Built-in Arabic Stories Database (Rich, multi-scene comic style)
+const INITIAL_STORIES = [
+  {
+    id: "story-juha-donkey",
+    title: "جحا وحماره الضائع في السوق",
+    category: "مضحك",
+    badge: "نوادر جحا الكبرى 😂",
+    character: "juha",
+    author: "من نوادر التراث الشعبي",
+    desc: "موقف فكاهي شهير لجحا حينما ضاع حماره في السوق، فبدأ يحمد الله بصوت مرتفع وسط حيرة وتساؤل الناس!",
+    scenes: [
+      {
+        character: "juha",
+        speakerName: "جحا",
+        dialog: "الحمدُ لله العليّ القدير! الشكرُ لك يا رب في كل وقت وحين!",
+        narration: "خرج جحا إلى سوق المدينة يتبضّع، ولكنه حينما عاد ليركب حماره لم يجده في مكانه! فبدلاً من أن يحزن ويولول، رفع يديه إلى السماء وبدأ يصيح حامداً الله بفرح غريب.",
+        sceneBg: "linear-gradient(135deg, #1e293b, #0f172a)"
+      },
+      {
+        character: "king",
+        speakerName: "رجل من أهل السوق",
+        dialog: "يا جحا، هل أصابك مسّ؟! تفقد حمارك الذي تعيش به وتحمد الله وترقص فرحاً؟!",
+        narration: "تجمهر الناس حول جحا في دهشة بالغة، وظن بعضهم أن الرجل قد فقد عقله من هول الصدمة وخسارة حماره الوحيد في منتصف السوق المزدحم.",
+        sceneBg: "linear-gradient(135deg, #334155, #1e293b)"
+      },
+      {
+        character: "juha",
+        speakerName: "جحا الذكي",
+        dialog: "اسمعوا وعوا يا جهلاء! أحمدُ الله أنني لم أكن راكباً فوق الحمار حين سُرق، وإلا لكنتُ الآن مسروقاً ومفقوداً معه!",
+        narration: "ردّ جحا بمنطق غريب ومضحك جعل السوق كله يرتج من شدة الضحك والتصفيق لطرافة بديهته وتفاؤله العجيب في الشدائد.",
+        sceneBg: "linear-gradient(135deg, #0d9488, #134e4a)"
+      }
+    ],
+    moral: {
+      title: "راحة البال والتفاؤل عند الشدائد",
+      desc: "يعلمنا جحا دوماً أن ننظر للجانب المشرق والمسلّي في أزمات الحياة وألا نترك الهموم تفسد علينا صفو يومنا.",
+      quiz: {
+        q: "لماذا كان جحا يحمد الله بعد أن فُقد حماره؟",
+        options: [
+          { text: "لأنه اشترى حماراً جديداً أغلى ثمناً", correct: false },
+          { text: "لأنه لم يكن راكباً فوقه وإلا سُرق معه!", correct: true },
+          { text: "لأنه كان يكره الحمار ويريد التخلص منه", correct: false }
+        ]
+      }
+    }
+  },
+  {
+    id: "story-antarah-honor",
+    title: "فروسية عنترة بن شداد وعزة النفس",
+    category: "تاريخي",
+    badge: "بطولات الصحراء ⚔️",
+    character: "antarah",
+    author: "أدب الفروسية العربي",
+    desc: "كيف استرد عنترة حريته وحمى قبيلته عبس حينما هجم الأعداء، مبرهناً أن الشجاعة تصنع الأحرار.",
+    scenes: [
+      {
+        character: "antarah",
+        speakerName: "عنترة بن شداد",
+        dialog: "العبدُ لا يحسن الكرّ والفرّ يا أبي، إنما يُحسن الحِلاب والصّر!",
+        narration: "عندما أقبلت خيل الأعداء كالسيل الجارف على ديار عبس، هرع شداد إلى عنترة يستنجد بفروسيته، ولكن عنترة تذكّر أنهم ينادونه عبداً في الرخاء وينسون قدره.",
+        sceneBg: "linear-gradient(135deg, #451a03, #78350f)"
+      },
+      {
+        character: "king",
+        speakerName: "شداد (والد عنترة)",
+        dialog: "كَرّ يا عنترة وأنت حُرّ! أنت فارسنا وحامي حمانا اليوم!",
+        narration: "صاح والده معلناً حريته أمام القبيلة قاطبة، فلم يتردد عنترة لحظة واحدة، فالشهامة وعزة النفس طبع متأصل في قلبه.",
+        sceneBg: "linear-gradient(135deg, #7c2d12, #991b1b)"
+      },
+      {
+        character: "antarah",
+        speakerName: "عنترة البطل",
+        dialog: "إذا كشف الزمان لك القناعا، ومدّ إليك صَرفُ الدهر باعا، فلا تخشى المنية والتقاها!",
+        narration: "امتطى عنترة صهوة جواده كالصاعقة، وفرّق شمل الأعداء بضربات سيفه وصموده، وأنقذ قبيلته مخلداً اسمه كأشجع فرسان العرب عبر التاريخ.",
+        sceneBg: "linear-gradient(135deg, #1e1b4b, #312e81)"
+      }
+    ],
+    moral: {
+      title: "الحرية تُنال بالكرامة والمواقف العظيمة",
+      desc: "أثبت عنترة أن النبل والشرف ليسا بالأنساب المجردة، بل بالأفعال والفروسية والشهامة وقت الشدائد.",
+      quiz: {
+        q: "ماذا قال والد عنترة له ليحثه على الدفاع عن القبيلة؟",
+        options: [
+          { text: "خذ هذا المال واذهب للقتال", correct: false },
+          { text: "كَرّ يا عنترة وأنت حُرّ!", correct: true },
+          { text: "اهرب بعيداً عن الغزاة", correct: false }
+        ]
+      }
+    }
+  },
+  {
+    id: "story-hatim-generosity",
+    title: "حاتم الطائي وإكرام الضيف في الليلة الباردة",
+    category: "تاريخي",
+    badge: "رمز الكرم العربي ⛺",
+    character: "hatim",
+    author: "أخبار العرب وأمثالهم",
+    desc: "في ليلة شاتية قارسة البرد لم يجد حاتم ما يطعمه لأطفاله، لكنه قدم فرسه العزيزة حين طرق بابه ضيف جائع.",
+    scenes: [
+      {
+        character: "hatim",
+        speakerName: "حاتم الطائي",
+        dialog: "أوقدْ فإن الليل ليلٌ قرّ، والريح يا غلامُ ريحٌ صرّ، عسى يرى نارك مَن يمرّ!",
+        narration: "كانت صحراء نجد ترجف برداً وجوعاً في سنة شهباء قاحلة، وكان حاتم يأمر خادمه بإشعال النار على تلة عالية ليهتدي بها أي تائه جائع.",
+        sceneBg: "linear-gradient(135deg, #1c1917, #44403c)"
+      },
+      {
+        character: "ashab",
+        speakerName: "الجار والضيف المسافر",
+        dialog: "يا أبا عدي، أتيتك والبرد قد كاد يهلك صبيتي ولا نجد في خبائنا كسرة خبز!",
+        narration: "دخلت امرأة مع أطفالها ترتعد من الجوع الشديد، ولم يكن في بيت حاتم في تلك الليلة سوى فرسه الأثيرة والوحيدة.",
+        sceneBg: "linear-gradient(135deg, #27272a, #18181b)"
+      },
+      {
+        character: "hatim",
+        speakerName: "حاتم الكريم",
+        dialog: "والله لا يبيت صبيتك جياعاً وفرسي حية! هلموا جميعاً للطعام والدفء!",
+        narration: "نحر حاتم فرسه دون أدنى تردد وأطعم الضيوف وجيرانه وشبع القوم جميعاً، ليبقى اسمه مضرب الأمثال في الجود والكرم على مر العصور.",
+        sceneBg: "linear-gradient(135deg, #831843, #500724)"
+      }
+    ],
+    moral: {
+      title: "الإيثار والجود بالموجود",
+      desc: "الكرم الحقيقي لا يكون من الفائض الزائد، بل حينما تجود وأنت في أمسّ الحاجة، لتنقذ ملهوفاً وترسم بسمة.",
+      quiz: {
+        q: "بماذا ضحى حاتم الطائي في الليلة الشاتية الباردة لإطعام ضيوفه؟",
+        options: [
+          { text: "بفرسه الوحيدة والأثيرة", correct: true },
+          { text: "بخيام القبيلة", correct: false },
+          { text: "بأكياس من الذهب", correct: false }
+        ]
+      }
+    }
+  },
+  {
+    id: "story-ashab-wedding",
+    title: "أشعب الطمّاع ودعوة العرس الخيالية",
+    category: "مضحك",
+    badge: "نوادر الظرفاء 🍗",
+    character: "ashab",
+    author: "كتاب الأذكياء والنوادر",
+    desc: "رأى أشعب جمعاً من الناس يسرعون، فظنها وليمة عامرة وتبعهم، فماذا حدث معه؟",
+    scenes: [
+      {
+        character: "ashab",
+        speakerName: "أشعب الطماع",
+        dialog: "أشمّ رائحة اللحم والشواء! إلى أين يهرول هذا الجمع الغفير إلا لوليمة عظيمة؟!",
+        narration: "كان أشعب لا يسمع بقدوم طعام إلا وكان أول الحاضرين، فرأى جماعة من الناس يسرعون الخطى في دروب المدينة فتبعهم لاهثاً وراء الرائحة المتخيلة.",
+        sceneBg: "linear-gradient(135deg, #7c2d12, #451a03)"
+      },
+      {
+        character: "king",
+        speakerName: "أحد الماشين",
+        dialog: "يا أشعب! إلى أين تتبعنا؟ نحن متجهون إلى دار الوالي ليؤدبنا على شجار بالشارع!",
+        narration: "التفت القوم إليه مستغربين ملاحقته لهم حتى باب قصر الوالي ومجلس الحرس، ولكن شهيته كانت قد أعمت بصيرته تماماً.",
+        sceneBg: "linear-gradient(135deg, #1e293b, #0f172a)"
+      },
+      {
+        character: "ashab",
+        speakerName: "أشعب الضاحك",
+        dialog: "ظننتكم ذاهبين لوليمة عرس! أما وقد وصلنا للوالي، فلعل في السجن طعاماً أشهى من صيام النهار!",
+        narration: "ضحك الوالي وحراسه حتى استلقوا على أقفيتهم من طرافة أشعب وحبه الشديد للطعام، وأمر له بصينية شواء فاخرة وجائزة لظرفه.",
+        sceneBg: "linear-gradient(135deg, #065f46, #022c22)"
+      }
+    ],
+    moral: {
+      title: "سرعة البديهة والضحك كعلاج للمواقف الحرجة",
+      desc: "استطاع أشعب بنكتته وظرافته تحويل موقف محرج وعقوبة محتملة إلى وليمة وجائزة.",
+      quiz: {
+        q: "إلى أين كان يتجه الجمع الذين تبعهم أشعب؟",
+        options: [
+          { text: "إلى دار الوالي للمحاسبة", correct: true },
+          { text: "إلى مطعم الكباب", correct: false },
+          { text: "إلى سباق الخيل", correct: false }
+        ]
+      }
+    }
+  }
+];
+
+/* Application State */
+let stories = [];
+let currentCategory = 'all';
+let searchQuery = '';
+let activeStory = null;
+let currentSceneIndex = 0;
+let favorites = [];
+let currentTheme = 'dark';
+
+// Audio Narration State (SpeechSynthesis & Web Audio)
+let speechSynth = window.speechSynthesis;
+let currentUtterance = null;
+let isSpeaking = false;
+let speechRate = 1;
+let audioCtx = null;
+
+/* ==========================================================================
+   INITIALIZATION & STORAGE
+   ========================================================================== */
+function initApp() {
+  loadStorage();
+  renderStories();
+  setupAudioSynthesis();
+  applyTheme(currentTheme);
+}
+
+function loadStorage() {
+  try {
+    const savedFavs = localStorage.getItem(STORAGE_KEYS.FAVORITES);
+    favorites = savedFavs ? JSON.parse(savedFavs) : [];
+
+    const savedCustom = localStorage.getItem(STORAGE_KEYS.CUSTOM_STORIES);
+    const customStories = savedCustom ? JSON.parse(savedCustom) : [];
+
+    stories = [...INITIAL_STORIES, ...customStories];
+
+    const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+    if (savedTheme) currentTheme = savedTheme;
+  } catch (e) {
+    stories = [...INITIAL_STORIES];
+    favorites = [];
+  }
+}
+
+function saveFavorites() {
+  try {
+    localStorage.setItem(STORAGE_KEYS.FAVORITES, JSON.stringify(favorites));
+  } catch (e) {}
+}
+
+function saveCustomStories(customList) {
+  try {
+    localStorage.setItem(STORAGE_KEYS.CUSTOM_STORIES, JSON.stringify(customList));
+  } catch (e) {}
+}
+
+/* ==========================================================================
+   WEB AUDIO SOUND EFFECTS (Procedural Synth)
+   ========================================================================== */
+function getAudioContext() {
+  if (!audioCtx) {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (AudioContext) audioCtx = new AudioContext();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+  return audioCtx;
+}
+
+function playSound(type) {
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    const now = ctx.currentTime;
+
+    if (type === 'flip') {
+      // Page flip rustle
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(300, now);
+      osc.frequency.exponentialRampToValueAtTime(120, now + 0.12);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.linearRampToValueAtTime(0.01, now + 0.12);
+      osc.start(now);
+      osc.stop(now + 0.12);
+    } else if (type === 'chime') {
+      // Moral / Success chime
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(523.25, now); // C5
+      osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+      osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+      osc.start(now);
+      osc.stop(now + 0.6);
+    } else if (type === 'wrong') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(200, now);
+      osc.frequency.setValueAtTime(150, now + 0.15);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.linearRampToValueAtTime(0.01, now + 0.3);
+      osc.start(now);
+      osc.stop(now + 0.3);
+    }
+  } catch (e) {}
+}
+
+/* ==========================================================================
+   THEME CONTROLLER (Dark, Sepia, Light)
+   ========================================================================== */
+function toggleTheme() {
+  const modes = ['dark', 'sepia', 'light'];
+  let nextIndex = (modes.indexOf(currentTheme) + 1) % modes.length;
+  currentTheme = modes[nextIndex];
+  applyTheme(currentTheme);
+  try {
+    localStorage.setItem(STORAGE_KEYS.THEME, currentTheme);
+  } catch (e) {}
+}
+
+function applyTheme(theme) {
+  document.body.classList.remove('theme-sepia', 'theme-light');
+  const ico = document.getElementById('theme-icon');
+  if (theme === 'sepia') {
+    document.body.classList.add('theme-sepia');
+    if (ico) ico.textContent = '📜';
+  } else if (theme === 'light') {
+    document.body.classList.add('theme-light');
+    if (ico) ico.textContent = '☀️';
+  } else {
+    if (ico) ico.textContent = '🌙';
+  }
+}
+
+/* ==========================================================================
+   RENDER STORIES (CATALOG / FILTER)
+   ========================================================================== */
+function setCategory(cat) {
+  currentCategory = cat;
+
+  // Update tabs styling
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  tabBtns.forEach(btn => {
+    if (btn.getAttribute('onclick').includes(cat)) {
+      btn.classList.add('active');
+    } else {
+      btn.classList.remove('active');
+    }
+  });
+
+  renderStories();
+}
+
+function handleSearch(val) {
+  searchQuery = (val || '').trim().toLowerCase();
+  renderStories();
+}
+
+function getFilteredStories() {
+  let list = [...stories];
+
+  if (currentCategory === 'تاريخي' || currentCategory === 'مضحك') {
+    list = list.filter(s => s.category === currentCategory);
+  } else if (currentCategory === 'favorites') {
+    list = list.filter(s => favorites.includes(s.id));
+  } else if (currentCategory === 'custom') {
+    list = list.filter(s => s.id.startsWith('custom-'));
+  }
+
+  if (searchQuery) {
+    list = list.filter(s =>
+      s.title.toLowerCase().includes(searchQuery) ||
+      s.desc.toLowerCase().includes(searchQuery) ||
+      (s.author && s.author.toLowerCase().includes(searchQuery))
+    );
+  }
+
+  return list;
+}
+
+function renderStories() {
+  const container = document.getElementById('stories-container');
+  if (!container) return;
+
+  const filtered = getFilteredStories();
+
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div style="grid-column: 1 / -1; text-align: center; padding: 60px 20px; background: var(--bg-card); border-radius: var(--radius-lg); border: 1px dashed var(--border-soft);">
+        <div style="font-size: 52px; margin-bottom: 12px;">📖</div>
+        <h3 style="margin-bottom: 6px;">لا توجد قصص مطابقة حالياً</h3>
+        <p style="color: var(--text-secondary); font-size: 13.5px; max-width: 400px; margin: 0 auto 16px;">
+          جرب البحث بكلمات أخرى أو اختر تصنيفاً آخر، أو ألّف حكايتك الخاصة الآن!
+        </p>
+        <button class="icon-btn primary" onclick="openStoryCreator()">✍️ تأليف قصة جديدة</button>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = '';
+  filtered.forEach(story => {
+    const isFav = favorites.includes(story.id);
+    const card = document.createElement('div');
+    card.className = 'story-card';
+
+    const catBadgeLabel = story.category === 'تاريخي' ? '⚔️ تاريخي' : (story.category === 'مضحك' ? '😂 نوادر' : '📖 حكمة');
+
+    card.innerHTML = `
+      <div class="card-banner">
+        <span class="card-category-tag">${catBadgeLabel}</span>
+        <button class="card-fav-btn ${isFav ? 'active' : ''}" onclick="toggleFavorite(event, '${story.id}')" title="إضافة للمفضلة">
+          ${isFav ? '❤️' : '🤍'}
+        </button>
+        <div class="card-character-preview">
+          ${getCharacterSVG(story.character || 'juha')}
+        </div>
+      </div>
+      <div class="card-body">
+        <h3 class="card-title">${escapeHTML(story.title)}</h3>
+        <p class="card-desc">${escapeHTML(story.desc)}</p>
+        <div class="card-footer">
+          <span>${story.scenes ? story.scenes.length : 1} مشاهد ناطقة 🎙️</span>
+          <div class="card-btn-read">
+            <span>اقرأ واستمع</span>
+            <span>📖</span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    card.onclick = (e) => {
+      if (e.target.closest('.card-fav-btn')) return;
+      openReader(story.id);
+    };
+
+    container.appendChild(card);
+  });
+}
+
+function toggleFavorite(e, storyId) {
+  if (e) e.stopPropagation();
+  const idx = favorites.indexOf(storyId);
+  if (idx > -1) {
+    favorites.splice(idx, 1);
+    showToast('تمت الإزالة من المفضلة 🤍');
+  } else {
+    favorites.push(storyId);
+    showToast('تمت الإضافة إلى المفضلة ❤️');
+  }
+  saveFavorites();
+  renderStories();
+  updateReaderFavButton();
+}
+
+function toggleCurrentFavorite() {
+  if (!activeStory) return;
+  toggleFavorite(null, activeStory.id);
+}
+
+function updateReaderFavButton() {
+  const btn = document.getElementById('reader-fav-btn');
+  if (!btn || !activeStory) return;
+  const isFav = favorites.includes(activeStory.id);
+  btn.textContent = isFav ? '❤️' : '🤍';
+  btn.style.color = isFav ? '#f43f5e' : '';
+}
+
+/* ==========================================================================
+   STORY READER ENGINE (COMIC PANELS & SCENE CHANGER)
+   ========================================================================== */
+function openReader(storyId) {
+  const found = stories.find(s => s.id === storyId);
+  if (!found) return;
+
+  activeStory = found;
+  currentSceneIndex = 0;
+
+  document.getElementById('reader-story-title').textContent = activeStory.title;
+  document.getElementById('reader-view').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+
+  updateReaderFavButton();
+  renderCurrentScene();
+  playSound('flip');
+
+  // Auto start narration if desired
+  startSpeechForCurrentScene();
+}
+
+function closeReader() {
+  stopAudioNarration();
+  document.getElementById('reader-view').style.display = 'none';
+  document.body.style.overflow = 'auto';
+  activeStory = null;
+}
+
+function renderCurrentScene() {
+  if (!activeStory || !activeStory.scenes) return;
+
+  const scene = activeStory.scenes[currentSceneIndex];
+  const total = activeStory.scenes.length;
+  const isLast = currentSceneIndex === total - 1;
+
+  // 1. Render Comic Artwork & Character
+  const artFrame = document.getElementById('comic-art-frame');
+  artFrame.style.background = scene.sceneBg || 'radial-gradient(circle at center, #242c38 0%, #11151c 100%)';
+  artFrame.innerHTML = getCharacterSVG(scene.character || activeStory.character || 'juha');
+
+  // 2. Render Dialogue Bubble (if dialogue exists)
+  const bubble = document.getElementById('speech-bubble');
+  const bubbleSpeaker = document.getElementById('speech-character');
+  const bubbleDialog = document.getElementById('speech-dialog');
+
+  if (scene.dialog) {
+    bubbleSpeaker.textContent = `🗣️ ${scene.speakerName || 'الشخصية'}:`;
+    bubbleDialog.textContent = scene.dialog;
+    bubble.style.display = 'block';
+  } else {
+    bubble.style.display = 'none';
+  }
+
+  // 3. Render Narrator Text Content
+  const textEl = document.getElementById('narrator-text-content');
+  textEl.textContent = scene.narration;
+
+  // 4. Update Indicators & Badges
+  document.getElementById('scene-counter-badge').textContent = `المشهد ${currentSceneIndex + 1} من ${total}`;
+  document.getElementById('story-category-label').textContent = activeStory.category === 'تاريخي' ? '⚔️ قصة تاريخية' : '😂 نوادر وطرائف';
+
+  // 5. Update Navigation Buttons
+  document.getElementById('prev-scene-btn').disabled = (currentSceneIndex === 0);
+  const nextBtn = document.getElementById('next-scene-btn');
+
+  if (isLast) {
+    nextBtn.innerHTML = `العبرة وسؤال الذكاء 💡`;
+  } else {
+    nextBtn.innerHTML = `المشهد التالي <span>⬅️</span>`;
+  }
+
+  // 6. Render Dots
+  const dotsContainer = document.getElementById('scene-indicators');
+  dotsContainer.innerHTML = '';
+  for (let i = 0; i < total; i++) {
+    const dot = document.createElement('div');
+    dot.className = `scene-dot ${i === currentSceneIndex ? 'active' : ''}`;
+    dot.onclick = () => goToScene(i);
+    dotsContainer.appendChild(dot);
+  }
+
+  // 7. Conclusion & Quiz logic
+  const conclusionBox = document.getElementById('story-conclusion-box');
+  if (isLast && activeStory.moral) {
+    conclusionBox.style.display = 'block';
+    renderMoralAndQuiz(activeStory.moral);
+  } else {
+    conclusionBox.style.display = 'none';
+  }
+}
+
+function nextScene() {
+  if (!activeStory) return;
+  if (currentSceneIndex < activeStory.scenes.length - 1) {
+    currentSceneIndex++;
+    playSound('flip');
+    renderCurrentScene();
+    startSpeechForCurrentScene();
+  } else {
+    // Scroll smoothly to moral and quiz
+    const conclusionBox = document.getElementById('story-conclusion-box');
+    conclusionBox.scrollIntoView({ behavior: 'smooth' });
+    playSound('chime');
+  }
+}
+
+function prevScene() {
+  if (!activeStory || currentSceneIndex <= 0) return;
+  currentSceneIndex--;
+  playSound('flip');
+  renderCurrentScene();
+  startSpeechForCurrentScene();
+}
+
+function goToScene(index) {
+  if (!activeStory || index === currentSceneIndex) return;
+  currentSceneIndex = index;
+  playSound('flip');
+  renderCurrentScene();
+  startSpeechForCurrentScene();
+}
+
+/* ==========================================================================
+   CONCLUSION & INTERACTIVE QUIZ
+   ========================================================================== */
+function renderMoralAndQuiz(moralData) {
+  document.getElementById('conclusion-moral-title').textContent = moralData.title || 'العبرة العظيمة';
+  document.getElementById('conclusion-moral-desc').textContent = moralData.desc || 'الحكمة ضالة المؤمن أينما وجدها فهو أحق بها.';
+
+  const quizQuestionEl = document.getElementById('quiz-question-text');
+  const quizOptionsEl = document.getElementById('quiz-options-container');
+
+  if (moralData.quiz) {
+    quizQuestionEl.textContent = `🎯 سؤال الذكاء: ${moralData.quiz.q}`;
+    quizOptionsEl.innerHTML = '';
+
+    moralData.quiz.options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-btn';
+      btn.textContent = opt.text;
+      btn.onclick = () => handleQuizAnswer(btn, opt.correct);
+      quizOptionsEl.appendChild(btn);
+    });
+  } else {
+    quizQuestionEl.textContent = '';
+    quizOptionsEl.innerHTML = '';
+  }
+}
+
+function handleQuizAnswer(btnEl, isCorrect) {
+  const allBtns = document.querySelectorAll('.quiz-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  if (isCorrect) {
+    btnEl.classList.add('correct');
+    playSound('chime');
+    launchConfetti();
+    showToast('إجابة عبقرية وصحيحة! أحسنت 🌟');
+  } else {
+    btnEl.classList.add('wrong');
+    playSound('wrong');
+    showToast('محاولة طيبة، فكر في العبرة مرة أخرى! ✨');
+  }
+}
+
+/* ==========================================================================
+   NARRATOR AUDIO ENGINE (Web Speech API Synthesis)
+   ========================================================================== */
+let arabicVoice = null;
+
+function setupAudioSynthesis() {
+  if (!('speechSynthesis' in window)) {
+    const status = document.getElementById('audio-status-label');
+    if (status) status.textContent = 'المتصفح لا يدعم نطق الصوت';
+    return;
+  }
+
+  function pickArabicVoice() {
+    const voices = speechSynth.getVoices();
+    arabicVoice = voices.find(v => v.lang.startsWith('ar') || v.lang.includes('ar-') || v.name.includes('Arabic'));
+  }
+
+  pickArabicVoice();
+  if (speechSynth.onvoiceschanged !== undefined) {
+    speechSynth.onvoiceschanged = pickArabicVoice;
+  }
+}
+
+function toggleAudioNarration() {
+  if (isSpeaking) {
+    stopAudioNarration();
+  } else {
+    startSpeechForCurrentScene();
+  }
+}
+
+function startSpeechForCurrentScene() {
+  if (!('speechSynthesis' in window) || !activeStory) return;
+
+  stopAudioNarration();
+
+  const scene = activeStory.scenes[currentSceneIndex];
+  if (!scene) return;
+
+  let textToSpeak = scene.narration;
+  if (scene.dialog) {
+    textToSpeak += ` قال ${scene.speakerName || 'البطل'}: ${scene.dialog}`;
+  }
+
+  currentUtterance = new SpeechSynthesisUtterance(textToSpeak);
+  currentUtterance.lang = 'ar-SA';
+  currentUtterance.rate = speechRate;
+  if (arabicVoice) currentUtterance.voice = arabicVoice;
+
+  currentUtterance.onstart = () => {
+    isSpeaking = true;
+    updateAudioUI(true);
+  };
+
+  currentUtterance.onend = () => {
+    isSpeaking = false;
+    updateAudioUI(false);
+  };
+
+  currentUtterance.onerror = () => {
+    isSpeaking = false;
+    updateAudioUI(false);
+  };
+
+  speechSynth.speak(currentUtterance);
+}
+
+function stopAudioNarration() {
+  if ('speechSynthesis' in window) {
+    speechSynth.cancel();
+  }
+  isSpeaking = false;
+  updateAudioUI(false);
+}
+
+function replayAudio() {
+  stopAudioNarration();
+  setTimeout(() => startSpeechForCurrentScene(), 150);
+}
+
+function changeSpeechRate(val) {
+  speechRate = parseFloat(val);
+  if (isSpeaking) {
+    replayAudio();
+  }
+}
+
+function updateAudioUI(speaking) {
+  const icon = document.getElementById('play-btn-icon');
+  const label = document.getElementById('audio-status-label');
+  const waves = document.getElementById('sound-waves');
+
+  if (speaking) {
+    if (icon) icon.textContent = '⏸️';
+    if (label) label.textContent = 'الراوي يسرد القصة...';
+    if (waves) waves.style.display = 'inline-flex';
+  } else {
+    if (icon) icon.textContent = '🔊';
+    if (label) label.textContent = 'الراوي الصوتي جاهز';
+    if (waves) waves.style.display = 'none';
+  }
+}
+
+/* ==========================================================================
+   FONT SIZE ZOOM IN READER
+   ========================================================================== */
+let readerFontSize = 18;
+function adjustFontSize(delta) {
+  readerFontSize = Math.min(26, Math.max(14, readerFontSize + (delta * 2)));
+  const textEl = document.getElementById('narrator-text-content');
+  if (textEl) textEl.style.fontSize = `${readerFontSize}px`;
+}
+
+/* ==========================================================================
+   STORY CREATOR MODAL
+   ========================================================================== */
+function openStoryCreator() {
+  openModal('creator-modal');
+}
+
+function handleCreateStory(e) {
+  e.preventDefault();
+
+  const title = document.getElementById('new-story-title').value.trim();
+  const category = document.getElementById('new-story-category').value;
+  const character = document.getElementById('new-story-character').value;
+  const desc = document.getElementById('new-story-desc').value.trim();
+  const scene1Narr = document.getElementById('new-scene-1-narration').value.trim();
+  const scene1Dial = document.getElementById('new-scene-1-dialog').value.trim();
+  const scene2Narr = document.getElementById('new-scene-2-narration').value.trim();
+  const moral = document.getElementById('new-story-moral').value.trim();
+
+  if (!title || !desc || !scene1Narr || !scene2Narr) {
+    showToast('يرجى ملء الحقول المطلوبة للمشاهد! ⚠️');
+    return;
+  }
+
+  const customStory = {
+    id: `custom-${Date.now()}`,
+    title: title,
+    category: category,
+    badge: 'من تأليفك ✍️',
+    character: character,
+    author: 'الكاتب الصغير',
+    desc: desc,
+    scenes: [
+      {
+        character: character,
+        speakerName: 'البطل',
+        dialog: scene1Dial,
+        narration: scene1Narr,
+        sceneBg: 'linear-gradient(135deg, #1e293b, #0f172a)'
+      },
+      {
+        character: character,
+        speakerName: 'البطل',
+        dialog: '',
+        narration: scene2Narr,
+        sceneBg: 'linear-gradient(135deg, #0d9488, #115e59)'
+      }
+    ],
+    moral: {
+      title: 'الحكمة المستخلصة',
+      desc: moral,
+      quiz: {
+        q: `ما هي أهم عبرة تعلمتها من قصة "${title}"؟`,
+        options: [
+          { text: moral, correct: true },
+          { text: "عدم الاستماع للنصيحة", correct: false }
+        ]
+      }
+    }
+  };
+
+  // Save to stored customs
+  try {
+    const saved = localStorage.getItem(STORAGE_KEYS.CUSTOM_STORIES);
+    const list = saved ? JSON.parse(saved) : [];
+    list.unshift(customStory);
+    saveCustomStories(list);
+    stories.unshift(customStory);
+  } catch (err) {}
+
+  closeModal('creator-modal');
+  showToast('تم حفظ ونشر حكايتك المصورة بنجاح! 🎉');
+  renderStories();
+  openReader(customStory.id);
+}
+
+/* ==========================================================================
+   CONFETTI CELEBRATION EFFECT (Canvas)
+   ========================================================================== */
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const pieces = [];
+  const colors = ['#f59e0b', '#10b981', '#06b6d4', '#f43f5e', '#a855f7', '#fbbf24'];
+
+  for (let i = 0; i < 70; i++) {
+    pieces.push({
+      x: canvas.width / 2,
+      y: canvas.height / 2,
+      vx: (Math.random() - 0.5) * 12,
+      vy: (Math.random() - 0.8) * 14,
+      size: Math.random() * 8 + 4,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      alpha: 1
+    });
+  }
+
+  function frame() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let alive = false;
+    pieces.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.35; // gravity
+      p.alpha -= 0.015;
+      if (p.alpha > 0) {
+        alive = true;
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+
+    if (alive) {
+      requestAnimationFrame(frame);
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ==========================================================================
+   MODAL & TOAST UTILITIES
+   ========================================================================== */
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = 'flex';
+}
+
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = 'none';
+}
+
+let toastTimer;
+function showToast(msg, icon = '✨') {
+  const toast = document.getElementById('toast');
+  const msgEl = document.getElementById('toast-msg');
+  const iconEl = document.getElementById('toast-icon');
+  if (!toast) return;
+
+  msgEl.textContent = msg;
+  iconEl.textContent = icon;
+  toast.classList.add('show');
+
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+  }, 2600);
+}
+
+function escapeHTML(str) {
+  if (!str) return '';
+  return String(str).replace(/[&<>'"]/g,
+    tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+  );
+}
+
+// Start app
+window.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
